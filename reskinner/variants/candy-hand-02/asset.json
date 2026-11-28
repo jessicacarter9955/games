@@ -1,0 +1,21 @@
+{
+  "gameId": "idlecandyclicker2",
+  "variant": "candy-hand-02",
+  "parent": "candy-test",
+  "style": "3d glassmorphism",
+  "role": "Auto click icon",
+  "texturePathId": 24,
+  "spritePathId": 87,
+  "textureSize": [
+    640,
+    640
+  ],
+  "sourceMasterSHA256": "12955ad3bfe9ea8e2d8172c151dca9c9337a882d4ca27fbc1fbc3090b80d278b",
+  "sourceMaster": "glossy_golden_auto_click_hand.png",
+  "surfaceDerivativeSize": [
+    442,
+    615
+  ],
+  "sourceSurfaceSHA256": "85e4ef41de89eecb17fbe7fa8df1f88be3333c4b194eafdb490fb87e6c13809c",
+  "geometry": "Original alpha mask byte-for-byte, same original sprite and pivot; no detached rays; adapt generated color surface to original contour"
+}
