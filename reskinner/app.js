@@ -4,7 +4,7 @@ import { saveDraft, readDraft, listDrafts, clearDraft, downloadBlob, downloadJSO
 import { initializeAssetReskin, invalidateReskinCache, assetReskinAvailable } from './sw-client.js';
 import { findAtlasMetadata, loadAtlasFrames, previewAtlasFrame, patchAtlasFrame } from './atlas.js';
 import { initializeDiagnostics } from './diagnostics.js';
-import {scope, versions, activeVersion, prepareVersions, selectVersion, forkVersion, versionURL, exportVersion} from './versions.js';
+import {scope, versions, activeVersion, prepareVersions, selectVersion, forkVersion, versionURL, versionEngine, exportVersion} from './versions.js';
 
 const byId = id => document.getElementById(id);
 const UI = Object.fromEntries([
@@ -41,6 +41,7 @@ function updateViewURL(){if(!game)return;const url=new URL(location.href);url.ha
 const draftScope=()=>game?scope(game.id,branch.id):null;
 function renderVersions(){
  const select=byId('reskinVersion');
+ if(game)UI.techLabel.textContent=versionEngine(game.id,branch.id,game.engine)+' · '+game.graphics;
  select.replaceChildren(...(game?versions(game.id):[]).map(v=>{const o=document.createElement('option');o.value=v.id;o.textContent=v.name+(v.locked?' · protetta':'');return o;}));
  select.value=branch.id;
  byId('versionState').textContent=branch.locked?'Sola lettura · crea una variante per modificare':'Variante modificabile · originale protetto';
@@ -64,7 +65,7 @@ function stopCompare(){
 function startCompare(){
  if(!game?.entry||!versions(game.id).some(v=>v.id===compareId&&v.id!==branch.id))return;
  comparing=true;const url=versionURL(game.entry,game.id,compareId);
- if(game.engine==='unity'&&['localhost','127.0.0.1'].includes(location.hostname))url.searchParams.set('useLocalSdk','true');
+ if(versionEngine(game.id,compareId,game.engine)==='unity'&&['localhost','127.0.0.1'].includes(location.hostname))url.searchParams.set('useLocalSdk','true');
  const frame=byId('originalFrame');frame.hidden=false;frame.src=url.href;
  UI.gameStage.classList.add('version-compare');byId('versionCompare').textContent='Solo versione selezionata';
  byId('compareVersion').hidden=false;byId('compareVersionLabel').hidden=false;
@@ -178,7 +179,7 @@ function updateHeader(){
   UI.currentDesc.textContent=game.reason;
   UI.gameStatus.className='pill '+statusClass(game.status);
   UI.gameStatus.textContent=game.label;
-  UI.techLabel.textContent=game.engine+' · '+game.graphics;
+  UI.techLabel.textContent=versionEngine(game.id,branch.id,game.engine)+' · '+game.graphics;
   UI.librarySubtitle.textContent=fmt(game.fileCount)+' file nel mirror · '+
     fmt(game.imageCount)+' immagini · '+fmt(game.modelCount)+' modelli · '+
     game.screensEstimate+' schermate (stima)';
@@ -188,12 +189,13 @@ function updateHeader(){
 }
 function updateRuntime(){
   if(!game)return;
+  const actualEngine=versionEngine(game.id,branch.id,game.engine);
   const report=runtime?.getReport();
-  const safeReport=report||{engine:game.engine,canvas:false,drawCalls:0,
+  const safeReport=report||{engine:actualEngine,canvas:false,drawCalls:0,
     knownDraws:0,engineObjects:0,patched:false,errors:[]};
   UI.runtimeInfo.innerHTML=
     '<dl class="kv">'+
-    '<dt>Motore stimato</dt><dd>'+esc(game.engine)+'</dd>'+
+    '<dt>Motore stimato</dt><dd>'+esc(actualEngine)+'</dd>'+
     '<dt>Runtime rilevato</dt><dd>'+esc(safeReport.engine)+'</dd>'+
     '<dt>File HTML</dt><dd>'+(game.entry?'presente':'assente')+'</dd>'+
     '<dt>Canvas</dt><dd>'+(safeReport.canvas?'rilevato':'non rilevato')+'</dd>'+
@@ -562,11 +564,11 @@ function clearRuntime(){
 }
 async function launchGame(force=false){
   if(!game)return;
-  const id=game.id,epoch=++launchId;
+  const id=game.id,epoch=++launchId,engine=versionEngine(id,branch.id,game.engine);
   clearRuntime();updateRuntime();
   const localClicker = ['idlecandyclicker2','idlecapybaraclicker','idlecapybaraclicker2',
     'idleitalianbrainrotclickerusp','idleplanetclicker2'].includes(id);
-  if(localClicker && location.hostname==='127.0.0.1'){
+  if(localClicker && engine==='unity' && location.hostname==='127.0.0.1'){
     const target = new URL(location.href);
     target.hostname='localhost';
     target.hash='game='+encodeURIComponent(id);
@@ -603,7 +605,7 @@ async function launchGame(force=false){
       if(doc?.title?.toLowerCase().includes('error response')){
         throw new Error('La pagina ha risposto con un errore HTTP');
       }
-      runtime=createRuntimeInspector(UI.gameFrame,{gameId:id,engine:game.engine,log});
+      runtime=createRuntimeInspector(UI.gameFrame,{gameId:id,engine,log});
       runtime.attach();
       loaded=true;
       UI.stageNotice.hidden=true;
@@ -624,7 +626,7 @@ async function launchGame(force=false){
   const previewUrl = versionURL(url,id,branch.id);
   previewUrl.searchParams.set('night_session', String(epoch));
   // The official SDK supports local development mode on loopback.
-  if(localClicker && ['localhost','127.0.0.1'].includes(location.hostname)){
+  if(localClicker && engine==='unity' && ['localhost','127.0.0.1'].includes(location.hostname)){
     previewUrl.searchParams.set('useLocalSdk','true');
   }
   UI.gameFrame.src=previewUrl.href;

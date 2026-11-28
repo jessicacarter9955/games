@@ -20,6 +20,8 @@ export async function prepareVersions(game){
     item.branches.push({id:'candy-test',name:'Candy · Reskin 01',parent:'original',locked:false});
   if(game==='idlecandyclicker2'&&!item.branches.some(v=>v.id==='candy-hand-02'))
     item.branches.push({id:'candy-hand-02',name:'Candy · Reskin 02 — 3D hand',parent:'candy-test',locked:false});
+  if(game==='idlecandyclicker2'&&!item.branches.some(v=>v.id==='candy-defold-01'))
+    item.branches.push({id:'candy-defold-01',name:'Candy · Defold 01',parent:'original',locked:false,engine:'defold'});
   write(data);
   return activeVersion(game);
 }
@@ -39,15 +41,16 @@ function inheritedCandyVariant(game,id){
   if(game!=='idlecandyclicker2'||id==='original')return null;
   const all=versions(game),seen=new Set();
   while(id&&!seen.has(id)){
-    if(id==='candy-hand-02'||id==='candy-test')return id;
+    if(['candy-defold-01','candy-hand-02','candy-test'].includes(id))return id;
     seen.add(id);id=all.find(v=>v.id===id)?.parent;
   }
   return null;
 }
+export function versionEngine(game,id,fallback){return inheritedCandyVariant(game,id)==='candy-defold-01'?'defold':fallback;}
 export function versionURL(entry,game,id){
-  const url=new URL(entry,location.origin);
-  // Separate generated launcher changes the Unity data URL, not the original.
   const binary=inheritedCandyVariant(game,id);
+  const url=new URL(binary==='candy-defold-01'?'/reskinner/variants/candy-defold-01/play/index.html':entry,location.origin);
+  // Separate generated launcher changes the Unity data URL, not the original.
   if(binary&&url.pathname.endsWith('/_reskin_local_bootstrap/index.html')){
     url.pathname=url.pathname.replace(/index\.html$/,binary==='candy-hand-02'?'index.candy-reskin-02.html':'index.candy-reskin-01.html');
   }

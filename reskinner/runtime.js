@@ -265,9 +265,17 @@ export function createRuntimeInspector(frame, options = {}) {
         text:element.children.length===0?String(element.textContent||'').slice(0,500):undefined};
     }catch{return {};}
   }
+  function semanticObjects(){
+    const scene=win?.__nightSemanticScene,c=observeCanvas();
+    if(options.engine!=='defold'||!scene?.width||!scene?.height||!c||!Array.isArray(scene.nodes))return [];
+    const rect=c.getBoundingClientRect(),sx=rect.width/scene.width,sy=rect.height/scene.height;
+    return scene.nodes.filter(n=>n&&n.id&&Number.isFinite(n.x)&&Number.isFinite(n.y)&&n.w>0&&n.h>0).map(n=>({type:'defold-'+n.role,name:n.id,objectId:n.id,source:'',asset:n.asset||null,x:rect.left+n.x*sx,y:rect.top+n.y*sy,w:n.w*sx,h:n.h*sy,engine:'defold',coordinateSpace:'iframe-css',properties:{scene:scene.scene,semanticId:n.id,asset:n.asset||null},note:'Coordinate dichiarate dal layout Defold; non sono una segmentazione pixel.'}));
+  }
   function snapshot(){
     refreshRuntime();
     if(!doc||!win)return {engine:state.engine,objects:[],limitations:['Iframe non accessibile']};
+    const semantic=semanticObjects();
+    if(semantic.length)return {engine:'defold',objects:semantic,limitations:['Bounds di layout dichiarati; non seguono ogni frame di animazione.'],truncated:false};
     const dom=[];
     const walker=doc.createTreeWalker(doc.body||doc.documentElement,1);
     let node=walker.currentNode,visited=0;
@@ -331,6 +339,8 @@ export function createRuntimeInspector(frame, options = {}) {
       }
     } catch (error) { state.errors.push('adapter.pick: '+String(error)); }
     const p={x:finite(point.x),y:finite(point.y)};
+    const semantic=semanticObjects().filter(item=>within(item,p));
+    if(semantic.length)return semantic.at(-1);
     const dom = pickDOM(p);
     if(dom)return dom;
     state.scene = engineScene();
@@ -372,8 +382,8 @@ export function createRuntimeInspector(frame, options = {}) {
   function getReport() {
     refreshRuntime();
     const n=observeCanvas();
-    return {engine:state.engine,canvas:!!n,drawCalls:state.samples,
-      knownDraws:state.draws.length,engineObjects:state.scene.length,
+    return {engine:options.engine==='defold'&&win?.__nightSemanticScene?'defold':state.engine,canvas:!!n,drawCalls:state.samples,
+      knownDraws:state.draws.length,engineObjects:options.engine==='defold'?semanticObjects().length:state.scene.length,
       patched:state.patched,webgl:win?.__nightWebGLInspector?.report(),errors:state.errors.slice(-3)};
   }
   async function swap(assetPath,blob) {
