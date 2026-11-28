@@ -1,0 +1,185 @@
+local econ=require "main.economy"
+local theme=require "main.theme"
+local SAVE=sys.get_save_file("2night_candy_studio","state")
+local TAP=hash("tap")
+local TOUCH=hash("touch")
+local function pos(self,x,y) return vmath.vector3(x*1280/self.w,(self.h-y)*720/self.h,0) end
+local function size(self,w,h) return vmath.vector3(w*1280/self.w,h*720/self.h,0) end
+local function register(self,n,id,role,x,y,w,h,asset)
+ gui.set_id(n,id);gui.set_adjust_mode(n,gui.ADJUST_STRETCH)
+ self.nodes[#self.nodes+1]=n
+ self.semantic[#self.semantic+1]={id=id,role=role,x=x,y=y,w=w,h=h,asset=asset}
+ return n
+end
+local function box(self,id,x,y,w,h,color,asset)
+ local n=gui.new_box_node(pos(self,x+w/2,y+h/2),size(self,w,h))
+ register(self,n,id,asset and "sprite" or "panel",x,y,w,h,asset)
+ if color then gui.set_color(n,theme.color(color)) end
+ if asset then gui.set_texture(n,"art");gui.play_flipbook(n,asset);gui.set_size_mode(n,gui.SIZE_MODE_MANUAL);gui.set_size(n,size(self,w,h)) end
+ return n
+end
+local function txt(self,id,x,y,w,h,value,px,color)
+ local n=gui.new_text_node(pos(self,x+w/2,y+h/2),value)
+ register(self,n,id,"text",x,y,w,h)
+ gui.set_font(n,"ui")
+ gui.set_color(n,theme.color(color or "white"))
+ gui.set_scale(n,vmath.vector3(px/48*1280/self.w,px/48*720/self.h,1))
+ return n
+end
+local function target(self,node,fn) self.targets[#self.targets+1]={node=node,fn=fn} end
+local function save(self) pcall(sys.save,SAVE,self.state) end
+local draw
+local function modal(self,name) self.modal=name;draw(self) end
+local function panel_button(self,id,x,y,w,h,label,fn)
+ local n=box(self,id,x,y,w,h,"button");txt(self,id..".text",x,y,w,h,label,22);target(self,n,fn)
+end
+local function publish(self)
+ if html5 and html5.run then
+  local data={scene=self.modal or "gameplay",width=self.w,height=self.h,nodes=self.semantic,engine="defold",state={candies=self.state.coins,rate=econ.rate(self.state)}}
+  pcall(html5.run,"window.__nightSemanticScene="..json.encode(data)..";")
+ end
+end
+local function refresh(self)
+ gui.set_text(self.counter,econ.format(math.floor(self.state.coins)).." candies")
+ gui.set_text(self.rate,"per second: "..econ.format(econ.rate(self.state)))
+ local progress=math.min(1,self.state.coins/econ.cost(self.state,1))
+ gui.set_size(self.progress,size(self,math.max(.01,self.playw*progress),9))
+ gui.set_position(self.progress,pos(self,self.playw*progress/2,self.header-4.5))
+ for _,row in ipairs(self.rows) do
+  local i=row.i;local cost=econ.cost(self.state,i)
+  local unlocked=i==1 or (self.state.owned[i-1] or 0)>0 or self.state.total>=econ.items[i].cost*.25
+  local affordable=unlocked and self.state.coins>=cost
+  gui.set_color(row.bg,theme.color(unlocked and "row" or "row_locked"))
+  gui.set_color(row.name,theme.color(unlocked and "white" or "muted"))
+  gui.set_text(row.name,unlocked and econ.items[i].label or "????")
+  gui.set_color(row.price,theme.color(affordable and "green" or "red"))
+  gui.set_text(row.price,unlocked and econ.format(cost) or "???")
+  gui.set_color(row.icon,theme.color(unlocked and "#FFFFFF" or "black"))
+  gui.set_text(row.count,tostring(self.state.owned[i] or 0))
+ end
+end
+draw=function(self)
+ for i=#self.nodes,1,-1 do gui.delete_node(self.nodes[i]) end
+ self.nodes={};self.targets={};self.rows={};self.semantic={}
+ local ww,hh=window.get_size()
+ if not ww or ww<1 or hh<1 then ww,hh=1280,720 end
+ self.lastw,self.lasth=ww,hh
+ local portrait=ww/hh<.9
+ self.w=portrait and 720 or 1280
+ self.h=self.w*hh/ww
+ -- Preserve the desktop left-play/right-shop layout; portrait stacks the shop.
+ local W,H=self.w,self.h
+ local sw=portrait and W or W*.266
+ local playw=portrait and W or W-sw
+ local sh=portrait and H*.49 or H
+ local sy=portrait and H-sh or 0
+ local sx=portrait and 0 or playw
+ self.playw=playw
+ local header=math.min(108,H*.2);self.header=header
+ box(self,"environment.background",0,0,W,H,"sky")
+ local stripe=38
+ for i=0,math.ceil(playw/stripe)-1 do if i%2==0 then box(self,"environment.stripe."..i,i*stripe,0,math.min(stripe,playw-i*stripe),sy>0 and sy or H,"stripe") end end
+ box(self,"hud.header",0,0,playw,header,"header")
+ self.counter=txt(self,"hud.currency",0,7,playw,58,"0 candies",math.min(46,header*.47))
+ self.rate=txt(self,"hud.rate",0,header*.57,playw,header*.26,"per second: 0",math.min(23,header*.26))
+ self.progress=box(self,"hud.progress",0,header-9,1,9,"yellow")
+ local bw=math.min(90,playw*.105);local bh=math.min(65,H*.115)
+ for i,b in ipairs(theme.buttons) do
+  local x=10+(i-1)*(bw+8)
+  local n=box(self,"ui."..b[1]..".button",x,header+12,bw,bh,"button")
+  local iw=math.min(bh*.58,35)
+  box(self,"ui."..b[1]..".icon",x+(bw-iw)/2,header+14,iw,iw,nil,b[1])
+  txt(self,"ui."..b[1]..".label",x,header+12+bh*.65,bw,bh*.3,string.upper(b[2]),math.min(13,bw*.15))
+  target(self,n,function() modal(self,b[1]) end)
+ end
+ local avail=(portrait and sy or H)-header-bh-24
+ local cs=math.max(56,math.min(playw*.24,avail*.62,260))
+ local cx,cy=playw*.5,header+bh+24+avail*.49
+ box(self,"game.candy.glow",cx-cs*.95,cy-cs*.95,cs*1.9,cs*1.9,nil,"glow")
+ self.candy=box(self,"game.candy.main",cx-cs/2,cy-cs/2,cs,cs,nil,theme.skins[self.state.skin] or "candy")
+ target(self,self.candy,function()
+  econ.tap(self.state);refresh(self)
+  gui.cancel_animation(self.candy,gui.PROP_SCALE)
+  gui.set_scale(self.candy,vmath.vector3(.9,.9,1))
+  gui.animate(self.candy,gui.PROP_SCALE,vmath.vector3(1,1,1),gui.EASING_OUTBACK,.17)
+ end)
+ box(self,"shop.background",sx,sy,sw,sh,"panel")
+ local rowh=math.max(56,math.min(104,sh/5.7));local gap=7
+ local slots=math.max(1,math.floor(sh/(rowh+gap)))
+ self.scroll=math.max(0,math.min(self.scroll or 0,#econ.items-slots))
+ for j=1,slots do
+  local i=j+self.scroll;local item=econ.items[i];if not item then break end
+  local x,y=sx+8,sy+7+(j-1)*(rowh+gap)
+  local w=sw-16
+  local bg=box(self,"shop."..item.id..".button",x,y,w,rowh,"row")
+  local icon=box(self,"shop."..item.id..".icon",x+6,y+8,rowh-16,rowh-16,nil,item.icon)
+  local tx=x+rowh+2;local tw=w-rowh-45
+  local name=txt(self,"shop."..item.id..".name",tx,y+3,tw,rowh*.48,item.label,math.min(31,sw*.083,rowh*.33))
+  box(self,"shop."..item.id..".currency",tx+4,y+rowh*.55,22,22,nil,"candy")
+  local price=txt(self,"shop."..item.id..".price",tx+28,y+rowh*.51,math.max(30,tw-26),rowh*.4,"0",math.min(23,rowh*.3),"green")
+  local count=txt(self,"shop."..item.id..".count",x+w-45,y,45,rowh*.6,"0",math.min(29,rowh*.35),"muted")
+  self.rows[#self.rows+1]={i=i,bg=bg,icon=icon,name=name,price=price,count=count}
+  target(self,bg,function() if econ.buy(self.state,i) then refresh(self);save(self) end end)
+ end
+ if self.scroll>0 then panel_button(self,"shop.scroll.up",sx+sw-42,sy+4,36,31,"^",function() self.scroll=self.scroll-1;draw(self) end) end
+ if self.scroll+slots<#econ.items then panel_button(self,"shop.scroll.down",sx+sw-42,sy+sh-35,36,31,"v",function() self.scroll=self.scroll+1;draw(self) end) end
+ refresh(self)
+ if self.modal then
+  self.targets={}
+  local shade=box(self,"modal.backdrop",0,0,W,H,"black");gui.set_alpha(shade,.8)
+  local mw,mh=math.min(W*.87,640),math.min(H*.85,490)
+  local x,y=(W-mw)/2,(H-mh)/2
+  box(self,"modal.panel",x,y,mw,mh,"modal")
+  txt(self,"modal.title",x+20,y+10,mw-40,55,string.upper(self.modal),34)
+  panel_button(self,"modal.close",x+mw-58,y+10,45,42,"X",function() modal(self,nil) end)
+  if self.modal=="settings" then
+   panel_button(self,"settings.sound",x+40,y+85,mw-80,60,self.state.sound and "Sound: ON" or "Sound: OFF",function() self.state.sound=not self.state.sound;save(self);draw(self) end)
+   txt(self,"settings.note",x+20,y+160,mw-40,48,"Audio not connected in this prototype",17)
+   panel_button(self,"settings.reset",x+40,y+215,mw-80,60,"Reset progress",function() modal(self,"reset") end)
+  elseif self.modal=="reset" then
+   txt(self,"reset.note",x+20,y+85,mw-40,48,"Reset this prototype's save?",22)
+   panel_button(self,"reset.confirm",x+40,y+150,mw-80,60,"Confirm",function() self.state=econ.new();save(self);modal(self,nil) end)
+  elseif self.modal=="stats" then
+   local list={"Total candies: "..econ.format(math.floor(self.state.total)),"Clicks: "..self.state.taps,"Per second: "..econ.format(econ.rate(self.state))}
+   for i,line in ipairs(list) do txt(self,"stats.line."..i,x+20,y+60+i*53,mw-40,43,line,23) end
+  elseif self.modal=="skins" then
+   local cell=(mw-60)/3
+   for i,skin in ipairs(theme.skins) do
+    local bx=x+20+(i-1)*cell;local icon=math.min(cell-20,mh*.27)
+    local n=box(self,"skins."..skin..".button",bx,y+85,cell-8,mh*.47,"button")
+    box(self,"skins."..skin..".icon",bx+(cell-icon)/2,y+98,icon,icon,nil,skin)
+    txt(self,"skins."..skin..".label",bx,y+110+icon,cell-8,40,self.state.skin==i and "Selected" or "Select",18)
+    target(self,n,function() self.state.skin=i;save(self);modal(self,nil) end)
+   end
+  elseif self.modal=="bonus" then
+   txt(self,"bonus.note",x+20,y+90,mw-40,44,"Local demo reward (no ads)",20)
+   panel_button(self,"bonus.claim",x+40,y+155,mw-80,60,self.state.bonus==0 and "Claim +50 candies" or "Already claimed",function() if self.state.bonus==0 then self.state.bonus=1;econ.add(self.state,50);save(self) end;modal(self,nil) end)
+  end
+ end
+ publish(self)
+end
+function init(self)
+ msg.post(".","acquire_input_focus")
+ self.nodes={};self.state=econ.new();self.scroll=0;self.time=0;self.refresh=0;self.resizing=0
+ local ok,s=pcall(sys.load,SAVE)
+ if ok and type(s)=="table" and type(s.owned)=="table" and type(s.coins)=="number" then self.state=s end
+ draw(self)
+ print("2NIGHT_CANDY_READY")
+end
+function update(self,dt)
+ econ.tick(self.state,dt)
+ self.time=self.time+dt;self.refresh=self.refresh+dt;self.resizing=self.resizing+dt
+ if self.refresh>.15 then self.refresh=0;refresh(self) end
+ if self.time>5 then self.time=0;save(self) end
+ if self.resizing>.25 then self.resizing=0;local w,h=window.get_size();if w>0 and h>0 and (w~=self.lastw or h~=self.lasth) then draw(self) end end
+end
+function final(self) save(self) end
+function on_input(self,id,a)
+ if id==hash("back") and a.pressed then modal(self,nil);return true end
+ if id==hash("tap_key") and a.pressed and not self.modal then econ.tap(self.state);refresh(self);return true end
+ if not self.modal and (id==hash("up") or id==hash("down")) then self.scroll=self.scroll+(id==hash("up") and -1 or 1);draw(self);return true end
+ if id==TOUCH then return false end -- primary touch is mapped to mouse button 1 by Defold
+ if id==TAP and a.pressed and a.x and a.y then
+  for i=#self.targets,1,-1 do local t=self.targets[i];if gui.pick_node(t.node,a.x,a.y) then t.fn();return true end end
+ end
+end

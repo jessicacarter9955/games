@@ -1,0 +1,5 @@
+script: "/main/ui.gui_script"
+fonts { name: "ui" font: "/main/ui.font" }
+textures { name: "art" texture: "/assets/art.atlas" }
+material: "/builtins/materials/gui.material"
+max_nodes: 512
