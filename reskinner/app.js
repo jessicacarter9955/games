@@ -703,6 +703,17 @@ function bind(){
     updateMode('inspect');updateRuntime();
   });
   UI.retryGame.addEventListener('click',()=>void launchGame(true));
+  const sizeButton=byId('maximizePreview');
+  function setPreviewSize(on){
+    document.body.classList.toggle('preview-max',on);
+    sizeButton.setAttribute('aria-pressed',String(on));
+    sizeButton.textContent=on?'↙ Ripristina preview':'⤢ Preview 100%';
+    try{sessionStorage.setItem('2night-preview-max',on?'1':'0');}catch{}
+    requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+  }
+  sizeButton.addEventListener('click',()=>setPreviewSize(!document.body.classList.contains('preview-max')));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('preview-max'))setPreviewSize(false);});
+  try{if(sessionStorage.getItem('2night-preview-max')==='1')setPreviewSize(true);}catch{}
   UI.fullscreenGame.addEventListener('click',()=>{
     if(document.fullscreenElement)document.exitFullscreen?.();
     else UI.gameStage.requestFullscreen?.();

@@ -129,3 +129,13 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 
 /* Match the two game viewports; mobile keeps both side-by-side in fullscreen or landscape. */
 .version-bar #compareVersion{max-width:180px}.version-compare .compare-original-label,.version-compare .compare-variant-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.version-compare #originalFrame,.version-compare #gameFrame{background:#000}
+
+/* Expanded preview: keep existing live iframes and toolbar, give the engine the actual available viewport. No CSS transform or forced canvas aspect ratio. */
+body.preview-max .app-layout{display:flex;flex-direction:column;height:calc(100dvh - 66px);min-height:0;overflow:hidden}
+body.preview-max .game-sidebar,body.preview-max .inspector-sidebar,body.preview-max .library-header,body.preview-max .asset-grid,body.preview-max .workspace-heading{display:none!important}
+body.preview-max .main-workspace{height:100%;min-height:0;flex:1;overflow:hidden}
+body.preview-max .game-stage{flex:1 1 0;min-height:0;height:auto;width:100%}
+body.preview-max .workspace-foot{flex:none}
+body.preview-max .stage-toolbar,body.preview-max .version-bar{flex:none}
+body.preview-max #maximizePreview{background:#23496d;color:#f1f7ff;border-color:#5486b2}
+@media(max-width:700px){body.preview-max .app-layout{height:calc(100dvh - 59px)}body.preview-max .app-header .header-actions{flex-wrap:wrap}body.preview-max .version-bar{font-size:11px}}
