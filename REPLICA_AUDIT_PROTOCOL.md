@@ -4,7 +4,7 @@ A replica audit is exhaustive, not a smoke test or a screenshot batch. Work one 
 
 ## Mandatory prerequisite gate — BEFORE creating any Replica Audit
 
-The Replica Audit is a final deliverable, not a work-in-progress container. Every requirement below is a hard prerequisite. Collect and validate evidence in private staging/QA files first. **Do not create a Replica Audit HTML/Markdown page, publish screenshots as an audit, generate a preliminary Defold specification as a deliverable, or publish a partial GitHub Pages report before the entire gate passes.** No partial, provisional, placeholder, or "incomplete audit" pages. Do not confuse capture count or successful loading with gameplay certification.
+The Replica Audit is a final deliverable, not a work-in-progress container. Every requirement below is a hard prerequisite. Collect and validate evidence in private staging/QA files first. **Do not create a Replica Audit HTML/Markdown page, publish screenshots as an audit, generate a preliminary Defold specification as a deliverable, or publish a partial online report before the entire gate passes.** No partial, provisional, placeholder, or "incomplete audit" pages. Do not confuse capture count or successful loading with gameplay certification.
 
 | Prerequisite | PASS criteria |
 |---|---|
@@ -17,11 +17,11 @@ The Replica Audit is a final deliverable, not a work-in-progress container. Ever
 | Audio mapping | Sound/music inventory mapped to events, playback behavior and controls; verified N/A only if no relevant audio exists. |
 | All game states | Complete verified state graph, menus, overlays, gameplay, pause/settings, score, progression, end/retry, persistence, localization, responsive variants and platform/monetization states where applicable. |
 | Defold specification | Complete independent implementation specification prepared in staging and reviewed against verified evidence, with resources, game objects, scripts, GUI, rules, state machine, acceptance tests and original/licensed asset contracts. Not a preliminary outline. |
-| Publication readiness | GitHub Pages configuration, authorized publication scope, complete linked evidence and inventories, working paths and deployment access verified before report creation. |
+| Publication readiness | Private Vercel configuration, authorized publication scope, complete linked evidence and inventories, working paths and deployment access verified before report creation. |
 
 All prerequisites must be PASS or evidence-backed N/A. FAIL, UNKNOWN, PARTIAL, BLOCKED, or unverified N/A on any applicable requirement stops audit creation. Unknown/unreachable states must be investigated and resolved or remain blockers. Do not silently waive requirements. Work on one game at a time; fix blockers and continue verification on that game before starting the next.
 
-Only after the evidence gate passes: assemble the final HTML report and JSON/CSV inventories, include authorized screenshots and annotations, commit incrementally, deploy to GitHub Pages, then verify the live URL, screenshots, links and downloadable files. Publication is a mandatory final delivery gate: the audit is not delivered until the deployed page passes these checks. User performs final manual QA; do not substitute it for automated evidence. Do not start implementation before the gate passes.
+Only after the evidence gate passes: assemble the final HTML report and JSON/CSV inventories, include authorized screenshots and annotations, commit incrementally, deploy to protected Vercel, then verify the live URL, screenshots, links and downloadable files. Publication is a mandatory final delivery gate: the audit is not delivered until the deployed page passes these checks. User performs final manual QA; do not substitute it for automated evidence. Do not start implementation before the gate passes.
 
 Existing incomplete pages are legacy drafts, not audits; keep their evidence in staging and do not present or publish them as completed Replica Audits. No scheduled workflow.
 
@@ -55,7 +55,7 @@ The objective is a verified, published Replica Audit, not a progress update or a
 | Audio mapping | Inventory all sounds and music, map actual events to playback identifiers and verify playback, mute and persistence where applicable. A count of audio starts or source actions alone is insufficient. |
 | States and variants | Verified state graph with every applicable node and transition covered, including scoring variants, menus, settings, persistence, responsive layouts, input modes and platform states. Unreachable/unknown states are blockers unless evidenced as genuinely not applicable. |
 | Defold specification | Implementation-ready independent design with exact observable rules, component/resource mapping, asset production briefs, state transitions, input, physics, scoring, storage, audio/FX, responsive behavior and traceable acceptance tests. No unresolved placeholders or copying third-party code/assets. |
-| GitHub Pages | Before assembly: verify publication permissions and deployment configuration. After assembly: verify actual public or appropriately authorized deployed URL, HTTP success, screenshot and annotation loads, navigation, downloads, and build revision; no broken links or unauthorized asset distribution. |
+| Private online delivery (legacy gate ID: github_pages) | Before assembly: verify publication permissions and deployment configuration. After assembly: verify actual authenticated private deployed URL, HTTP success, screenshot and annotation loads, navigation, downloads, and build revision; no broken links or unauthorized asset distribution. |
 
 Maintain a machine-readable gate checkpoint per game with gate ID, status (PASS, PARTIAL, FAIL, BLOCKED, UNKNOWN, VERIFIED_NA), evidence paths/hashes, coverage numerator and denominator where meaningful, missing checks, next executable action, last attempt outcome, and reference build ID. Do not invent denominators. GREEN means PASS or documented VERIFIED_NA only. Every PASS must have specific supporting evidence; source-only data is not runtime evidence. Store incomplete evidence only in staging.
 
@@ -103,3 +103,34 @@ Keep publication scoped to an approved report-only deployment artifact. Never de
 - Completion gate: all known screens accounted for, all visible elements classified, unresolved mappings/blockers explicit, no fake screenshots, no invented measurements. No implementation before gate passes. Incremental commits of authorized work; user performs final manual QA. No scheduled workflow.
 
 Deliver HTML report plus machine-readable inventories (JSON/CSV), screenshot index, and implementation specification. Keep incomplete evidence in staging; never create or present an incomplete report as a Replica Audit.
+
+
+## Native visual evidence and private Vercel delivery (v3 — 2026-11-29)
+
+This section supersedes earlier GitHub Pages delivery instructions for private audits, but never relaxes the ALL GREEN gate. The existing checkpoint identifier `github_pages` is retained for schema-2 compatibility and represents verified private online delivery; document the actual provider as Vercel. Do not mark it PASS merely because an artifact exists.
+
+### Capture quality gate (before report assembly)
+
+- Retrieve the first accepted audit as the visual baseline and record its actual native dimensions, layout, readability and state coverage; if inaccessible, record the missing comparison rather than claiming equivalence.
+- Start with a sufficiently large viewport; measure the real canvas backing-store width/height, CSS bounds and device pixel ratio at each state. For raster/canvas games capture at actual native resolution, preferably at least 1000 x 1500 for portrait or 1500 x 1000 for landscape when supported, preserving the game aspect ratio. A DPR increase or resized PNG alone is not higher native detail. Record renderer-specific limits and use the best supported native capture, without fabricating resolution.
+- Use unmodified lossless PNG originals, hash before/after packaging, and retain full-resolution originals separately from annotations and thumbnails. Crops must be explicitly labeled; never upscale or enhance originals to meet the gate. Tap-Tap Shots demonstrated 1240 x 1860 framebuffer-matched PNGs at DPR 1 (12 captures), versus 1520 x 2280 images with a 760 x 1140 framebuffer at DPR 2.
+- Capture stable rendered states, not just a fixed sleep after a click. Wait for observed UI/score/state changes, loading and fade completion where appropriate. Inspect a contact sheet and each full-size primary image; reject accidental dim overlays, blank frames, clipped content, wrong state labels, duplicate-only coverage and illegible text. Legitimately dark states must be evidenced as such. A successful click, zero errors or audio events does not establish the intended screenshot state.
+- Maintain a state-to-evidence matrix, exact input/viewport/time/build metadata and reviewed annotations. Separate reference screenshots from replica screenshots, historic diagnostics, low-resolution and upscaled captures. Never count diagnostic volume as state coverage.
+
+### Private report and release gate
+
+- Use the existing protected Vercel project for approved report-only artifacts. Verify team/project identity, protection on ALL deployments including production aliases, and unauthenticated denial for a harmless preflight before uploading. Never publish evidence on public GitHub Pages or commit private screenshots, raw proprietary assets, credentials or extracted game code to public repos. Private hosting is not a substitute for publication rights.
+- Package a clean, isolated directory containing only approved static report files, with source/replica labels, large readable responsive gallery, one-click original PNG links, annotated counterparts, navigable state index, structured inventories and implementation specification. Validate every link, PNG decode, dimension, hash and report coverage. Strip sensitive data and query credentials; do not package .env files or CLI auth state.
+- Where appropriate use a Vercel Build Output API v3 static package under .vercel/output, with explicit index routes, and authenticated CLI deployment using `vercel deploy --prebuilt --prod --skip-domain`. Verify the exact linked project/team before execution. This direct upload path was verified for Tap-Tap Shots (181 PNGs and 25 JSON reports, 211 deployed files); it avoids ZIP transfer and does not require a public repository.
+- A staged production deployment marked READY only proves hosting. Inspect its actual file tree, test authenticated browser rendering, report identity, navigation and all image/download links; verify native PNG bytes against local SHA-256. Test anonymous requests without following redirects: a login redirect or 401/403 is expected, while a final HTTP 200 login page is not proof of public content. Check both page and direct PNG URLs. Keep authentication active; do not create public share links or expose bypass credentials. Promote only the exact fully verified deployment to the persistent production alias, then repeat authenticated and anonymous tests there.
+- Distinguish diagnostic staging from final audit. The Tap-Tap Shots staged upload is evidence of a successful packaging/hosting technique, NOT an all-green audit: some HD states were too dark or semantically unverified, and other gates remained incomplete. Do not reproduce the partial-publication exception. No final assembly, production promotion or completion claim until every mandatory gate passes. Preserve the checkpoint and unresolved items if the user explicitly elects to move to another game; do not silently mark the previous audit complete.
+
+### Regression checklist
+
+1. Canvas backing-store and PNG dimensions checked independently.
+2. All distinct states visually reviewed, stable and correctly labeled.
+3. Original PNG hashes and separate annotations verified.
+4. Baseline audit comparison recorded; all applicable gates pass.
+5. Approved report-only package, no secrets, correct Vercel target.
+6. Authenticated online rendering and complete link/hash checks; anonymous HTML and image requests denied.
+7. Exact verified deployment promoted; persistent URL rechecked; manual QA remains separate.
