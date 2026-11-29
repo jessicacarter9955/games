@@ -57,6 +57,33 @@ TAPTAP_LOCAL_CHECK = (
 )
 
 
+BUBBLE_CLASSIC_ENTRY = (
+    "/extracted/Arcade/bubble-shooter-classic/"
+    "games.gameboss.com/bubbleshooterclassic/index.html"
+)
+
+
+def restore_bubble_classic_scripts(html: bytes) -> bytes:
+    """Restore ordinary JS loading when archived Rocket Loader is absent.
+
+    Only the known captured entry is eligible. This is a delivery repair,
+    not a change to gameplay, access checks, or the original archive.
+    """
+    if b"flambe.embed" not in html:
+        return html
+    marker = re.search(
+        br'data-cf-settings="([0-9a-f]+)-\|[0-9]+"', html)
+    if not marker or b"rocket-loader.min.js" not in html:
+        return html
+    token = marker.group(1)
+    html = html.replace(
+        b'type="' + token + b'-text/javascript"',
+        b'type="text/javascript"')
+    return re.sub(
+        br'<script\b[^>]*src="/cdn-cgi/[^"]*rocket-loader\.min\.js"'
+        br'[^>]*>\s*</script>', b'', html, flags=re.S)
+
+
 def add_game_diagnostics(html: bytes) -> bytes:
     """Install local diagnostics before the game's first head script."""
     if DIAGNOSTIC_SCRIPT in html:
@@ -563,7 +590,9 @@ class MirrorHandler(SimpleHTTPRequestHandler):
             try:
                 if target.is_file() and target.stat().st_size <= 2 * 1024 * 1024:
                     original = target.read_bytes()
-                    content = add_game_diagnostics(original)
+                    content = add_game_diagnostics(
+                        restore_bubble_classic_scripts(original)
+                        if path == BUBBLE_CLASSIC_ENTRY else original)
                     if content != original:
                         self.send_response(200)
                         self.send_header("Content-Type", "text/html" if extensionless
