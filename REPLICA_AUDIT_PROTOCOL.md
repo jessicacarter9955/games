@@ -67,6 +67,32 @@ Maintain a machine-readable gate checkpoint per game with gate ID, status (PASS,
 - End the turn only on verified delivery of all requested games, an actual execution limit, or a blocker requiring user action with no remaining safe productive work. At an unavoidable stop, record the precise next action and actual verified state. Do not claim all-green or completed delivery unless the aggregate gate and live-page verification both passed.
 - These instructions improve continuity but do not override platform limits, permissions, safety, or the requirement for real evidence.
 
+## Proven QA techniques and executable gate (v2)
+
+The following improvements were validated during Tap-Tap Shots QA. They are reusable procedures, not exceptions or automatic PASS labels.
+
+- Delivery preflight: explicitly serve JavaScript modules, WASM, JSON and supported audio with deterministic MIME types. Verify actual HTTP response headers and test both a clean local baseline and the actual previewer. A successful canvas load is not gameplay. Keep the source archive unchanged; do not use host spoofing or domain-check modification without documented publisher authorization. Distinguish SDK-supported development mode from a published game's independent host restrictions.
+- Build identity: record the reference URL/version and canonical data hash. For browser response captures returning empty bodies, use a permitted same-origin resource read to verify the actual bytes and dimensions. Distinguish byte equality, semantic JSON equality, format-only candidates and unresolved differences. Never treat an empty captured body as an asset mismatch or a verified file.
+- Runtime QA: use real inputs and bounded replay scripts; keep a timestamped input trace, screenshots, score changes and error logs. Verify scoring variants visually, not just through audio callbacks. Test persistence by retrying and reloading in the same browser context. Record actual storage mechanisms without collecting unrelated user data.
+- Audio: correlate observed decoded audio-buffer fingerprints with reference sound files; map playback actions separately from tags and alternate encodings. Source-only or unreferenced resources stay explicitly classified until their applicability is established. Capture count and resource loading alone are not proof of playback.
+- Elements and FX: cross-reference atlas/frame metadata with visual review; reject false template matches and mark approximate bounds as approximate. Store distinct screens, variants and timed sequences separately from duplicate images.
+
+### Fail-closed gate validation
+
+Use `scripts/validate_replica_gate.py` on a staging checkpoint (schema_version 2). Each required gate carries the same reference_build_id, status, unresolved checks and relative evidence file paths with SHA-256 hashes. Use publication_ready before assembly; github_pages is the separate post-deployment verification. Only atlas, animations_fx and audio can be VERIFIED_NA with documented evidence where genuinely inapplicable. Never waive local gameplay for this project.
+
+Run:
+
+```bash
+python scripts/validate_replica_gate.py --self-test
+python scripts/validate_replica_gate.py path/to/gate-checkpoint.json --phase preassembly
+python scripts/validate_replica_gate.py path/to/gate-checkpoint.json --phase delivery
+```
+
+A nonzero exit prohibits report creation (preassembly) or declaring the delivery complete (delivery). A zero exit checks checkpoint integrity and declared gate completeness; it is not a substitute for inspection of the underlying evidence. For delivery, record the tested live HTTPS URL, HTTP status, actual deployed revision and verification of links, screenshots and downloads.
+
+Keep publication scoped to an approved report-only deployment artifact. Never deploy an entire mirror tree, raw third-party code, fonts or assets merely because the repository is accessible. If a single audit delivery commit is requested, preserve staging work and make one scoped audit commit only after preassembly validation. Separate requested infrastructure changes may be committed without falsely labeling the audit delivered. Do not include unrelated staged files from the dirty worktree.
+
 ## Required outputs
 - Actual runtime screenshots for every distinct reachable state; record navigation, viewport, input, timestamp and source build. Annotate each screen with stable element IDs and bounds.
 - Element inventory: ID, screenshot/scene, position, size, z-order, type, interaction, text/font, animation, variants, reskin eligibility, source asset URL/path and atlas frame/UV if known; distinguish file-backed, procedural, text, and unresolved elements.

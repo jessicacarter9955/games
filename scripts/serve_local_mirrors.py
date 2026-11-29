@@ -489,6 +489,19 @@ class MirrorHandler(SimpleHTTPRequestHandler):
             return "application/wasm"
         if lower.endswith((".data.br", ".data.gz")):
             return "application/octet-stream"
+        # Windows MIME registry entries can label modules as text/plain.
+        # Explicit web-runtime types make local module/WASM delivery deterministic.
+        suffix = Path(lower).suffix
+        runtime_types = {
+            ".js": "text/javascript; charset=utf-8",
+            ".mjs": "text/javascript; charset=utf-8",
+            ".wasm": "application/wasm",
+            ".json": "application/json",
+            ".ogg": "audio/ogg",
+            ".m4a": "audio/mp4",
+        }
+        if suffix in runtime_types:
+            return runtime_types[suffix]
         return super().guess_type(path)
 
     def _already_decoded(self, path: str) -> bool:
