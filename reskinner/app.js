@@ -1,3 +1,4 @@
+import { mountFirefly } from './firefly-studio.js';
 import { createRuntimeInspector } from './runtime.js';
 import { mountUniversalInspector } from './universal-inspector.js';
 import { saveDraft, readDraft, listDrafts, clearDraft, downloadBlob, downloadJSON } from './storage.js';
@@ -806,4 +807,17 @@ async function boot(){
     log('Catalogo: '+String(error));
   }
 }
+const fireflyStudio=mountFirefly({
+  getTarget:()=>game&&selectedAsset?.kind==='image'?{
+    gameId:game.id,path:selectedAsset.path,name:selectedAsset.name,
+    url:selectedAsset.url,version:branch.id,locked:branch.locked
+  }:null,
+  applyTarget:replaceAsset
+});
+const fireflyButton=document.createElement('button');
+fireflyButton.type='button';fireflyButton.className='button ghost';
+fireflyButton.textContent='✦ Firefly Studio';
+fireflyButton.addEventListener('click',()=>fireflyStudio.open());
+document.querySelector('.header-actions').append(fireflyButton);
+window.addEventListener('2night:firefly-references',e=>fireflyStudio.open(e.detail));
 void boot();
