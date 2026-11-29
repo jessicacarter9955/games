@@ -1,6 +1,6 @@
 # Replica Audit — mandatory completion protocol
 
-A replica audit is exhaustive, not a smoke test or a screenshot batch. Work one game at a time. Fix delivery/runtime defects before recording evidence. Do not label an audit complete until all known reachable screens, state variants, menus, overlays and gameplay paths are documented and checked. Unreachable or unknown states are explicit blockers, never fabricated.
+A replica audit is exhaustive, not a smoke test or a screenshot batch. Fix delivery/runtime defects before recording evidence. Do not label an audit complete until all known reachable screens, state variants, menus, overlays and gameplay paths are documented and checked. Unreachable or unknown states are explicit blockers, never fabricated.
 
 ## Mandatory prerequisite gate — BEFORE creating any Replica Audit
 
@@ -19,15 +19,15 @@ The Replica Audit is a final deliverable, not a work-in-progress container. Ever
 | Defold specification | Complete independent implementation specification prepared in staging and reviewed against verified evidence, with resources, game objects, scripts, GUI, rules, state machine, acceptance tests and original/licensed asset contracts. Not a preliminary outline. |
 | Publication readiness | Private Vercel configuration, authorized publication scope, complete linked evidence and inventories, working paths and deployment access verified before report creation. |
 
-All prerequisites must be PASS or evidence-backed N/A. FAIL, UNKNOWN, PARTIAL, BLOCKED, or unverified N/A on any applicable requirement stops audit creation. Unknown/unreachable states must be investigated and resolved or remain blockers. Do not silently waive requirements. Work on one game at a time; fix blockers and continue verification on that game before starting the next.
+All prerequisites must be PASS or evidence-backed N/A. FAIL, UNKNOWN, PARTIAL, BLOCKED, or unverified N/A on any applicable requirement stops audit creation. Unknown/unreachable states must be investigated and resolved or remain blockers. Do not silently waive requirements. Track blockers per game and continue verification independently where dependencies allow.
 
 Only after the evidence gate passes: assemble the final HTML report and JSON/CSV inventories, include authorized screenshots and annotations, commit incrementally, deploy to protected Vercel, then verify the live URL, screenshots, links and downloadable files. Publication is a mandatory final delivery gate: the audit is not delivered until the deployed page passes these checks. User performs final manual QA; do not substitute it for automated evidence. Do not start implementation before the gate passes.
 
 Existing incomplete pages are legacy drafts, not audits; keep their evidence in staging and do not present or publish them as completed Replica Audits. No scheduled workflow.
 
-## Chat-only execution and continuity
+## Execution and continuity
 
-Use the current ChatGPT conversation and the authorized Local Bridge; do not delegate to Codex, paid APIs, or scheduled jobs. Group related operations into substantial scripts with bounded timeouts, deterministic retries, evidence checkpoints and clear exit criteria. Retrieve and inspect completed job results before concluding the turn whenever possible; starting a job is not completing it. Keep progress updates separate from the final deliverable. Continue through ordinary failures by diagnosing and testing authorized alternatives; do not request repeated "continue" messages or routine confirmations. Stop only when the objective is verified, a genuine platform limit is reached, or an unresolved blocker requires user action. Be explicit about what has actually completed, and preserve resumable staging evidence. Never weaken the mandatory audit gate to achieve continuity.
+Use ChatGPT or Codex Cloud with the authorized Local Bridge. Do not use paid APIs or scheduled jobs. Group related operations into substantial scripts with bounded timeouts, deterministic retries, evidence checkpoints and clear exit criteria. Retrieve and inspect completed job results before concluding the turn whenever possible; starting a job is not completing it. Keep progress updates separate from the final deliverable. Continue through ordinary failures by diagnosing and testing authorized alternatives; do not request repeated "continue" messages or routine confirmations. Stop only when the objective is verified, a genuine platform limit is reached, or an unresolved blocker requires user action. Be explicit about what has actually completed, and preserve resumable staging evidence. Never weaken the mandatory audit gate to achieve continuity.
 
 ## Extended execution — ALL GREEN acceptance contract
 
@@ -36,11 +36,11 @@ The objective is a verified, published Replica Audit, not a progress update or a
 ### Execution loop
 
 1. Load the persistent staging checkpoint and verify its evidence still exists and belongs to the current reference build. Never restart completed work unnecessarily.
-2. Select the earliest unresolved dependency and batch all independent checks for that game into bounded, reusable scripts. Run independent checks concurrently only when safe; never start another game before this one is delivered.
+2. Select the earliest unresolved dependency and batch all independent checks for that game into bounded, reusable scripts. Run independent checks concurrently when the infrastructure preflight supports the requested worker count.
 3. Collect job results in the current turn, inspect screenshots and logs, validate evidence, and update the checkpoint. A submitted job, pending result, count of files or apparent success is not a completed phase.
 4. For every failed or partial check, diagnose the cause, choose a different authorized technique, retry and verify. Repeated identical failures must trigger a change of strategy rather than unbounded polling. Use documented public interfaces or authorized local builds; respect access controls and third-party rights.
 5. Recompute every affected gate and immediately continue with the next unresolved check. Do not end the response merely because a gate became green, a script finished, a commit succeeded or a progress update was sent.
-6. Re-run the aggregate gate against the current evidence. If all prerequisites pass, assemble the final audit, deploy, and independently verify the live page. Only then mark the game delivered and proceed to the next requested game.
+6. Re-run the aggregate gate against the current evidence. If all prerequisites pass, assemble the final audit, deploy, and independently verify the live page. Only then mark that game delivered.
 
 ### Evidence-based green criteria
 
@@ -61,7 +61,7 @@ Maintain a machine-readable gate checkpoint per game with gate ID, status (PASS,
 
 ### Turn completion policy
 
-- Continue in the current ChatGPT turn for as long as the available execution budget permits; use progress updates without ending the turn. Do not use Codex, paid APIs, scheduler or unattended background promises.
+- Continue in the current ChatGPT turn for as long as the available execution budget permits; use progress updates without ending the turn. Do not use paid APIs, a scheduler or unattended background promises.
 - Prefer one substantial batch over repeated micro-commands. Persist the scripts, inputs, outputs and checkpoints so repeated QA is reproducible and future turns resume directly.
 - A temporary tool timeout, failed attempt, partial inventory, or successful intermediate test is not a reason to stop while other authorized useful work remains.
 - End the turn only on verified delivery of all requested games, an actual execution limit, or a blocker requiring user action with no remaining safe productive work. At an unavoidable stop, record the precise next action and actual verified state. Do not claim all-green or completed delivery unless the aggregate gate and live-page verification both passed.
@@ -134,3 +134,11 @@ This section supersedes earlier GitHub Pages delivery instructions for private a
 5. Approved report-only package, no secrets, correct Vercel target.
 6. Authenticated online rendering and complete link/hash checks; anonymous HTML and image requests denied.
 7. Exact verified deployment promoted; persistent URL rechecked; manual QA remains separate.
+
+## Authorized parallel execution and Windows bridge preflight
+
+- One orchestrator owns the queue, protocol commits and release coordination. Assign each worker one game, an isolated browser session, staging directory, logs and schema-2 checkpoint. Keep each worker's staged evidence private and keyed to its reference build. Workers submit verified lessons to the orchestrator for incremental commits. A blocked game does not block independent workers.
+- Measure concurrency with one worker first, then two overlapping jobs, then five. Record job intervals and exit status to prove overlap. Use the highest verified count up to five. Lower the count if resources or the bridge demand it, and serialize writes to the bridge, shared deployment promotion and other operations that require exclusive access.
+- The shell and the authenticated GitHub connector have separate credentials. The connector can discover Issues, read Issue metadata and comments, and send owner-authenticated relay comments even when the shell has no GitHub session. Verify the linked account is the bridge repository owner and the repository is private. Rediscover open channels before each write. Fetch current metadata for candidates in descending Issue number and apply the title, author and bot-marker checks in `windows/issue_channel.py`. Require an open verified channel below 2,200 comments. If discovery is incomplete, the count is unavailable or rollover is needed, pause writes until the next valid channel is verified or run the canonical selector in an authenticated environment. Never guess an Issue number or write to a predecessor because discovery failed.
+- Read the relevant channels, retaining per-Issue cursors across rollover. Check for an existing command and result before retrying an ID. Use only documented allowlisted commands. A verified connector smoke test used `job_tail` with a fresh command ID on a known completed job and confirmed a new owner-authored result with the same ID, action and job ID and exit code 0. A successful comment write proves delivery to GitHub only.
+- Test reachable Windows previewer URLs from Windows. The Windows worktree and Playwright import were verified independently of the HTTP port checks. Verify an actual browser launch and capture on the host used for evidence. Cloud browser availability has no bearing on Windows browser availability. Verify protected Vercel separately using session authentication in place and the existing project's private access and delivery checks.
