@@ -82,6 +82,12 @@ export function mountLibrary(trigger) {
   for (const c of categories) {const o=el('option',c,bulkCategory);o.value=c;}
   const apply=el('button','Applica categoria ai selezionati',bulk);
   const confirm=el('button','Conferma selezionati',bulk);
+  const firefly=el('button','✦ Usa come reference Firefly',bulk);
+  firefly.onclick=()=>{
+    const images=rows.filter(a=>selected.has(id(a))&&a.kind==='image'&&safeURL(a.url));
+    if(!images.length){message.textContent='Seleziona almeno un asset immagine locale.';return;}
+    window.dispatchEvent(new CustomEvent('2night:firefly-references',{detail:images}));
+  };
   const count=el('p','',d);
   const grid=el('div',undefined,d); grid.className='ga-grid';
   const pager=el('div',undefined,d); pager.className='ga-actions';
@@ -187,6 +193,7 @@ export function mountLibrary(trigger) {
     pageText.textContent='Pagina '+(page+1)+' / '+totalPages;
     prev.disabled=page===0;next.disabled=page>=totalPages-1;
     apply.disabled=confirm.disabled=selected.size===0;
+    firefly.disabled=!rows.some(a=>selected.has(id(a))&&a.kind==='image'&&safeURL(a.url));
   }
   async function scan(withDedup=false){
     if(busy)return;busy=true;rescan.disabled=dedup.disabled=true;
