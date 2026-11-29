@@ -357,20 +357,24 @@ export function initializeDiagnostics({getGame,getFrame,getCaptureFrames,getRunt
         if(!canvas)throw Error('Nessun canvas visibile: la cattura DOM non è ancora supportata.');
         if(win.__nightWebGLInspector?.capturePNG)return await win.__nightWebGLInspector.capturePNG(canvas);
         const ctx=canvas.getContext('2d');
-        if(!ctx)throw Error('Cattura WebGL non disponibile: ricarica il gioco.');
+        if(!ctx)throw Error('Hook WebGL assente: ricarica la versione dal previewer.');
         return await toPNG(canvas);
       };
       const capture=(async()=>{
         const frames=getCaptureFrames?.()||[{frame:getFrame(),label:''}];
-        const pngs=await Promise.all(frames.map(v=>captureOne(v.frame)));
+        const pngs=await Promise.all(frames.map(async v=>{
+          try{return await captureOne(v.frame);}
+          catch(error){throw Error((v.label||'Gioco')+': '+(error.message||error));}
+        }));
         if(pngs.length===1)return pngs[0];
         const images=await Promise.all(pngs.map(blob=>createImageBitmap(blob)));
         try{
           const height=Math.max(...images.map(im=>im.height)),gap=4;
-          const widths=images.map(im=>Math.round(im.width*height/im.height));
+          // Keep every canvas at its real pixel size. No interpolation or enlargement.
+          const widths=images.map(im=>im.width);
           const out=document.createElement('canvas');out.width=widths.reduce((a,b)=>a+b,0)+gap*(images.length-1);out.height=height;
           const ctx=out.getContext('2d');ctx.fillStyle='#202a37';ctx.fillRect(0,0,out.width,out.height);
-          let x=0;for(let i=0;i<images.length;i++){ctx.drawImage(images[i],x,0,widths[i],height);x+=widths[i]+gap;}
+          let x=0;for(let i=0;i<images.length;i++){ctx.drawImage(images[i],x,Math.floor((height-images[i].height)/2));x+=widths[i]+gap;}
           return await toPNG(out);
         }finally{images.forEach(im=>im.close());}
       })();

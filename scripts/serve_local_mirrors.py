@@ -556,7 +556,8 @@ class MirrorHandler(SimpleHTTPRequestHandler):
         extensionless = path == (
             "/local-mirror/complexmerge3parktown/" +
             EXTENSIONLESS_ENTRIES["complexmerge3parktown"])
-        if (path.startswith(("/local-mirror/", "/extracted/")) and
+        if (path.startswith(("/local-mirror/", "/extracted/",
+                             "/reskinner/variants/")) and
                 (path.lower().endswith((".html", ".htm")) or extensionless)):
             target = Path(self.translate_path(self.path))
             try:
