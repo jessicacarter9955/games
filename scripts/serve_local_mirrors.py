@@ -57,6 +57,20 @@ TAPTAP_LOCAL_CHECK = (
 )
 
 
+CRUSHER_STARTUP_PATH = (
+    "/extracted/idle/crusher-clicker/"
+    "crusher-clicker.game-files.crazygames.com/crusher-clicker/13/"
+    "scripts/project/scriptsInEvents.js"
+)
+CRUSHER_STARTUP_SHA256 = (
+    "4d26e8c45d6c754802fa14662bbdf6b8f8145f0b9c9977e71797c3311731dc32"
+)
+CRUSHER_LOAD_SAVE = re.compile(
+    rb"runtime\.objects\.DataObject\.getFirstInstance\(\)\.setJsonString\(\s*"
+    rb"(window\.CrazyGames\.SDK\.data\.getItem\([^()\n]+\))\s*\);"
+)
+
+
 BUBBLE_CLASSIC_ENTRY = (
     "/extracted/Arcade/bubble-shooter-classic/"
     "games.gameboss.com/bubbleshooterclassic/index.html"
@@ -101,6 +115,20 @@ def allow_local_taptap_runtime(original: bytes) -> bytes | None:
     if original.count(TAPTAP_DOMAIN_CHECK) != 1:
         return None
     return original.replace(TAPTAP_DOMAIN_CHECK, TAPTAP_LOCAL_CHECK)
+
+
+def restore_crusher_first_start(original: bytes) -> bytes | None:
+    """Keep the initialized data object when the SDK has no saved game."""
+    if hashlib.sha256(original).hexdigest() != CRUSHER_STARTUP_SHA256:
+        return None
+    matches = list(CRUSHER_LOAD_SAVE.finditer(original))
+    if len(matches) != 1:
+        return None
+    match = matches[0]
+    existing_call = b"runtime.objects.DataObject.getFirstInstance().setJsonString"
+    load = b"const saved = " + match[1] + b";\n    "
+    load += b"if (saved != null) " + existing_call + b"(saved);"
+    return original[:match.start()] + load + original[match.end():]
 
 
 def slug(value: str) -> str:
@@ -581,10 +609,12 @@ class MirrorHandler(SimpleHTTPRequestHandler):
 
     def send_head(self):
         path = urlsplit(self.path).path
-        if path == TAPTAP_RUNTIME_PATH:
+        if path in (TAPTAP_RUNTIME_PATH, CRUSHER_STARTUP_PATH):
+            restore = (restore_crusher_first_start if path == CRUSHER_STARTUP_PATH
+                       else allow_local_taptap_runtime)
             target = Path(self.translate_path(self.path))
             try:
-                content = allow_local_taptap_runtime(target.read_bytes())
+                content = restore(target.read_bytes())
                 if content is not None:
                     self.send_response(200)
                     self.send_header("Content-Type", "text/javascript; charset=utf-8")
