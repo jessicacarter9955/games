@@ -29,6 +29,44 @@ Existing incomplete pages are legacy drafts, not audits; keep their evidence in 
 
 Use the current ChatGPT conversation and the authorized Local Bridge; do not delegate to Codex, paid APIs, or scheduled jobs. Group related operations into substantial scripts with bounded timeouts, deterministic retries, evidence checkpoints and clear exit criteria. Retrieve and inspect completed job results before concluding the turn whenever possible; starting a job is not completing it. Keep progress updates separate from the final deliverable. Continue through ordinary failures by diagnosing and testing authorized alternatives; do not request repeated "continue" messages or routine confirmations. Stop only when the objective is verified, a genuine platform limit is reached, or an unresolved blocker requires user action. Be explicit about what has actually completed, and preserve resumable staging evidence. Never weaken the mandatory audit gate to achieve continuity.
 
+## Extended execution — ALL GREEN acceptance contract
+
+The objective is a verified, published Replica Audit, not a progress update or a successful individual test. The following rules apply to each game and remain active until every applicable gate is green.
+
+### Execution loop
+
+1. Load the persistent staging checkpoint and verify its evidence still exists and belongs to the current reference build. Never restart completed work unnecessarily.
+2. Select the earliest unresolved dependency and batch all independent checks for that game into bounded, reusable scripts. Run independent checks concurrently only when safe; never start another game before this one is delivered.
+3. Collect job results in the current turn, inspect screenshots and logs, validate evidence, and update the checkpoint. A submitted job, pending result, count of files or apparent success is not a completed phase.
+4. For every failed or partial check, diagnose the cause, choose a different authorized technique, retry and verify. Repeated identical failures must trigger a change of strategy rather than unbounded polling. Use documented public interfaces or authorized local builds; respect access controls and third-party rights.
+5. Recompute every affected gate and immediately continue with the next unresolved check. Do not end the response merely because a gate became green, a script finished, a commit succeeded or a progress update was sent.
+6. Re-run the aggregate gate against the current evidence. If all prerequisites pass, assemble the final audit, deploy, and independently verify the live page. Only then mark the game delivered and proceed to the next requested game.
+
+### Evidence-based green criteria
+
+| Gate | Required evidence to become GREEN |
+|---|---|
+| Gameplay | Repeatable recorded input sequence on original reference; score/progression, pause/resume where applicable, failure/end, restart, and return navigation. Separately certify the local previewer if required for the reskin workflow; never conflate portal success with mirror success. |
+| Runtime screenshots | State coverage matrix linking every applicable distinct state and material variant to real, visually reviewed full-resolution captures and annotated versions; reproducible navigation, viewport, input, build identity, timestamps and hashes. No missing or duplicate-only evidence. |
+| Asset manifest | Reconcile source inventory with observed runtime requests and embedded/procedural assets; classify every applicable file or resource with usage, origin, dimensions/duration where applicable, and replacement contract. Resolve unknown and missing dependencies. |
+| Element inventory | Every visible and interactive element in every certified state has a stable ID, verified bounds, layer, role, behavior, text/style and asset or procedural origin. Review template matches against the actual image; candidates alone do not pass. |
+| Atlas mapping | Validate rectangles, packed rotation, pivots, frame order and animation association; verify relevant visible sprites against runtime rendering and document how replacement preserves geometry. |
+| Animations and FX | Capture real timed sequences and link each applicable source event/animation to its trigger, frame order, timing, easing and observed result. Record evidence for variants and reconcile unmatched entries. |
+| Audio mapping | Inventory all sounds and music, map actual events to playback identifiers and verify playback, mute and persistence where applicable. A count of audio starts or source actions alone is insufficient. |
+| States and variants | Verified state graph with every applicable node and transition covered, including scoring variants, menus, settings, persistence, responsive layouts, input modes and platform states. Unreachable/unknown states are blockers unless evidenced as genuinely not applicable. |
+| Defold specification | Implementation-ready independent design with exact observable rules, component/resource mapping, asset production briefs, state transitions, input, physics, scoring, storage, audio/FX, responsive behavior and traceable acceptance tests. No unresolved placeholders or copying third-party code/assets. |
+| GitHub Pages | Before assembly: verify publication permissions and deployment configuration. After assembly: verify actual public or appropriately authorized deployed URL, HTTP success, screenshot and annotation loads, navigation, downloads, and build revision; no broken links or unauthorized asset distribution. |
+
+Maintain a machine-readable gate checkpoint per game with gate ID, status (PASS, PARTIAL, FAIL, BLOCKED, UNKNOWN, VERIFIED_NA), evidence paths/hashes, coverage numerator and denominator where meaningful, missing checks, next executable action, last attempt outcome, and reference build ID. Do not invent denominators. GREEN means PASS or documented VERIFIED_NA only. Every PASS must have specific supporting evidence; source-only data is not runtime evidence. Store incomplete evidence only in staging.
+
+### Turn completion policy
+
+- Continue in the current ChatGPT turn for as long as the available execution budget permits; use progress updates without ending the turn. Do not use Codex, paid APIs, scheduler or unattended background promises.
+- Prefer one substantial batch over repeated micro-commands. Persist the scripts, inputs, outputs and checkpoints so repeated QA is reproducible and future turns resume directly.
+- A temporary tool timeout, failed attempt, partial inventory, or successful intermediate test is not a reason to stop while other authorized useful work remains.
+- End the turn only on verified delivery of all requested games, an actual execution limit, or a blocker requiring user action with no remaining safe productive work. At an unavoidable stop, record the precise next action and actual verified state. Do not claim all-green or completed delivery unless the aggregate gate and live-page verification both passed.
+- These instructions improve continuity but do not override platform limits, permissions, safety, or the requirement for real evidence.
+
 ## Required outputs
 - Actual runtime screenshots for every distinct reachable state; record navigation, viewport, input, timestamp and source build. Annotate each screen with stable element IDs and bounds.
 - Element inventory: ID, screenshot/scene, position, size, z-order, type, interaction, text/font, animation, variants, reskin eligibility, source asset URL/path and atlas frame/UV if known; distinguish file-backed, procedural, text, and unresolved elements.
