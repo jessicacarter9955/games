@@ -51,3 +51,8 @@ Authority: this plan extends GAME_FACTORY.md. Scope: faithful reconstruction of 
 - Regression runner for every screen/state and animation timeline; QA reports; responsive and performance budgets. This file alone does not implement those tools.
 ## References
 See GAME_FACTORY.md for Defold, Arrow Cube / Green Train / Playgama, YouTube Playables and performance targets.
+
+## Completion and batch-review rule (2026-11-29)
+- Complete every automatically reachable evidence task in one batch before requesting manual review. Retry failed navigation using independent strategies (measured coordinates, screenshot matching, semantic target IDs, fresh isolated profile, viewport normalization). Do not stop at an initial failure.
+- Only mark a task blocked after recording a concrete technical limitation or a required human action; identify failed attempts and the exact remaining evidence. Distinguish capture success, verified scene, state parity and final acceptance. Never paint incomplete work green.
+- Deliver one consolidated report with task IDs, original and target PNGs at comparable native resolution, observed mismatches, and precise exceptions. Keep original and previous builds unchanged; any audit-only build is labelled separately. User reviews the entire batch once, not each screen during acquisition.
