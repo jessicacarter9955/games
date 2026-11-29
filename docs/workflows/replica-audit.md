@@ -1,5 +1,5 @@
 # Replica Audit
-Version 1.0 — 2026-11-29
+Version 1.1 — 2026-11-29
 Command alias: **Replica Audit** (Italian invocation: "Fai Replica Audit con [gioco]").
 Parent standard: [Replicator Master Plan](../reskin_workflow.md).
 Status: reusable agent-operated procedure, demonstrated on Candy Clicker 2. Not yet a standalone universal automation command.
@@ -48,3 +48,16 @@ Limitations: 40 automated skin navigation steps reached a scan cap, not a certif
 
 ## Extension points — reserved for user additions
 Future steps may be appended or inserted via versioned revisions with clear prerequisites, outputs and acceptance criteria. Keep the alias **Replica Audit** stable. Existing required steps remain mandatory unless the user explicitly changes scope. Planned but not yet added as mandatory execution: additional steps requested by the user after v1.0.
+
+## Original-first production pipeline (v1.1)
+For titles without a reconstruction, run the following stages in this order. Audit evidence must drive the independent Defold implementation, not vice versa.
+
+| Stage | Gate | Output |
+|---|---|---|
+| 0 Runtime repair | Original mirror actually renders and accepts input, or concrete blocker documented. Retry infrastructure errors separately from game errors. | Reproducible repairs, dependency and runtime diagnostics. Restore missing files from the user's original archive without overwriting existing files; do not circumvent access restrictions. |
+| 1 Original Audit | Exhaustive source-only discovery and evidence collection, including nested screens and gameplay states, navigation, element and asset inventory, motion and audio. No fictional target screenshots. | One cumulative HTML and machine-readable manifest per title; native PNGs, frame sequences, observed transitions, exact blockers, source version and evidence. |
+| 2 Defold implementation | Use Stage 1 evidence as specification. Implement independent code and semantic IDs, all observed flows and interactions, responsive layout and motion. Preserve original and previous variants. | Reproducible new version registered in Reskinner; independent source, editable graphics, build and asset manifest. |
+| 3 Asset production | Agent may create original procedural/vector/raster artwork where practical, with masters, provenance, dimensions and alpha. Use authorized references; no unlicensed redistribution. Generate image assets with available tools only when specifically requested and appropriate; avoid replacing dynamic text and layout with flattened screenshots. | Independent high-resolution masters, optimized atlases and semantic binding; flag artwork that needs human approval or unavailable tooling. |
+| 4 Comparative Replica Audit | Run the existing comparative workflow at matched viewport/state/phase. Repair mismatches proactively. | One consolidated before/after report, measured performance and functional test results; user manually approves the full batch once. |
+
+This pipeline applies to the 15-title batch beginning 2026-11-29. Stages can proceed per game when gates are met; no claim of complete fidelity from a prototype. No scheduler. Source-only capture is a distinct stage, not a failed comparison.
