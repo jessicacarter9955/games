@@ -812,7 +812,7 @@ const fireflyStudio=mountFirefly({
     gameId:game.id,path:selectedAsset.path,name:selectedAsset.name,
     url:selectedAsset.url,version:branch.id,locked:branch.locked
   }:null,
-  applyTarget:replaceAsset
+  applyTarget:async file=>{await replaceAsset(file);if(!UI.reskinStatus.classList.contains('success'))throw Error(UI.reskinStatus.textContent||'Sostituzione non confermata');}
 });
 const fireflyButton=document.createElement('button');
 fireflyButton.type='button';fireflyButton.className='button ghost';
