@@ -293,3 +293,8 @@ Real Hexa Stack build 59 contains AVIF textures/atlases and absent PNG/WebP vari
 
 
 The Qwen Code 4B qualification failed before repair: 400 prompt exceeds configured 4096 context due to CLI overhead. A separate bounded compact Ollama coding worker now tries the same independent ten tests without agent CLI schemas or tool calls, max three repair proposals, restricted AST verification, no real repo edits, and separate 4B/9B GitHub jobs. This does not certify OpenCode/Qwen Code themselves and does not cancel the running vision benchmarks.
+
+
+### Agent repair qualification
+
+Qwen Code failed HTTP 400 because 4096 context is insufficient; retry with consistent 16384 runtime and provider context, reduced read/edit/write tool set and memory disabled. OpenCode 4B timed out at 480s; retry at 720s with selected model written into config and bounded stdout/stderr captured even on timeout. Compact agent 4B failed restricted AST calls three times; give explicit allowed calls, preserve rejected proposals privately in job scratch and feed back the exact rejection without relaxing the validator. Isolate visual classification from action planning; compare image-only, OCR-only and hybrid modes with independently drawn synthetic fixtures, record actual OCR text, never count OCR-only as visual qualification. Separate three-job retry does not cancel previous benchmarks. No production agent authorization or gate promotion from synthetic results.

@@ -13,7 +13,7 @@ def main():
     a.out.mkdir(parents=True,exist_ok=False)
     prompt=("Repair this Python function: return True only for an existing integer-zero cell. "
             "Reject negative indices, out-of-bounds indices, ragged rows, empty boards and Boolean False. "
-            "Return one function in JSON source, no imports, tests or prose.\n"+BUG)
+            "Return one function in JSON source, no imports, tests or prose. Only calls len and type are permitted. Use boolean comparisons and short-circuit guards; no isinstance, assignments, loops, exceptions or attributes.\n"+BUG)
     history=[{"role":"system","content":"You are a Python repair agent. Return only the requested JSON source."},
              {"role":"user","content":prompt}]
     rows=[]
@@ -22,6 +22,7 @@ def main():
             proposal,seconds=call(a.model,history,fmt=FORMAT)
             source=proposal["source"]
             if not isinstance(source,str) or len(source)>4000:raise ValueError("Source budget")
+            (a.out/f"proposal-{i+1}.txt").write_text(source,encoding="utf-8")
             tests=verify_source(source)
             rows.append({"attempt":i+1,"seconds":seconds,"passed":sum(tests),"total":len(tests)})
             (a.out/f"proposal-{i+1}.txt").write_text(source,encoding="utf-8")
@@ -29,7 +30,7 @@ def main():
             feedback="Independent checks failed at case indices "+str([j for j,x in enumerate(tests) if not x])
         except Exception as e:
             rows.append({"attempt":i+1,"error":type(e).__name__,"detail":str(e)[:200]})
-            feedback="Rejected by restricted source validator: "+type(e).__name__
+            feedback="Rejected by restricted source validator: "+type(e).__name__+": "+str(e)[:200]+". Only len and type calls are allowed"
         history=[history[0],history[1],{"role":"user","content":feedback+". Retry the original repair; do not modify tests."}]
     good=any(x.get("passed")==10 for x in rows)
     d={"model":a.model,"agent":"DIRECT_OLLAMA","status":"PASS" if good else "FAILED","attempts":rows}

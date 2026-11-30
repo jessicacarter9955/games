@@ -16,7 +16,7 @@ PROMPT=("Edit only candidate.py in this synthetic workspace. Fix fits(board,row,
         "so it returns False for negative or out-of-bounds positions, including an empty "
         "board and ragged rows; return True only when an existing cell equals integer zero. "
         "No imports, shell commands, network, or changes to other files. Do not create tests. "
-        "Keep a single pure function.")
+        "Keep a single pure function. Use only len() and type() calls; use comparisons and boolean operators. No isinstance, assignments, imports or try/except.")
 # This intentionally tiny AST allowlist protects independent execution from arbitrary agent code.
 ALLOWED=(ast.Module,ast.FunctionDef,ast.arguments,ast.arg,ast.Return,ast.If,ast.BoolOp,
          ast.And,ast.Or,ast.UnaryOp,ast.Not,ast.Compare,ast.Lt,ast.LtE,ast.Gt,ast.GtE,
@@ -47,7 +47,7 @@ def verify_source(source):
 
 def main():
     a=argparse.ArgumentParser();a.add_argument("--config",type=Path);a.add_argument("--out",type=Path)
-    a.add_argument("--self-test",action="store_true");a.add_argument("--model",choices=("qwen3.5:4b","qwen3.5:9b"),default="qwen3.5:4b");a.add_argument("--agent",choices=("opencode","qwen"),default="opencode");args=a.parse_args()
+    a.add_argument("--context",type=int,choices=(4096,8192,16384),default=16384);a.add_argument("--self-test",action="store_true");a.add_argument("--model",choices=("qwen3.5:4b","qwen3.5:9b"),default="qwen3.5:4b");a.add_argument("--agent",choices=("opencode","qwen"),default="opencode");args=a.parse_args()
     if args.self_test:
         assert all(verify_source("def fits(board,row,col):\n    return 0 <= row < len(board) and 0 <= col < len(board[row]) and type(board[row][col]) is int and board[row][col] == 0\n"))
         try:verify_source("def fits(board,row,col):\n    return __import__('os')\n")
@@ -63,29 +63,32 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         root=Path(tmp);work=root/"workspace";work.mkdir();home=root/"home";home.mkdir()
         p=work/"candidate.py";p.write_text(BUG,encoding="utf-8")
-        shutil.copyfile(config,work/"opencode.json")
+        cfg=json.loads(config.read_text(encoding="utf-8"))
+        cfg["model"]="ollama/"+args.model
+        (work/"opencode.json").write_text(json.dumps(cfg),encoding="utf-8")
         if args.agent=="qwen":
             settings=home/".qwen";settings.mkdir()
             (settings/"settings.json").write_text(json.dumps({
                 "security":{"auth":{"selectedType":"openai"}},
                 "modelProviders":{"openai":[{"id":args.model,"name":"Local Qwen",
                     "envKey":"OPENAI_API_KEY","baseUrl":"http://127.0.0.1:11434/v1",
-                    "generationConfig":{"timeout":300000,"maxRetries":0,"contextWindowSize":4096}}]},
-                "tools":{"exclude":["run_shell_command","web_fetch","web_search"]},
+                    "generationConfig":{"timeout":300000,"maxRetries":0,"contextWindowSize":args.context}}]},
+                "tools":{"core":["read_file","edit","write_file"],"exclude":["run_shell_command","web_fetch","web_search"],"toolSearch":{"enabled":False}},"memory":{"enableManagedAutoMemory":False,"enableManagedAutoDream":False,"enableAutoSkill":False},
                 "mcpServers":{},"telemetry":{"enabled":False}}),encoding="utf-8")
         before={x.name:hashlib.sha256(x.read_bytes()).hexdigest() for x in work.iterdir()}
         env={k:v for k,v in os.environ.items() if k in ("PATH","LANG","LC_ALL","TMPDIR","SYSTEMROOT")}
         env.update({"HOME":str(home),"XDG_CONFIG_HOME":str(home/"config"),
                     "XDG_DATA_HOME":str(home/"data"),"XDG_CACHE_HOME":str(home/"cache"),
                     "OLLAMA_HOST":"127.0.0.1:11434","OPENCODE_DISABLE_AUTOSHARE":"true",
-                    "OPENCODE_DISABLE_AUTOUPDATE":"true","CI":"true","OPENAI_API_KEY":"ollama","OPENAI_BASE_URL":"http://127.0.0.1:11434/v1","OPENAI_MODEL":args.model})
+                    "OPENCODE_DISABLE_AUTOUPDATE":"true","OLLAMA_CONTEXT_LENGTH":str(args.context),"CI":"true","OPENAI_API_KEY":"ollama","OPENAI_BASE_URL":"http://127.0.0.1:11434/v1","OPENAI_MODEL":args.model})
         try:
             command=([exe,"run","--standalone","--format","json","--model","ollama/"+args.model,PROMPT]
                      if args.agent=="opencode" else [exe,"-p",PROMPT,"--approval-mode","auto-edit","--model",args.model,"--output-format","json"])
             proc=subprocess.run(command,
-                cwd=work,env=env,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=480)
+                cwd=work,env=env,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=720)
             result["exit_code"]=proc.returncode
             result["stderr_tail"]=proc.stderr.decode(errors="replace")[-800:]
+            result["stdout_tail"]=proc.stdout.decode(errors="replace")[-1200:]
             if proc.returncode:raise RuntimeError("CLI failed")
             after={x.name:hashlib.sha256(x.read_bytes()).hexdigest() for x in work.iterdir() if x.is_file() and not x.is_symlink()}
             if set(after)!=set(before) or after["opencode.json"]!=before["opencode.json"]:
@@ -93,7 +96,11 @@ def main():
             passed=verify_source(p.read_text(encoding="utf-8"))
             result.update({"tests":sum(passed),"status":"PASS" if all(passed) else "FAILED",
                            "changed":after["candidate.py"]!=before["candidate.py"]})
-        except Exception as e:result["error"]=type(e).__name__
+        except subprocess.TimeoutExpired as e:
+            result["error"]="TimeoutExpired"
+            result["stderr_tail"]=(e.stderr or b"").decode(errors="replace")[-1200:]
+            result["stdout_tail"]=(e.stdout or b"").decode(errors="replace")[-1200:]
+        except Exception as e:result["error"]=type(e).__name__;result["detail"]=str(e)[:250]
     (out/"coding-metrics.json").write_text(json.dumps(result,indent=2),encoding="utf-8")
     print("V4_CODING",json.dumps(result),flush=True)
     if result["status"]!="PASS":raise SystemExit(1)
