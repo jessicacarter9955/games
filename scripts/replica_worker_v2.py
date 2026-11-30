@@ -17,7 +17,7 @@ import os
 import time
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
-from urllib.request import build_opener, ProxyHandler
+from urllib.request import build_opener, ProxyHandler, HTTPRedirectHandler, Request
 
 GATES = (
     "original_gameplay", "local_gameplay", "screenshots", "assets", "elements",
@@ -66,19 +66,64 @@ def clean_url(s):
     u = urlsplit(s)
     return u.scheme + "://" + u.netloc + u.path
 
-def local_probe(base, game, entry, folder, recipe_file=None):
+SDK_PROBES = {
+    "wordgameswordsearchlyg": "https://sdk.crazygames.com/crazygames-sdk-v3.js",
+    "wordgameswordwipe": "https://sdk.crazygames.com/crazygames-sdk-v2.js",
+}
+
+def fetch_public_sdk(url):
+    # Only known, public SDK scripts. No redirected fetch, cookies, authentication,
+    # account creation, telemetry, gameplay API, or fake SDK responses.
+    if url not in SDK_PROBES.values():
+        raise ValueError("Unapproved SDK URL")
+    class NoRedirect(HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+    opener = build_opener(ProxyHandler({}), NoRedirect())
+    with opener.open(Request(url, headers={"User-Agent": "ReplicaAudit/1.0"}),
+                     timeout=20) as response:
+        if response.status != 200 or response.geturl() != url:
+            raise ValueError("Unexpected SDK response")
+        kind = response.headers.get_content_type()
+        if kind not in ("application/javascript", "text/javascript",
+                        "application/x-javascript", "application/octet-stream"):
+            raise ValueError("SDK response is not JavaScript")
+        data = response.read(2_000_001)
+        if not data or len(data) > 2_000_000:
+            raise ValueError("SDK script size outside budget")
+        return data
+
+def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False):
     from playwright.sync_api import sync_playwright
     from PIL import Image
     folder.mkdir(parents=True, exist_ok=False)
     trace = {"game": game, "status": "PARTIAL", "requests": [], "captures": [],
              "elements": [], "inputs": [], "errors": [], "entry": entry}
+    trace["network_mode"] = "PUBLIC_SDK_DIAGNOSTIC_ONLY" if sdk_probe else "OFFLINE"
+    sdk_url = SDK_PROBES.get(game) if sdk_probe else None
+    sdk_bytes = None
+    if sdk_url:
+        try:
+            sdk_bytes = fetch_public_sdk(sdk_url)
+            trace["sdk_sha256"] = hashlib.sha256(sdk_bytes).hexdigest()
+        except Exception as e:
+            trace["sdk_fetch_error"] = type(e).__name__
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True, args=["--no-proxy-server"])
         ctx = browser.new_context(viewport={"width": 3200, "height": 2000},
                                   device_scale_factor=1, service_workers="block")
         # Local-only probe: no external game requests or account actions.
-        ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith(
-            (base + "/", "data:", "blob:")) else r.abort())
+        def route_request(r):
+            if r.request.url.startswith((base + "/", "data:", "blob:")):
+                r.continue_()
+            elif sdk_bytes is not None and r.request.url == sdk_url and r.request.method == "GET":
+                trace["sdk_supplied"] = True
+                r.fulfill(status=200, content_type="application/javascript", body=sdk_bytes)
+            else:
+                r.abort()
+        ctx.route("**/*", route_request)
+        if hasattr(ctx, "route_web_socket"):
+            ctx.route_web_socket("**/*", lambda ws: ws.close())
         observer = Path(__file__).with_name("replica_runtime_observer.js")
         if observer.is_file():
             ctx.add_init_script(path=str(observer))
@@ -124,8 +169,8 @@ def local_probe(base, game, entry, folder, recipe_file=None):
                                           "epoch": time.time()})
             page.wait_for_timeout(4000)
             capture("01-local-render")
-            # Only explicit in-game DOM controls, not guessed canvas coordinates.
-            for label in ("Play", "Start", "Play now"):
+            # SDK probes are diagnostic only, without any gameplay/account interaction.
+            for label in (() if sdk_probe else ("Play", "Start", "Play now")):
                 btn = frame.get_by_role("button", name=label, exact=True)
                 if btn.count() == 1 and btn.is_visible():
                     btn.click(timeout=4000)
@@ -133,7 +178,7 @@ def local_probe(base, game, entry, folder, recipe_file=None):
                     page.wait_for_timeout(3000)
                     break
             capture("02-local-after-probe")
-            if recipe_file is not None and recipe_file.is_file():
+            if not sdk_probe and recipe_file is not None and recipe_file.is_file():
                 from replica_evidence_tools import replay
                 recipe = json.loads(recipe_file.read_text(encoding="utf-8"))
                 trace["replay"] = replay(page, frame, canvas, recipe, game, entry, capture)
@@ -169,6 +214,11 @@ def run_game(game, args, catalog, roots, base, run_id):
             return result
         folder = root / ("v2-" + run_id)
         folder.mkdir(exist_ok=False)
+        if args.sdk_probe:
+            result["phases"]["sdk_probe"] = local_probe(base, game, row.get("entry"),
+                folder / "sdk-diagnostic", sdk_probe=True)
+            result["status"] = "SDK_DIAGNOSTIC_ONLY"
+            return result
         prior = json.loads(cp.read_text(encoding="utf-8")) if cp.is_file() else None
         if prior is None and row.get("entry"):
             build = "preview-entry:" + str(row["entry"])
@@ -253,6 +303,7 @@ def main():
     ap.add_argument("--games", nargs="+")
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--sdk-probe", action="store_true")
     args = ap.parse_args()
     if args.self_test:
         assert len(phase_queue(None)) == 12
@@ -275,6 +326,8 @@ def main():
         raise ValueError("Invalid concurrency or duplicate title")
     if any(not re.fullmatch("[a-z0-9]+", g) for g in args.games):
         raise ValueError("Invalid game ID")
+    if args.sdk_probe and any(g not in SDK_PROBES for g in args.games):
+        raise ValueError("SDK diagnostic limited to reviewed titles")
     sys.path.insert(1, str(args.repo/"scripts"))
     from serve_local_mirrors import build_index
     catalog, roots = build_index(args.downloads, args.repo)

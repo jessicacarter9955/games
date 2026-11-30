@@ -231,3 +231,8 @@ The first historical replay stopped safely: Crusher's iframe element handle time
 ### Expanded public cloud work queue
 
 The active queue excludes Mahjongg and contains nine titles. The public Actions matrix now has six independent phases per title (inventory, runtime, reference, media, atlas, dependencies), with max-parallel 10. The last three emit only counts from the already public checkout; they neither upload raw assets nor infer complete frame usage or audio events. Missing local-only builds remain routed to Windows, and successful jobs remain diagnostic only. No paid compute or AI agents.
+
+
+### Targeted SDK dependency probe
+
+Word Search and Word Wipe fail offline with blocked public CrazyGames SDK v3/v2 requests. The worker's optional `--sdk-probe` is restricted to these two titles and fetches only their exact published SDK JavaScript over HTTPS, without redirects, cookies, accounts or credentials. All other external traffic remains blocked, including WebSockets where supported. No fake API response, login, ad bypass or gate update. Results stay in `sdk-diagnostic` and never count as offline gameplay certification. The standard offline mode remains unchanged apart from explicit WebSocket blocking.
