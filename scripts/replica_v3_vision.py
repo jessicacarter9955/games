@@ -69,11 +69,14 @@ def ocr(im):
     buf=io.BytesIO();im.thumbnail((2000,2000));im.save(buf,format="PNG")
     sx,sy=original[0]/im.width,original[1]/im.height
     try:
-        p=subprocess.run([exe,"stdin","stdout","--psm","11","tsv"],input=buf.getvalue(),
+        p=subprocess.run([exe,"stdin","stdout","-l","eng","--psm","11","-c","tessedit_create_tsv=1","-c","tessedit_create_txt=0"],input=buf.getvalue(),
                          stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=12)
         if p.returncode:return {"status":"OCR_FAILED","tokens":[]}
+        lines=p.stdout.decode("utf-8",errors="replace").splitlines()
+        if not lines or not lines[0].startswith("level\tpage_num\t"):
+            return {"status":"OCR_INVALID_TSV","tokens":[]}
         tokens=[]
-        for line in p.stdout.decode("utf-8",errors="replace").splitlines()[1:]:
+        for line in lines[1:]:
             v=line.split("\t",11)
             if len(v)!=12:continue
             try:
@@ -82,7 +85,7 @@ def ocr(im):
                                    "box":[round(int(v[6])*sx),round(int(v[7])*sy),
                                           round(int(v[8])*sx),round(int(v[9])*sy)]})
             except ValueError:pass
-        return {"status":"CANDIDATES_ONLY","tokens":tokens[:150]}
+        return {"status":"CANDIDATES_ONLY" if tokens else "OCR_NO_CONFIDENT_TEXT","tokens":tokens[:150]}
     except (OSError,subprocess.TimeoutExpired):return {"status":"OCR_FAILED","tokens":[]}
 
 def analyze(path,out,enable_ocr=False):

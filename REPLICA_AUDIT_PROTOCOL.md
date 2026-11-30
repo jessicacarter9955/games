@@ -251,3 +251,8 @@ V3 adds OpenCV fixed-scale unique template matching, contour candidates, native-
 ### V3 spatial perception bridge
 
 OCR now preserves native-image bounding boxes and supports an explicit local Tesseract binary. `replica_v3_perception.py` converts a complete high-confidence regular letter lattice into word path candidates for Word Search/Wipe using visible possible target labels, extracts numeric candidates, and supports binary block grids from a reviewed exact-size calibration profile. The V3 private worker invokes these solvers on each eligible capture, retaining coordinates and confidence candidates. No automatic execution from unreviewed OCR/board predictions; live verification, title-specific calibration and semantic outcomes remain required. Public CI runs a fifth algorithm fixture job; no private images are uploaded.
+
+
+### OCR output-format correction
+
+The first OCR run returned zero tokens across all 32 images. A private direct Tesseract probe exposed `read_params_file: Can't open tsv` despite exit code zero; the installed package produced plain text, not TSV. Request TSV explicitly via `tessedit_create_tsv=1` and disable TXT output, verify the actual TSV header and distinguish empty confidence results from invalid output. Word Wipe's inspected SDK-diagnostic capture shows its title menu and Play button, not certified gameplay. Keep this mode distinct from offline certification.
