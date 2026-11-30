@@ -1,0 +1,119 @@
+name: Replica Audit Cloud Diagnostics
+
+on:
+  push:
+    branches: [feat/multigame-reskinner]
+    paths:
+      - '.github/workflows/replica-audit-cloud.yml'
+      - 'scripts/replica_cloud_preflight.py'
+      - 'scripts/replica_cloud_batch.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: replica-cloud-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  queue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      games: ${{ steps.batch.outputs.games }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/replica_cloud_batch.json
+          sparse-checkout-cone-mode: false
+      - id: batch
+        run: |
+          python - <<'PY'
+          import json, os, re
+          games = json.load(open('scripts/replica_cloud_batch.json'))['games']
+          assert isinstance(games, list) and 1 <= len(games) <= 30
+          assert len(set(games)) == len(games)
+          assert all(isinstance(g, str) and re.fullmatch(r'[a-z0-9]+', g) for g in games)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('games=' + json.dumps(games, separators=(',', ':')) + '\n')
+          PY
+  worker:
+    needs: queue
+    name: ${{ matrix.game }} / ${{ matrix.phase }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        game: ${{ fromJSON(needs.queue.outputs.games) }}
+        phase: [inventory, runtime]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/replica_cloud_preflight.py
+            /reskinner/catalog.json
+            /extracted/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check public build presence
+        id: route
+        env:
+          GAME: ${{ matrix.game }}
+        run: |
+          python - <<'PY'
+          import os, sys
+          sys.path.insert(0, 'scripts')
+          from replica_cloud_preflight import resolve
+          _, entry = resolve(os.environ['GAME'])
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('available=' + str(entry is not None).lower() + '\n')
+          PY
+      - name: Install isolated browser
+        if: matrix.phase == 'runtime' && steps.route.outputs.available == 'true'
+        run: |
+          python -m pip install --disable-pip-version-check playwright==1.51.0
+          python -m playwright install chromium
+      - name: Run sanitized diagnostic
+        env:
+          GAME: ${{ matrix.game }}
+          PHASE: ${{ matrix.phase }}
+        run: |
+          python scripts/replica_cloud_preflight.py --game "$GAME" --phase "$PHASE" --output "$RUNNER_TEMP/replica-diagnostic.json"
+          cat "$RUNNER_TEMP/replica-diagnostic.json" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diagnostic-${{ matrix.game }}-${{ matrix.phase }}
+          path: ${{ runner.temp }}/replica-diagnostic.json
+          retention-days: 1
+          if-no-files-found: error
+  aggregate:
+    needs: worker
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: diagnostic-*
+          path: diagnostics
+      - name: Summarize routing (not audit certification)
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          rows = [json.loads(p.read_text()) for p in Path('diagnostics').rglob('replica-diagnostic.json')]
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+              f.write('## Cloud diagnostic results (NOT Replica Audits)\n\n')
+              f.write('| Game | Phase | Routing | Status |\n|---|---|---|---|\n')
+              for r in sorted(rows, key=lambda x:(x['game'],x['phase'])):
+                  assert r['audit_ready'] is False
+                  f.write('| {game} | {phase} | {routing} | {status} |\n'.format(**r))
+              f.write('\nNo private captures or audit gates published.\n')
+          PY
