@@ -93,7 +93,7 @@ def fetch_public_sdk(url):
             raise ValueError("SDK script size outside budget")
         return data
 
-def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False):
+def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wordwipe_menu=False):
     from playwright.sync_api import sync_playwright
     from PIL import Image
     folder.mkdir(parents=True, exist_ok=False)
@@ -178,6 +178,9 @@ def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False):
                     page.wait_for_timeout(3000)
                     break
             capture("02-local-after-probe")
+            if wordwipe_menu and sdk_probe and game == "wordgameswordwipe":
+                from replica_v3_wordwipe_menu import run
+                run(page,frame,canvas,entry,base,folder,capture,trace)
             if not sdk_probe and recipe_file is not None and recipe_file.is_file():
                 from replica_evidence_tools import replay
                 recipe = json.loads(recipe_file.read_text(encoding="utf-8"))
@@ -245,7 +248,7 @@ def run_game(game, args, catalog, roots, base, run_id):
         folder.mkdir(exist_ok=False)
         if args.sdk_probe:
             result["phases"]["sdk_probe"] = local_probe(base, game, row.get("entry"),
-                folder / "sdk-diagnostic", sdk_probe=True)
+                folder / "sdk-diagnostic", sdk_probe=True, wordwipe_menu=args.wordwipe_menu)
             result["status"] = "SDK_DIAGNOSTIC_ONLY"
             return result
         prior = json.loads(cp.read_text(encoding="utf-8")) if cp.is_file() else None
@@ -333,6 +336,7 @@ def main():
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--sdk-probe", action="store_true")
+    ap.add_argument("--wordwipe-menu", action="store_true")
     args = ap.parse_args()
     if args.self_test:
         assert len(phase_queue(None)) == 12
@@ -355,6 +359,8 @@ def main():
         raise ValueError("Invalid concurrency or duplicate title")
     if any(not re.fullmatch("[a-z0-9]+", g) for g in args.games):
         raise ValueError("Invalid game ID")
+    if args.wordwipe_menu and (not args.sdk_probe or args.games != ["wordgameswordwipe"]):
+        raise ValueError("Reviewed menu probe limited to Word Wipe SDK diagnostic")
     if args.sdk_probe and any(g not in SDK_PROBES for g in args.games):
         raise ValueError("SDK diagnostic limited to reviewed titles")
     sys.path.insert(1, str(args.repo/"scripts"))

@@ -60,7 +60,7 @@ def boxes(im):
         if len(rows)>=120:break
     return sorted(rows,key=lambda r:(r[1],r[0]))
 
-def ocr(im):
+def ocr(im, psm=11):
     import os
     exe=os.environ.get("REPLICA_TESSERACT") or shutil.which("tesseract")
     if not exe:return {"status":"OCR_NOT_INSTALLED","tokens":[]}
@@ -69,7 +69,7 @@ def ocr(im):
     buf=io.BytesIO();im.thumbnail((2000,2000));im.save(buf,format="PNG")
     sx,sy=original[0]/im.width,original[1]/im.height
     try:
-        p=subprocess.run([exe,"stdin","stdout","-l","eng","--psm","11","-c","tessedit_create_tsv=1","-c","tessedit_create_txt=0"],input=buf.getvalue(),
+        p=subprocess.run([exe,"stdin","stdout","-l","eng","--psm",str(psm),"-c","tessedit_create_tsv=1","-c","tessedit_create_txt=0"],input=buf.getvalue(),
                          stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=12)
         if p.returncode:return {"status":"OCR_FAILED","tokens":[]}
         lines=p.stdout.decode("utf-8",errors="replace").splitlines()
@@ -88,6 +88,24 @@ def ocr(im):
         return {"status":"CANDIDATES_ONLY" if tokens else "OCR_NO_CONFIDENT_TEXT","tokens":tokens[:150]}
     except (OSError,subprocess.TimeoutExpired):return {"status":"OCR_FAILED","tokens":[]}
 
+def ocr_enhanced(im):
+    from PIL import ImageOps
+    base=ocr(im.copy())
+    if base["status"] not in ("CANDIDATES_ONLY","OCR_NO_CONFIDENT_TEXT"):
+        return base
+    if len(base["tokens"])>=15:return base
+    gray=ImageOps.autocontrast(im.convert("L"))
+    extra=ocr(gray,6)
+    combined=list(base["tokens"])
+    for t in extra["tokens"]:
+        x,y,w,h=t["box"]
+        if not any(t["text"].casefold()==a["text"].casefold() and
+                   abs(x-a["box"][0])<max(8,w*.3) and
+                   abs(y-a["box"][1])<max(8,h*.3) for a in combined):
+            combined.append({**t,"pass":"contrast_psm6"})
+    return {"status":"CANDIDATES_ONLY" if combined else base["status"],
+            "tokens":combined[:150]}
+
 def analyze(path,out,enable_ocr=False):
     im=load(path);regions=boxes(im)
     annotated=im.copy();d=ImageDraw.Draw(annotated)
@@ -97,7 +115,7 @@ def analyze(path,out,enable_ocr=False):
     annotated.save(out)
     return {"sha256":digest(path),"size":list(im.size),"dhash":f"{fingerprint(im):016x}",
             "variance":ImageStat.Stat(im.convert("L")).var[0],"regions":regions,
-            "annotation_sha256":digest(out),"ocr":ocr(im.copy()) if enable_ocr else {"status":"DISABLED","tokens":[]},
+            "annotation_sha256":digest(out),"ocr":ocr_enhanced(im) if enable_ocr else {"status":"DISABLED","tokens":[]},
             "status":"CANDIDATES_ONLY"}
 
 def self_test():

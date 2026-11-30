@@ -256,3 +256,8 @@ OCR now preserves native-image bounding boxes and supports an explicit local Tes
 ### OCR output-format correction
 
 The first OCR run returned zero tokens across all 32 images. A private direct Tesseract probe exposed `read_params_file: Can't open tsv` despite exit code zero; the installed package produced plain text, not TSV. Request TSV explicitly via `tessedit_create_tsv=1` and disable TXT output, verify the actual TSV header and distinguish empty confidence results from invalid output. Word Wipe's inspected SDK-diagnostic capture shows its title menu and Play button, not certified gameplay. Keep this mode distinct from offline certification.
+
+
+### V3 reviewed Word Wipe menu and contrast OCR
+
+A separate `--sdk-probe --wordwipe-menu --games wordgameswordwipe` mode uses the exact previously inspected title-menu screenshot and recorded hash, independent title-region similarity, unique template matching, position and green-color checks before a single local Play click. Captures after Play remain SDK diagnostics, not offline gameplay certification. No external gameplay traffic or account actions. OCR uses a bounded contrast/PSM fallback when sparse, deduplicating spatial tokens; all detections remain candidates. Six parallel public synthetic algorithm jobs are enabled.
