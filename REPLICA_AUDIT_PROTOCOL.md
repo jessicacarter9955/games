@@ -313,3 +313,8 @@ Previous 4B repeated 8/10 three times; 9B reached 8/10 and generated rejected lo
 ### Runtime evidence and end-to-end publisher test
 
 Runtime review deduplicates accumulated audio/draw snapshots per trace, binds observed PCM fingerprints, computes transformed Canvas2D bounds and exact atlas source rectangles, and records start/stop call intervals separately from audible playback. These are candidates, not evidence of full animation/audio coverage. Publisher positive test now assembles and verifies two synthetic reports with native PNGs, inventories, graph, specification and previous-roster preservation; rejects changed bytes and non-green checkpoints. Never publishes synthetic data or touches Vercel protection. Production authenticated delivery remains a separate requirement.
+
+
+### Independent 9B reviewer and conservative vision fusion
+
+Qwen 9B compact coding passed 10 original and 259 holdout tests. Gemma2:9b is an independent text reviewer, separately qualified on six synthetic correct/incorrect candidates; rejects must supply executable counterexamples verified by the deterministic checker and correct code must be accepted. Neither model can approve gates or execute arbitrary code. Qwen 9B previous classification: image 2/4, OCR 4/4, hybrid 3/4. The new fusion uses spatial OCR and OpenCV region evidence; Qwen interprets extracted text, explicit cue agreement required, ambiguous/missing cues abstain. Fourteen separate synthetic layouts include all seven categories, including conflicting/unknown screens. No production qualification from this test; private game screenshots remain local and actual gameplay requires reviewed guards. 4B and CLI experiments are optional rather than required audit dependencies.

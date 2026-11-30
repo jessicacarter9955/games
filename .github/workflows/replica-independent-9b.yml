@@ -1,0 +1,66 @@
+name: Replica independent reviewer and vision fusion
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/multigame-reskinner]
+    paths:
+      - 'scripts/replica_reviewer9b.py'
+      - 'scripts/replica_vision_fusion.py'
+      - '.github/workflows/replica-independent-9b.yml'
+permissions:
+  contents: read
+jobs:
+  qualify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - role: reviewer
+            model: 'gemma2:9b'
+            script: replica_reviewer9b.py
+          - role: vision
+            model: 'qwen3.5:9b'
+            script: replica_vision_fusion.py
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OLLAMA_HOST: 127.0.0.1:11434
+      OLLAMA_NO_CLOUD: '1'
+      OLLAMA_NUM_PARALLEL: '1'
+      OLLAMA_MAX_LOADED_MODELS: '1'
+      MODEL: ${{ matrix.model }}
+      SCRIPT: ${{ matrix.script }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow==11.3.0
+      - name: Reviewer deterministic checks
+        if: matrix.role == 'reviewer'
+        run: python scripts/replica_reviewer9b.py --self-test
+      - name: Install perception dependencies
+        if: matrix.role == 'vision'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng fonts-dejavu-core
+          pip install numpy==2.2.6 opencv-python-headless==4.12.0.88
+      - name: Local inference
+        run: |
+          curl -fsSL https://ollama.com/install.sh -o "$RUNNER_TEMP/ollama-install.sh"
+          sh "$RUNNER_TEMP/ollama-install.sh"
+          ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:11434/api/tags; then break; fi; sleep 1; done
+          ollama pull "$MODEL"
+          ollama list
+      - name: Qualification
+        run: python "scripts/$SCRIPT" --out "$RUNNER_TEMP/qualification"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qualification-${{ matrix.role }}
+          path: ${{ runner.temp }}/qualification/metrics.json
+          retention-days: 7
