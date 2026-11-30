@@ -13,6 +13,7 @@ OPERATIONS={
  "sdk_diagnostic":"Use existing exact public SDK allowlist, diagnostic only",
  "atlas":"Validate local atlas texture declarations and frame bounds",
  "reference":"Retry original portal capture; preserve previous evidence",
+ "solver_calibration":"Run known Blocks or Word Search solver against private existing captures",
 }
 FMT={"type":"object","properties":{"strategy":{"type":"string","enum":list(OPERATIONS)},"reason":{"type":"string"}},"required":["strategy","reason"],"additionalProperties":False}
 
@@ -27,7 +28,7 @@ def classify_trace(doc):
     if "canvas" in detail:return "CANVAS_UNAVAILABLE"
     if error=="TimeoutError":return "TIMEOUT"
     if error:return "WORKER_ERROR"
-    if doc.get("wordwipe_menu",{}).get("status")=="MENU_GUARD_NOT_MATCHED":return "STATE_GUARD"
+    if (doc.get("wordwipe_menu") or {}).get("status")=="MENU_GUARD_NOT_MATCHED":return "STATE_GUARD"
     if doc.get("captures") and not doc.get("inputs"):return "NO_VERIFIED_INPUT"
     return "UNKNOWN"
 
@@ -50,7 +51,7 @@ def priority(category,options):
         "CAPTURE_FAILURE":("local_cdp","local_element","local_clip"),
         "CANVAS_UNAVAILABLE":("reference","sdk_diagnostic","local_cdp"),
         "STATE_GUARD":("historical","reference","atlas"),
-        "NO_VERIFIED_INPUT":("historical","sdk_diagnostic","reference"),
+        "NO_VERIFIED_INPUT":("solver_calibration","historical","sdk_diagnostic","reference"),
         "TIMEOUT":("local_cdp","local_element","reference"),
     }.get(category,())
     return sorted(options,key=lambda k:order.index(k) if k in order else len(order))

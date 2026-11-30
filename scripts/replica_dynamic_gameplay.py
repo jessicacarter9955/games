@@ -82,26 +82,46 @@ def blocks(im,ref):
     moves.sort(key=lambda m:(abs(m["row"]-2)+abs(m["col"]-2),-m["cells"]))
     return {"status":"CANDIDATES_ONLY","board":board,"pieces":pieces,"moves":moves[:30]}
 
+def glyph_variants(im):
+    """Polarity-aware, aspect-preserving single-cell OCR inputs."""
+    import numpy as np,cv2
+    from PIL import ImageChops
+    gray=ImageOps.autocontrast(im.convert("L"))
+    a=np.asarray(gray)
+    if a.size<16 or int(a.max())-int(a.min())<35:return []
+    _,binary=cv2.threshold(a,0,255,cv2.THRESH_BINARY|cv2.THRESH_OTSU)
+    # Choose the polarity based on the crop's border, not the game's palette.
+    border=np.concatenate((binary[0,:],binary[-1,:],binary[:,0],binary[:,-1]))
+    if np.median(border)<128:binary=255-binary
+    glyph=Image.fromarray(binary)
+    bb=ImageOps.invert(glyph).getbbox()
+    if bb is None:return []
+    x,y,x2,y2=bb
+    if (x2-x)*(y2-y)>.90*a.size:return []
+    glyph=glyph.crop(bb)
+    glyph.thumbnail((100,100))
+    factor=min(100/glyph.width,100/glyph.height)
+    glyph=glyph.resize((max(1,round(glyph.width*factor)),max(1,round(glyph.height*factor))),Image.Resampling.NEAREST)
+    canvas=Image.new("L",(140,140),255)
+    canvas.paste(glyph,((140-glyph.width)//2,(140-glyph.height)//2))
+    return [(10,canvas),(8,canvas)]
+
 def cell_ocr(im):
     exe=os.environ.get("REPLICA_TESSERACT") or shutil.which("tesseract")
     if not exe:return None
-    # Isolate a single glyph, normalize contrast and provide white margin.
-    gray=ImageOps.autocontrast(im.convert("L"))
-    black_on_white=ImageOps.invert(gray).point(lambda x:0 if x<125 else 255)
-    crop=black_on_white.getbbox()
-    # Resize the entire cell, preserving its aspect ratio.
-    black_on_white.thumbnail((140,140))
-    glyph=ImageOps.expand(black_on_white.resize((120,120)),border=20,fill=255)
-    b=io.BytesIO();glyph.save(b,format="PNG")
-    try:
-        p=subprocess.run([exe,"stdin","stdout","-l","eng","--psm","10","-c","tessedit_char_whitelist=ABCDEFGHIJKLMNOPQRSTUVWXYZ","-c","tessedit_create_tsv=1","-c","tessedit_create_txt=0"],input=b.getvalue(),stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=10)
-        if p.returncode:return None
-        for line in p.stdout.decode(errors="replace").splitlines()[1:]:
-            a=line.split("\t",11)
-            if len(a)==12 and re.fullmatch("[A-Z]",a[11]) and float(a[10])>=70:
-                return {"letter":a[11],"confidence":float(a[10])}
-    except (ValueError,OSError,subprocess.TimeoutExpired):pass
-    return None
+    results=[]
+    for psm,glyph in glyph_variants(im):
+        b=io.BytesIO();glyph.save(b,format="PNG")
+        try:
+            p=subprocess.run([exe,"stdin","stdout","-l","eng","--psm",str(psm),"-c","tessedit_char_whitelist=ABCDEFGHIJKLMNOPQRSTUVWXYZ","-c","tessedit_create_tsv=1","-c","tessedit_create_txt=0"],input=b.getvalue(),stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=10)
+            if p.returncode:continue
+            for line in p.stdout.decode(errors="replace").splitlines()[1:]:
+                a=line.split("\t",11)
+                if len(a)==12 and re.fullmatch("[A-Z]",a[11]) and float(a[10])>=70:
+                    results.append({"letter":a[11],"confidence":float(a[10]),"psm":psm})
+        except (ValueError,OSError,subprocess.TimeoutExpired):continue
+    if not results or len({r["letter"] for r in results})!=1:return None
+    return max(results,key=lambda r:r["confidence"])
 
 def word_search(im):
     w,h=im.size
@@ -140,22 +160,34 @@ def self_test():
     assert a["pieces"] and a["pieces"][0]["piece"]==[[1,0,0],[1,0,0],[1,1,1]]
     assert a["moves"] and sum(map(sum,a["moves"][0]["expected_board"]))==5
     assert occupancy(im,ref,BOARD,8,8)==[[0]*8 for _ in range(8)]
-    print("PASS: dynamic L piece, occupancy, legal placement and expected board")
+    # Both original polarities must yield the exact same normalized image.
+    dark=Image.new("L",(80,100),0)
+    ImageDraw.Draw(dark).rectangle((31,20,48,80),fill=255)
+    light=ImageOps.invert(dark)
+    x=glyph_variants(dark);y=glyph_variants(light)
+    assert len(x)==len(y)==2 and x[0][1].tobytes()==y[0][1].tobytes()
+    bb=ImageOps.invert(x[0][1]).getbbox()
+    assert (bb[2]-bb[0])/(bb[3]-bb[1])<.4
+    assert glyph_variants(Image.new("L",(80,100),0))==[]
+    print("PASS: dynamic block placement, both OCR polarities, aspect ratio and empty glyph rejection")
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--self-test",action="store_true");p.add_argument("--root",type=Path);p.add_argument("--out",type=Path);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--self-test",action="store_true");p.add_argument("--root",type=Path);p.add_argument("--out",type=Path);p.add_argument("--games",nargs="+",choices=("blocksandthatit","wordgameswordsearchlyg"),default=["blocksandthatit","wordgameswordsearchlyg"]);a=p.parse_args()
     if a.self_test:self_test();return
     if not a.root or not a.out:p.error("root/out required")
     root,out=a.root.resolve(),a.out.resolve()
     if not out.is_relative_to(root) or out.exists():raise ValueError("New private output required")
-    out.mkdir();g=root/"blocksandthatit";ref=Image.open(g/"input-before.png").convert("RGB")
-    rows=[]
-    for path in sorted(g.glob("historical-replay-*/baseline-unmatched-state.png"))[-3:]+[g/"input-after.png"]:
-        result=blocks(Image.open(path).convert("RGB"),ref);result["source"]=path.relative_to(root).as_posix();result["sha256"]=sha256(path);rows.append(result)
-        print("BLOCKS",json.dumps({"source":result["source"],"status":result["status"],"pieces":len(result.get("pieces",[])),"moves":len(result["moves"]),"board":result.get("board")}),flush=True)
-    (out/"blocks.json").write_text(json.dumps(rows,indent=2),encoding="utf-8")
-    g=root/"wordgameswordsearchlyg";paths=sorted(g.glob("v2-*/sdk-diagnostic/02-local-after-probe.png"))
-    if paths:
-        path=paths[-1];result=word_search(Image.open(path).convert("RGB"));result["source"]=path.relative_to(root).as_posix();result["sha256"]=sha256(path)
-        (out/"wordsearch.json").write_text(json.dumps(result,indent=2),encoding="utf-8")
-        print("WORDSEARCH",json.dumps({k:v for k,v in result.items() if k not in ("ocr",)}),flush=True)
+    out.mkdir()
+    if "blocksandthatit" in a.games:
+        g=root/"blocksandthatit";ref=Image.open(g/"input-before.png").convert("RGB")
+        rows=[]
+        for path in sorted(g.glob("historical-replay-*/baseline-unmatched-state.png"))[-3:]+[g/"input-after.png"]:
+            result=blocks(Image.open(path).convert("RGB"),ref);result["source"]=path.relative_to(root).as_posix();result["sha256"]=sha256(path);rows.append(result)
+            print("BLOCKS",json.dumps({"source":result["source"],"status":result["status"],"pieces":len(result.get("pieces",[])),"moves":len(result["moves"]),"board":result.get("board")}),flush=True)
+        (out/"blocks.json").write_text(json.dumps(rows,indent=2),encoding="utf-8")
+    if "wordgameswordsearchlyg" in a.games:
+        g=root/"wordgameswordsearchlyg";paths=sorted(g.glob("v2-*/sdk-diagnostic/02-local-after-probe.png"))
+        if paths:
+            path=paths[-1];result=word_search(Image.open(path).convert("RGB"));result["source"]=path.relative_to(root).as_posix();result["sha256"]=sha256(path)
+            (out/"wordsearch.json").write_text(json.dumps(result,indent=2),encoding="utf-8")
+            print("WORDSEARCH",json.dumps({k:v for k,v in result.items() if k not in ("ocr",)}),flush=True)
 if __name__=="__main__":main()

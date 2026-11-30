@@ -49,6 +49,7 @@ def strategies(game,status):
     if any(x in status["pending"] for x in ("local_gameplay","screenshots","elements","audio","animations_fx","assets","original_gameplay")):
         result.extend(["local_clip","local_cdp","local_element"])
     if game in SDK and "local_gameplay" in status["pending"]:result.append("sdk_diagnostic")
+    if game in {"blocksandthatit","wordgameswordsearchlyg"} and status["images"]>0 and "local_gameplay" in status["pending"]:result.append("solver_calibration")
     if "atlas" in status["pending"]:result.append("atlas")
     if "original_gameplay" in status["pending"]:result.append("reference")
     return result
@@ -62,6 +63,8 @@ def command(strategy,game,repo,root,folder):
         return worker+["--capture-mode",strategy.split("_")[1]]
     if strategy=="sdk_diagnostic":
         return worker+["--sdk-probe"]+(["--wordwipe-menu"] if game=="wordgameswordwipe" else [])
+    if strategy=="solver_calibration":
+        return [str(s/"replica_dynamic_gameplay.py"),"--root",str(root),"--out",str(folder/"solver"),"--games",game]
     if strategy=="reference":
         from capture_private_reference import REFERENCES
         if game not in REFERENCES:raise ValueError("Original portal not configured")
