@@ -16,7 +16,7 @@ import tempfile
 import time
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
-from urllib.request import urlopen
+from urllib.request import build_opener, ProxyHandler
 
 GATES = (
     "original_gameplay", "local_gameplay", "screenshots", "assets", "elements",
@@ -85,7 +85,8 @@ def local_probe(base, game, entry, folder):
             {"url": clean_url(r.url), "status": r.status}))
         page.on("pageerror", lambda e: trace["errors"].append(type(e).__name__))
         try:
-            with urlopen(base + "/reskinner/catalog.json", timeout=10) as response:
+            with build_opener(ProxyHandler({})).open(
+                    base + "/reskinner/catalog.json", timeout=10) as response:
                 catalog_probe = json.load(response)
                 trace["catalog_http"] = response.status
             if not any(row["id"] == game and row.get("entry") == entry
