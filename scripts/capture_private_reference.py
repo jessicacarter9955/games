@@ -77,6 +77,32 @@ def capture(page, frame, canvas, folder, name):
             "box": box, "frame": clean_url(frame.url), "epoch": time.time()}
 
 
+def reject_optional(page,trace):
+    # Only explicit privacy-preserving consent controls on the official portal/CMP.
+    # Never click a generic Continue/Accept control or bypass an overlay.
+    labels=("Reject all","Reject All","Reject all cookies","Decline all","Decline All",
+            "Only necessary","Necessary only","Use necessary cookies only")
+    for _ in range(6):
+        for frame in page.frames:
+            u=urlsplit(frame.url)
+            if u.scheme!="https" or not u.hostname:continue
+            if not (u.hostname=="www.crazygames.com" or
+                    u.hostname.endswith(".crazygames.com") or
+                    u.hostname.endswith(".consentmanager.net") or
+                    u.hostname.endswith(".onetrust.com")):continue
+            try:
+                for label in labels:
+                    button=frame.get_by_role("button",name=label,exact=True)
+                    if button.count()==1 and button.is_visible():
+                        button.click(timeout=3500)
+                        trace["inputs"].append({"action":"reject-optional-consent",
+                            "label":label,"epoch":time.time()})
+                        page.wait_for_timeout(1500)
+                        return True
+            except Exception:continue
+        page.wait_for_timeout(1000)
+    return False
+
 def run(browser, game, dest):
     slug = REFERENCES[game]
     folder = dest / game / ("original-portal-" + str(int(time.time())))
@@ -102,6 +128,7 @@ def run(browser, game, dest):
         if r is None or r.status >= 400 or urlsplit(page.url).hostname != "www.crazygames.com":
             raise RuntimeError("Portal HTTP or redirect gate")
         page.wait_for_timeout(2500)
+        trace["optional_consent_rejected"]=reject_optional(page,trace)
         for label in ("Play now", "Play game", "Play"):
             button = page.get_by_role("button", name=label, exact=True)
             if button.count() == 1 and button.is_visible():
@@ -109,7 +136,10 @@ def run(browser, game, dest):
                 inputs.append({"action": "portal-launch", "label": label, "epoch": time.time()})
                 break
         frame, canvas = game_canvas(page, slug)
-        page.wait_for_timeout(9000)
+        page.wait_for_timeout(2500)
+        if not trace["optional_consent_rejected"]:
+            trace["optional_consent_rejected"]=reject_optional(page,trace)
+        page.wait_for_timeout(6500)
         frame, canvas = game_canvas(page, slug, 10)
         shots.append(capture(page, frame, canvas, folder, "01-initial-render"))
         page.wait_for_timeout(6000)
@@ -119,6 +149,7 @@ def run(browser, game, dest):
     except Exception as exc:
         trace["status"] = "BLOCKED_OR_PARTIAL"
         trace["exception_type"] = type(exc).__name__
+        trace["exception_detail"] = str(exc)[:300]
     finally:
         (folder / "trace.json").write_text(json.dumps(trace, indent=2), encoding="utf-8")
         ctx.close()

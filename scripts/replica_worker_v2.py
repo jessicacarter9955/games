@@ -128,6 +128,9 @@ def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wo
         if observer.is_file():
             ctx.add_init_script(path=str(observer))
         page = ctx.new_page()
+        from replica_v3_response_bytes import attach
+        if not sdk_probe:
+            attach(page,base,trace)
         page.on("requestfailed", lambda r: trace.setdefault("failed_requests", []).append(
             {"url": clean_url(r.url), "failure": r.failure}))
         page.on("response", lambda r: trace["requests"].append(

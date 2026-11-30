@@ -76,6 +76,8 @@ def run_game(game, entry, base, root, run_id):
                 observer=Path(__file__).with_name("replica_runtime_observer.js")
                 if observer.is_file():ctx.add_init_script(path=str(observer))
                 page=ctx.new_page()
+                from replica_v3_response_bytes import attach
+                attach(page,base,trace)
                 page.on("response",lambda r:trace["requests"].append(
                     {"url":r.url.split("?")[0],"status":r.status}))
                 page.on("pageerror",lambda e:trace["errors"].append(type(e).__name__))

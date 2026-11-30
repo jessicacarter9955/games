@@ -261,3 +261,8 @@ The first OCR run returned zero tokens across all 32 images. A private direct Te
 ### V3 reviewed Word Wipe menu and contrast OCR
 
 A separate `--sdk-probe --wordwipe-menu --games wordgameswordwipe` mode uses the exact previously inspected title-menu screenshot and recorded hash, independent title-region similarity, unique template matching, position and green-color checks before a single local Play click. Captures after Play remain SDK diagnostics, not offline gameplay certification. No external gameplay traffic or account actions. OCR uses a bounded contrast/PSM fallback when sparse, deduplicating spatial tokens; all detections remain candidates. Six parallel public synthetic algorithm jobs are enabled.
+
+
+### Gate-directed fixes: original consent and response bytes
+
+Inspection identified privacy-dialog captures in original Crusher/Word Search evidence. Original reference capture now tries explicit Reject all/necessary-only controls through normal official portal or known consent frames, never Accept, guessed coordinates, force or bypass. If no explicit control exists, evidence remains incomplete. The local V2 and historical replay now record bounded SHA-256 values for completed same-origin media responses (identity encoding, declared length, maximum 8 MiB each/64 MiB total). Compare these to exact candidate aliases; absence of a hash is not proof of missing or unused assets. SDK diagnostics are excluded. All gate decisions still require semantic review and reference build verification. Seven synthetic algorithm jobs are available; no raw evidence leaves private staging.

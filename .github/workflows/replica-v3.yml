@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       max-parallel: 6
       matrix:
-        module: [replica_v3_adapters, replica_v3_vision, replica_v3_explorer, replica_v3_worker, replica_v3_perception, replica_v3_wordwipe_menu]
+        module: [replica_v3_adapters, replica_v3_vision, replica_v3_explorer, replica_v3_worker, replica_v3_perception, replica_v3_wordwipe_menu, replica_v3_response_bytes]
     steps:
       - uses: actions/checkout@v4
         with:
