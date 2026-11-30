@@ -298,3 +298,8 @@ The Qwen Code 4B qualification failed before repair: 400 prompt exceeds configur
 ### Agent repair qualification
 
 Qwen Code failed HTTP 400 because 4096 context is insufficient; retry with consistent 16384 runtime and provider context, reduced read/edit/write tool set and memory disabled. OpenCode 4B timed out at 480s; retry at 720s with selected model written into config and bounded stdout/stderr captured even on timeout. Compact agent 4B failed restricted AST calls three times; give explicit allowed calls, preserve rejected proposals privately in job scratch and feed back the exact rejection without relaxing the validator. Isolate visual classification from action planning; compare image-only, OCR-only and hybrid modes with independently drawn synthetic fixtures, record actual OCR text, never count OCR-only as visual qualification. Separate three-job retry does not cancel previous benchmarks. No production agent authorization or gate promotion from synthetic results.
+
+
+### Compact coding repair feedback
+
+Previous 4B repeated 8/10 three times; 9B reached 8/10 and generated rejected loop/list-comprehension syntax on other attempts. Feedback now contains actual failing inputs, expected/observed results (including exceptions) and previous candidate source. Keep restrictive AST validation; use five bounded attempts and an independent 259-case holdout never revealed to the model. A pass requires both all ten original cases and every holdout case; no test relaxation and no claim of production readiness. CI self-test includes rejection and known-good independent fixtures.
