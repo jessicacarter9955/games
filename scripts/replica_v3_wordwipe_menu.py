@@ -30,6 +30,7 @@ def find_play(im,ref):
 
 def run(page,frame,canvas,entry,base,folder,capture,trace):
     import io
+    from replica_canvas_capture import grab
     # Exact prior reviewed screenshot and corresponding recorded hash.
     root=folder.parent.parent
     prior=root/"v2-1796036296817082600/sdk-diagnostic"
@@ -41,7 +42,7 @@ def run(page,frame,canvas,entry,base,folder,capture,trace):
     ref=load(f)
     for _ in range(8):
         if not exact_local_frame(frame.url,entry,base):raise RuntimeError("Unexpected game frame")
-        im=Image.open(io.BytesIO(canvas.screenshot(timeout=15000))).convert("RGB")
+        im=Image.open(io.BytesIO(grab(page,frame,canvas,entry,base))).convert("RGB")
         hit=find_play(im,ref)
         if hit:break
         page.wait_for_timeout(1000)

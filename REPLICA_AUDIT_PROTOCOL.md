@@ -280,3 +280,8 @@ V4 guarded gameplay loop: explicit `--v4-model` is available on the private V2/V
 
 
 V4 qualification retry: prior 4B pure vision returned unknown 4/4 (0 correct), OpenCode install failed with EACCES in /usr/local/bin. Use writable npm prefix, verify executable version, compare 4B/9B OpenCode and 4B Qwen Code in three parallel isolated public runners. Coding and vision metrics remain separate; OCR-assisted classification uses actual independent OCR tokens, not ground-truth labels. No threshold reduction. All tests synthetic and no private artifacts or secrets supplied; Qwen Code auto-edit only with shell/web excluded, no YOLO. No real audit gate promotion.
+
+
+### Direct evidence recovery
+
+Use exact visible canvas viewport clip without Playwright element stability wait, with exact frame origin/entry checks and fully visible bounds; preserve device resolution. Atlas verification binds declared meta.image to an in-root decoded texture, records SHA-256, bounds and normalized UV. Geometry PASS is not a gate PASS; unresolved formats, runtime use, animation and pivots remain review requirements.

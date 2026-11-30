@@ -156,7 +156,8 @@ def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wo
                                        "cssW:e.getBoundingClientRect().width,"
                                        "cssH:e.getBoundingClientRect().height})")
                 path = folder / (name + ".png")
-                canvas.screenshot(path=str(path), timeout=15000, animations="allow")
+                from replica_canvas_capture import grab
+                grab(page,frame,canvas,entry,base,path)
                 with Image.open(path) as im:
                     size = list(im.size)
                     im.verify()
@@ -195,7 +196,8 @@ def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wo
                 from replica_frame_discovery import exact_local_frame
                 contract = validate_contract(json.loads(contract_file.read_text(encoding="utf-8")),game,entry)
                 def snapshot():
-                    return Image.open(io.BytesIO(canvas.screenshot(timeout=15000))).convert("RGB")
+                    from replica_canvas_capture import grab
+                    return Image.open(io.BytesIO(grab(page,frame,canvas,entry,base))).convert("RGB")
                 def act(edge):
                     if not exact_local_frame(frame.url,entry,base):
                         raise RuntimeError("Frame changed before V3 input")
