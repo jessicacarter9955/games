@@ -351,3 +351,8 @@ The public repository contains actual Blocks build 32 and Domino Duel build 239 
 
 
 Real archive tests now run inside the source repair transaction's post-activation check, not as a disconnected CI step. Missing runtime evidence or any exception restores the previous isolated policy exactly and returns ROLLED_BACK. Passing this trace-classification regression does not certify gameplay; no production promotion is automatic.
+
+
+### Crusher build 13 third tutorial review
+
+Direct visual review of private native screenshot 608a9ef7... revealed the third tutorial dialog remains open after the earlier five clicks. Optional historical replay --crusher-progression now matches the exact reviewed screenshot and its modal/button, dismisses OK, verifies dismissal with static UI anchors, then tries bounded color-segmented ore interactions strictly inside the observed ore field. Native captures are preserved; OCR balance observations may establish progression evidence but not full gameplay certification. No speculative purchase, ad boost, reset or gate approval. The previous replay is retained for comparison.

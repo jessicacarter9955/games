@@ -51,7 +51,7 @@ def historical_image(root, rel, expected_hash=None):
         return im.convert("RGB"),digest
 
 
-def run_game(game, entry, base, root, run_id):
+def run_game(game, entry, base, root, run_id, crusher_progression=False):
     from PIL import Image
     from playwright.sync_api import sync_playwright
     target=root/game
@@ -205,13 +205,17 @@ def run_game(game, entry, base, root, run_id):
                     if not guard("crusher-controls",refs["03-probe"],ui,12):
                         raise RuntimeError("Observed crusher controls not reproduced")
                     capture("before-crusher-inputs")
-                    for i in range(5):
-                        click(.75,.55,"Crusher interaction / progression candidate")
-                        page.wait_for_timeout(600)
-                        capture("crusher-click-"+str(i+1))
-                    click(.515,.065,"Historical settings control opens")
-                    page.wait_for_timeout(1000)
-                    capture("settings")
+                    if crusher_progression:
+                        from replica_crusher_progression import run
+                        run(read,capture,click,page.wait_for_timeout,target,trace)
+                    else:
+                        for i in range(5):
+                            click(.75,.55,"Crusher interaction / progression candidate")
+                            page.wait_for_timeout(600)
+                            capture("crusher-click-"+str(i+1))
+                        click(.515,.065,"Historical settings control opens")
+                        page.wait_for_timeout(1000)
+                        capture("settings")
                 trace["status"]="INPUT_REPLAY_REVIEW_REQUIRED"
             finally:
                 ctx.close()
@@ -224,7 +228,7 @@ def run_game(game, entry, base, root, run_id):
         lock.rmdir()
     return {"game":game,"mode":trace.get("mode"),"status":trace["status"],
             "captures":len(trace["captures"]),"inputs":len(trace["inputs"]),
-            "guards":trace["guards"],"error":trace.get("error_detail")}
+            "guards":trace["guards"],"error":trace.get("error_detail"),"crusher_progression":trace.get("crusher_progression")}
 
 
 def main():
@@ -232,6 +236,7 @@ def main():
     p.add_argument("--repo",type=Path)
     p.add_argument("--staging",type=Path)
     p.add_argument("--self-test",action="store_true")
+    p.add_argument("--crusher-progression",action="store_true")
     p.add_argument("--games",nargs="+",choices=GAMES,default=list(GAMES))
     args=p.parse_args()
     if args.self_test:
@@ -256,7 +261,7 @@ def main():
             with build_opener(ProxyHandler({})).open(base+"/reskinner/catalog.json",timeout=30) as response:
                 catalog={g["id"]:g for g in json.load(response)["games"]}
             with cf.ThreadPoolExecutor(max_workers=2) as pool:
-                futures=[pool.submit(run_game,g,catalog[g]["entry"],base,root,run_id) for g in args.games]
+                futures=[pool.submit(run_game,g,catalog[g]["entry"],base,root,run_id,args.crusher_progression) for g in args.games]
                 for future in cf.as_completed(futures):print("REPLAY",json.dumps(future.result()),flush=True)
         finally:
             child.terminate()
