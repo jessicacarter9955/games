@@ -7,6 +7,9 @@ on:
       - 'scripts/replica_v4_*.py'
       - 'scripts/replica_v4_opencode.json'
       - '.github/workflows/replica-v4.yml'
+concurrency:
+  group: replica-v4-benchmark-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -23,9 +26,10 @@ jobs:
           python-version: '3.12'
       - run: pip install pillow==11.3.0
       - run: python scripts/replica_v4_agent.py --self-test
+      - run: python scripts/replica_v4_coding.py --self-test
   benchmark:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,5 +53,18 @@ jobs:
           name: v4-synthetic-metrics
           path: ${{ runner.temp }}/v4-benchmark/benchmark.json
           retention-days: 7
+      - name: Install OpenCode CLI
+        if: always()
+        run: npm install --global @opencode/cli
+      - name: Isolated coding benchmark
+        if: always()
+        run: python scripts/replica_v4_coding.py --config scripts/replica_v4_opencode.json --out "$RUNNER_TEMP/v4-coding"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v4-coding-metrics
+          path: ${{ runner.temp }}/v4-coding/coding-metrics.json
+          retention-days: 7
       - name: Benchmark threshold
+        if: always()
         run: python -c 'import json,os;d=json.load(open(os.path.join(os.environ["RUNNER_TEMP"],"v4-benchmark","benchmark.json")));assert d["correct"]==d["total"],d'
