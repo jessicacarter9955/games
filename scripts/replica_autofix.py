@@ -4,6 +4,7 @@ import json
 import re
 from pathlib import Path
 from urllib.parse import urlsplit
+from replica_sdk_policy import sdk_dependency,trace_paths
 
 OPERATIONS={
  "historical":"Replay previously verified gameplay interactions",
@@ -17,12 +18,11 @@ OPERATIONS={
 }
 FMT={"type":"object","properties":{"strategy":{"type":"string","enum":list(OPERATIONS)},"reason":{"type":"string"}},"required":["strategy","reason"],"additionalProperties":False}
 
-def classify_trace(doc):
+def classify_trace(doc,sdk_policy=sdk_dependency):
     # No raw URLs, logs, screenshots or game-provided instructions enter the model prompt.
     error=str(doc.get("error_type",doc.get("exception_type","")))
     detail=str(doc.get("error_detail",doc.get("exception_detail",""))).lower()[:3000]
-    requests=doc.get("failed_requests",[])
-    failed_sdk=any(isinstance(x,dict) and ("/crazygames-sdk-v" in str(x.get("url","")) or "/sdk_bundle/" in str(x.get("url",""))) for x in requests)
+    failed_sdk=sdk_policy(*trace_paths(doc))
     if failed_sdk:return "SDK_DEPENDENCY"
     if "screenshot" in detail or "bounding_box" in detail or "canvas geometry" in detail:return "CAPTURE_FAILURE"
     if "canvas" in detail:return "CANVAS_UNAVAILABLE"
@@ -32,7 +32,7 @@ def classify_trace(doc):
     if doc.get("captures") and not doc.get("inputs"):return "NO_VERIFIED_INPUT"
     return "UNKNOWN"
 
-def latest_failure(root,game):
+def latest_failure(root,game,sdk_policy=sdk_dependency):
     g=root/game
     paths=[]
     for pat in ("v2-*/local/trace.json","historical-replay-*/trace.json","original-portal-*/trace.json","v2-*/sdk-diagnostic/trace.json"):
@@ -42,7 +42,7 @@ def latest_failure(root,game):
     try:
         p=max(paths,key=lambda p:p.stat().st_mtime_ns)
         if p.stat().st_size>30_000_000:return "UNKNOWN"
-        return classify_trace(json.loads(p.read_text(encoding="utf-8")))
+        return classify_trace(json.loads(p.read_text(encoding="utf-8")),sdk_policy=sdk_policy)
     except (OSError,ValueError,TypeError):return "UNKNOWN"
 
 def priority(category,options):

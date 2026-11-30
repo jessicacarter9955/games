@@ -1,0 +1,54 @@
+name: Replica source autofix and rollback
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/multigame-reskinner]
+    paths:
+      - 'scripts/replica_code_repair.py'
+      - 'scripts/replica_sdk_policy.py'
+      - 'scripts/replica_repair_tests.py'
+      - '.github/workflows/replica-source-repair.yml'
+permissions:
+  contents: read
+jobs:
+  deterministic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - run: python scripts/replica_code_repair.py --self-test
+      - run: python scripts/replica_recovery.py --self-test
+  qwen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      OLLAMA_HOST: 127.0.0.1:11434
+      OLLAMA_NO_CLOUD: '1'
+      OLLAMA_NUM_PARALLEL: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - run: pip install pillow==11.3.0
+      - name: Local Qwen
+        run: |
+          curl -fsSL https://ollama.com/install.sh -o "$RUNNER_TEMP/ollama-install.sh"
+          sh "$RUNNER_TEMP/ollama-install.sh"
+          ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:11434/api/tags; then break; fi; sleep 1; done
+          ollama pull qwen3.5:9b
+      - name: Generate and verify repair
+        run: python scripts/replica_code_repair.py --out "$RUNNER_TEMP/source-repair"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: source-repair-evidence
+          path: |
+            ${{ runner.temp }}/source-repair/metrics.json
+            ${{ runner.temp }}/source-repair/candidate.diff
+            ${{ runner.temp }}/source-repair/proposal-*.txt
+          retention-days: 7

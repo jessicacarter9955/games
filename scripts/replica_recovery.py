@@ -86,8 +86,19 @@ def run_one(cmd,log,timeout):
             except subprocess.TimeoutExpired:process.kill();process.wait(timeout=10)
             return {"exit_code":None,"timeout":True}
 
-def recover(root,repo,games,out,max_jobs,infer=None):
+def recover(root,repo,games,out,max_jobs,infer=None,code_repair=False):
     out.mkdir()
+    from replica_sdk_policy import sdk_dependency
+    sdk_policy=sdk_dependency
+    if code_repair:
+        from replica_code_repair import repair,compile_policy
+        from replica_agent_loop import memory_guard
+        try:
+            memory_guard("qwen3.5:9b")
+            decision=repair(out/"code-repair")
+            if decision["status"]=="ACTIVATED_IN_ISOLATION":
+                sdk_policy=compile_policy((out/"code-repair"/"active-policy.py").read_text(encoding="utf-8"))
+        except Exception as e:print("CODE_REPAIR_FALLBACK",type(e).__name__,flush=True)
     ledger=[]
     seen=set()
     # Fair queue: every game gets one attempt before the next strategy.
@@ -97,7 +108,7 @@ def recover(root,repo,games,out,max_jobs,infer=None):
             before=state(root,game)
             todo=[x for x in strategies(game,before) if (game,x) not in seen]
             if not todo or len(ledger)>=max_jobs:continue
-            category=latest_failure(root,game)
+            category=latest_failure(root,game,sdk_policy=sdk_policy)
             history=[{"strategy":x["strategy"],"outcome":x["status"]} for x in ledger if x["game"]==game]
             strategy,selection=choose(category,todo,history,infer)
             seen.add((game,strategy));any_job=True
@@ -134,7 +145,7 @@ def self_test():
 def main():
     p=argparse.ArgumentParser();p.add_argument("--self-test",action="store_true")
     p.add_argument("--root",type=Path);p.add_argument("--repo",type=Path);p.add_argument("--out",type=Path)
-    p.add_argument("--games",nargs="+");p.add_argument("--max-jobs",type=int,default=12);p.add_argument("--ai-autofix",action="store_true");a=p.parse_args()
+    p.add_argument("--games",nargs="+");p.add_argument("--max-jobs",type=int,default=12);p.add_argument("--ai-autofix",action="store_true");p.add_argument("--code-repair",action="store_true");a=p.parse_args()
     if a.self_test:self_test();return
     if not all((a.root,a.repo,a.out,a.games)):p.error("root repo out games required")
     root,repo,out=a.root.resolve(),a.repo.resolve(),a.out.resolve()
@@ -146,7 +157,7 @@ def main():
         try:
             memory_guard("qwen3.5:9b");infer=model_infer
         except RuntimeError:print("AUTOFIX_MODEL_UNAVAILABLE: deterministic recovery remains active",flush=True)
-    result=recover(root,repo,a.games,out,a.max_jobs,infer)
+    result=recover(root,repo,a.games,out,a.max_jobs,infer,code_repair=a.code_repair)
     print("RECOVERY_SUMMARY",json.dumps({"complete":result["complete"],"attempts":result["attempts"],"unresolved":len(result["unresolved"])}),flush=True)
     if not result["complete"]:raise SystemExit(2)
 if __name__=="__main__":main()
