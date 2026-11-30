@@ -285,3 +285,8 @@ V4 qualification retry: prior 4B pure vision returned unknown 4/4 (0 correct), O
 ### Direct evidence recovery
 
 Use exact visible canvas viewport clip without Playwright element stability wait, with exact frame origin/entry checks and fully visible bounds; preserve device resolution. Atlas verification binds declared meta.image to an in-root decoded texture, records SHA-256, bounds and normalized UV. Geometry PASS is not a gate PASS; unresolved formats, runtime use, animation and pivots remain review requirements.
+
+
+### Exact variant and compressed atlas recovery
+
+Real Hexa Stack build 59 contains AVIF textures/atlases and absent PNG/WebP variant textures. Alternate bindings are accepted only as EQUIVALENT_VARIANT when sibling atlas frames AND animation maps are identical, declared dimensions agree and image pixels decode; never count these as distinct runtime textures. Cut the Rope uses same-stem DDS/KTX with declared sizes but no explicit image binding: record COMPRESSED_CANDIDATE (decode or KTX header distinctly recorded), not declared PASS. Hexa original portal currently reports build 69 vs mirror 59: exact build alignment is a separate blocker, no certification across builds. Word Wipe comparison permits at most two pixels of geometry rounding by resizing the reference only, not the native evidence.

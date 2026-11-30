@@ -10,7 +10,10 @@ def crop(im,rect):
     return im.crop(tuple(round(v*(w if i%2==0 else h)) for i,v in enumerate(rect)))
 
 def find_play(im,ref):
-    if im.size!=ref.size:return None
+    if im.size!=ref.size:
+        if max(abs(a-b) for a,b in zip(im.size,ref.size))>2:return None
+        # Resize only the comparison reference; preserve every actual capture.
+        ref=ref.resize(im.size,Image.Resampling.LANCZOS)
     # Reviewed title screen screenshot, normalized title and green Play rectangle.
     # Title is independently checked so a similar green control elsewhere is insufficient.
     title=(.20,.36,.80,.60)
