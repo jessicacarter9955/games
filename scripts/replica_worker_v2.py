@@ -99,23 +99,8 @@ def local_probe(base, game, entry, folder, recipe_file=None):
             target = base + "/reskinner/?replica_v2=" + game + "#game=" + game
             response = page.goto(target, wait_until="commit", timeout=30000)
             trace["navigation_status"] = response.status if response else None
-            iframe = page.locator("#gameFrame")
-            iframe.wait_for(state="attached", timeout=20000)
-            deadline = time.monotonic() + 40
-            canvas = None
-            while time.monotonic() < deadline:
-                src = iframe.get_attribute("src") or ""
-                frame = iframe.element_handle().content_frame()
-                if frame and entry and (unquote(urlsplit(frame.url).path) == unquote(urlsplit(entry).path)):
-                    choices = frame.locator("canvas")
-                    boxes = [(c.bounding_box(timeout=1000), c)
-                             for c in choices.all()[:12]]
-                    visible = [(b["width"]*b["height"], c) for b,c in boxes
-                               if b and b["width"] >= 100 and b["height"] >= 100]
-                    if visible:
-                        canvas = max(visible, key=lambda x:x[0])[1]
-                        break
-                page.wait_for_timeout(1000)
+            from replica_frame_discovery import find_game_canvas
+            frame, canvas = find_game_canvas(page, entry, trace, timeout=85)
             if canvas is None:
                 raise RuntimeError("Verified local game canvas not reached")
             def capture(name):

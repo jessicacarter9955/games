@@ -216,3 +216,8 @@ The dedicated private server resolved the shared Windows failure on the two-titl
 ### Historical gameplay input adapters
 
 `replica_historical_replay.py` reuses the prior Crusher tutorial/click/settings traces and Blocks 1500x1000 drag evidence (score 0 to 6), with native PNG/hash verification, bounded image-region guards, isolated browser profiles and private staging. Blocks standalone baseline is explicitly separate from actual Reskinner verification; no guessed coordinate transform. Any mismatched geometry or initial state stops input. A replay, score candidate or visual change never promotes a gate. The prior nine-title V2 run yielded valid local renders for Crusher, Blocks and Social Solitaire; six titles reached the previewer but did not yet yield a verified game canvas. Investigate frame and runtime delivery independently. No external AI or scheduler.
+
+
+### Frame discovery and randomized initial states
+
+The first historical replay stopped safely: Crusher's iframe element handle timed out and Blocks presented a different random piece, plus an overly strict texture requirement for an intentionally flat board. Use `replica_frame_discovery.py` to enumerate same-origin frames, match the exact local entry and port, and record frame/canvas candidates even on failure. The Blocks adapter allows a flat board when other regions establish visible UI, but never reuses the historical drag for a different piece; it may independently probe the previously observed settings button if its own visual guard matches. All captures remain candidates. The six blocked titles need this frame-level diagnosis rather than a false gameplay PASS.

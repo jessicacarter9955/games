@@ -20,6 +20,7 @@ from urllib.request import build_opener, ProxyHandler
 
 from validate_replica_gate import sha256
 from replica_worker_v2 import dump
+from replica_frame_discovery import find_game_canvas
 
 
 GAMES = ("idlecrusherclicker", "blocksandthatit")
@@ -84,27 +85,8 @@ def run_game(game, entry, base, root, run_id):
                 else:
                     page.goto(base+"/reskinner/?historic="+game+"#game="+game,
                               wait_until="domcontentloaded",timeout=30000)
-                frame=page.main_frame if blocks else None
-                canvas=None
-                deadline=time.monotonic()+45
-                while time.monotonic()<deadline:
-                    if not blocks:
-                        iframe=page.locator("#gameFrame")
-                        if iframe.count():
-                            element=iframe.element_handle(timeout=2000)
-                            frame=element.content_frame() if element else None
-                    if frame and unquote(urlsplit(frame.url).path)==unquote(urlsplit(entry).path):
-                        if urlsplit(frame.url).hostname!="127.0.0.1":
-                            raise RuntimeError("Unexpected game origin")
-                        candidates=[]
-                        for c in frame.locator("canvas").all()[:12]:
-                            box=c.bounding_box(timeout=1500)
-                            if box and box["width"]>=100 and box["height"]>=100:
-                                candidates.append((box["width"]*box["height"],c))
-                        if candidates:
-                            canvas=max(candidates,key=lambda x:x[0])[1]
-                            break
-                    page.wait_for_timeout(750)
+                frame,canvas=find_game_canvas(page,entry,trace,timeout=85,
+                                              standalone=blocks)
                 if canvas is None:raise RuntimeError("No verified game canvas")
                 def read():
                     return Image.open(io.BytesIO(canvas.screenshot(
@@ -118,7 +100,7 @@ def run_game(game, entry, base, root, run_id):
                         result={"label":label,"metrics":metrics,"size":list(im.size),
                                 "reference_size":list(reference.size)}
                         size_ok=abs(im.width/im.height-reference.width/reference.height)<0.04
-                        if size_ok and all(d<=18 and texture>=8 for d,texture in metrics):
+                        if size_ok and all(d<=18 for d,texture in metrics) and max(t for _,t in metrics)>=8:
                             result["matched"]=True
                             trace["guards"].append(result)
                             return True
@@ -165,9 +147,23 @@ def run_game(game, entry, base, root, run_id):
                         capture("baseline-unmatched-geometry")
                         raise RuntimeError("Prior full-viewport coordinate basis not reproduced")
                     regions=[(0.0,.22,.18,.72),(.78,.12,.98,.35),(.22,.19,.73,.72)]
-                    if not guard("empty-board-and-piece",ref,regions,50):
+                    # A random offered piece may differ from the recorded piece.
+                    # The old drag is only replayed if the piece and empty board match.
+                    if not guard("empty-board-and-piece",ref,regions,15):
                         capture("baseline-unmatched-state")
-                        raise RuntimeError("Historical board/piece not reproduced")
+                        # The settings control is independent of the random piece.
+                        # Verify its own static region and the surrounding UI first.
+                        if not guard("settings-control",ref,[(.88,.01,.98,.12),
+                                                            (0,.22,.18,.72)],8):
+                            raise RuntimeError("Historical board/piece and settings not reproduced")
+                        click(1415/1500,80/1000,"Settings dialog opens")
+                        page.wait_for_timeout(700)
+                        capture("settings-with-alternate-piece")
+                        trace["status"]="SETTINGS_REVIEW_REQUIRED_RANDOM_PIECE"
+                        dump(folder/"trace.json",trace)
+                        return {"game":game,"mode":trace["mode"],"status":trace["status"],
+                                "captures":len(trace["captures"]),"inputs":len(trace["inputs"]),
+                                "guards":trace["guards"]}
                     capture("before-first-drag")
                     a=action["from"];z=action["to"]
                     page.mouse.move(*point(a[0]/1500,a[1]/1000))
