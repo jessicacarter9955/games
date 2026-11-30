@@ -8,7 +8,9 @@ import tempfile
 import time
 from pathlib import Path
 from replica_v3_adapters import FAMILIES
-from replica_v3_vision import analyze,hamming,digest
+from replica_v3_vision import analyze,hamming,digest,load
+from replica_v3_perception import word_candidates,number_candidates,calibrated_grid
+from replica_v3_adapters import block_moves
 from replica_worker_v2 import dump
 from validate_replica_gate import validate,PREASSEMBLY
 
@@ -53,7 +55,19 @@ def run(root,game,out,ocr):
                     group={"id":"candidate-%03d"%(len(groups)+1),"size":row["size"],
                            "mode":row["mode"],"hash":dh,"members":[]};groups.append(group)
                 group["members"].append(row["source"])
-                row["state_candidate"]=group["id"];result["images"].append(row)
+                row["state_candidate"]=group["id"]
+                tokens=row["ocr"]["tokens"]
+                row["number_candidates"]=number_candidates(tokens)
+                if FAMILIES[game] in ("word_search","word_wipe"):
+                    row["solver_candidates"]=word_candidates(tokens,row["size"],FAMILIES[game]=="word_wipe")
+                profile=g/"reviewed-v3-board-profile.json"
+                if FAMILIES[game]=="block" and profile.is_file():
+                    cfg=json.loads(profile.read_text(encoding="utf-8"))
+                    board=calibrated_grid(load(p),cfg)
+                    if board is not None:
+                        row["solver_candidates"]={"status":"CANDIDATES_ONLY","board":board,
+                            "moves":block_moves(board,cfg["piece"])}
+                result["images"].append(row)
                 if previous is not None and previous!=group["id"]:
                     result["transitions"].append({"from":previous,"to":group["id"],
                        "trace":f.relative_to(g).as_posix(),"kind":"observed_image_sequence_not_verified_action"})
@@ -68,6 +82,9 @@ def run(root,game,out,ocr):
             "states":len(groups),"transitions":len(result["transitions"]),
             "ocr_status":sorted({r["ocr"]["status"] for r in result["images"]}),
             "issues":len(result["issues"]),"contract_present":result["contract_present"],
+            "ocr_tokens":sum(len(r["ocr"]["tokens"]) for r in result["images"]),
+            "number_candidates":sum(len(r["number_candidates"]) for r in result["images"]),
+            "solver_moves":sum(len(r.get("solver_candidates",{}).get("moves",[])) for r in result["images"]),
             "preassembly_ready":result["preassembly_ready"]}
 
 def main():

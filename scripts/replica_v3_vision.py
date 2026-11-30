@@ -61,10 +61,13 @@ def boxes(im):
     return sorted(rows,key=lambda r:(r[1],r[0]))
 
 def ocr(im):
-    exe=shutil.which("tesseract")
+    import os
+    exe=os.environ.get("REPLICA_TESSERACT") or shutil.which("tesseract")
     if not exe:return {"status":"OCR_NOT_INSTALLED","tokens":[]}
     import io
-    buf=io.BytesIO();im.thumbnail((1600,1600));im.save(buf,format="PNG")
+    original=im.size
+    buf=io.BytesIO();im.thumbnail((2000,2000));im.save(buf,format="PNG")
+    sx,sy=original[0]/im.width,original[1]/im.height
     try:
         p=subprocess.run([exe,"stdin","stdout","--psm","11","tsv"],input=buf.getvalue(),
                          stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=12)
@@ -75,7 +78,9 @@ def ocr(im):
             if len(v)!=12:continue
             try:
                 if float(v[10])>=70 and v[11].strip():
-                    tokens.append({"text":v[11][:80],"confidence":float(v[10])})
+                    tokens.append({"text":v[11][:80],"confidence":float(v[10]),
+                                   "box":[round(int(v[6])*sx),round(int(v[7])*sy),
+                                          round(int(v[8])*sx),round(int(v[9])*sy)]})
             except ValueError:pass
         return {"status":"CANDIDATES_ONLY","tokens":tokens[:150]}
     except (OSError,subprocess.TimeoutExpired):return {"status":"OCR_FAILED","tokens":[]}
