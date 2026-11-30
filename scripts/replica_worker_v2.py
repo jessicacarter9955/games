@@ -93,7 +93,7 @@ def fetch_public_sdk(url):
             raise ValueError("SDK script size outside budget")
         return data
 
-def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wordwipe_menu=False, v4_model=None):
+def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wordwipe_menu=False, v4_model=None, capture_mode="clip", viewport=(3200,2000)):
     from playwright.sync_api import sync_playwright
     from PIL import Image
     folder.mkdir(parents=True, exist_ok=False)
@@ -110,7 +110,7 @@ def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wo
             trace["sdk_fetch_error"] = type(e).__name__
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True, args=["--no-proxy-server"])
-        ctx = browser.new_context(viewport={"width": 3200, "height": 2000},
+        ctx = browser.new_context(viewport={"width": viewport[0], "height": viewport[1]},
                                   device_scale_factor=1, service_workers="block")
         # Local-only probe: no external game requests or account actions.
         def route_request(r):
@@ -157,7 +157,7 @@ def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wo
                                        "cssH:e.getBoundingClientRect().height})")
                 path = folder / (name + ".png")
                 from replica_canvas_capture import grab
-                grab(page,frame,canvas,entry,base,path)
+                grab(page,frame,canvas,entry,base,path,mode=capture_mode)
                 with Image.open(path) as im:
                     size = list(im.size)
                     im.verify()
@@ -197,7 +197,7 @@ def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wo
                 contract = validate_contract(json.loads(contract_file.read_text(encoding="utf-8")),game,entry)
                 def snapshot():
                     from replica_canvas_capture import grab
-                    return Image.open(io.BytesIO(grab(page,frame,canvas,entry,base))).convert("RGB")
+                    return Image.open(io.BytesIO(grab(page,frame,canvas,entry,base,mode=capture_mode))).convert("RGB")
                 def act(edge):
                     if not exact_local_frame(frame.url,entry,base):
                         raise RuntimeError("Frame changed before V3 input")
@@ -257,7 +257,7 @@ def run_game(game, args, catalog, roots, base, run_id):
         folder.mkdir(exist_ok=False)
         if args.sdk_probe:
             result["phases"]["sdk_probe"] = local_probe(base, game, row.get("entry"),
-                folder / "sdk-diagnostic", sdk_probe=True, wordwipe_menu=args.wordwipe_menu)
+                folder / "sdk-diagnostic", sdk_probe=True, wordwipe_menu=args.wordwipe_menu, capture_mode=args.capture_mode, viewport=tuple(args.viewport))
             result["status"] = "SDK_DIAGNOSTIC_ONLY"
             return result
         prior = json.loads(cp.read_text(encoding="utf-8")) if cp.is_file() else None
@@ -272,7 +272,7 @@ def run_game(game, args, catalog, roots, base, run_id):
         if any(x["gate"] == "local_gameplay" for x in result["pending"]):
             try:
                 result["phases"]["local"] = local_probe(base, game, row.get("entry"), folder / "local",
-                                                   root / "reviewed-local-replay.json", v4_model=args.v4_model)
+                                                   root / "reviewed-local-replay.json", v4_model=args.v4_model, capture_mode=args.capture_mode, viewport=tuple(args.viewport))
             except Exception as exc:
                 result["phases"]["local"] = {"status": "BLOCKED", "error": type(exc).__name__}
         if any(x["gate"] == "original_gameplay" for x in result["pending"]):
@@ -346,6 +346,8 @@ def main():
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--sdk-probe", action="store_true")
     ap.add_argument("--wordwipe-menu", action="store_true")
+    ap.add_argument("--capture-mode",choices=("clip","element","cdp"),default="clip")
+    ap.add_argument("--viewport",type=int,nargs=2,default=[3200,2000])
     ap.add_argument("--v4-model", choices=("qwen3.5:2b","qwen3.5:4b","qwen3.5:9b"))
     args = ap.parse_args()
     if args.self_test:
@@ -361,6 +363,7 @@ def main():
         return
     if not args.repo or not args.staging or not args.games:
         ap.error("repo, staging and games are required")
+    if not all(1000<=x<=3840 for x in args.viewport):raise ValueError("Viewport budget")
     args.repo = args.repo.resolve()
     args.staging = args.staging.resolve()
     if args.staging.is_relative_to(args.repo) or not args.staging.is_dir():

@@ -3,9 +3,12 @@ import argparse
 import ast
 import json
 import random
+import re
 from pathlib import Path
 from replica_v4_agent import call
 from replica_v4_coding import BUG,ALLOWED
+SAFE_CALLS={"len":1,"type":1,"isinstance":2}
+SAFE_NAMES={"board","row","col","len","type","isinstance","int","bool","float","str"}
 
 FORMAT={"type":"object","properties":{"source":{"type":"string"}},"required":["source"],"additionalProperties":False}
 CASES=[([[0]],0,0,True),([[1]],0,0,False),([[0]],-1,0,False),
@@ -22,14 +25,22 @@ def compile_candidate(source):
         raise ValueError("Signature must be fits(board, row, col)")
     if fn.args.defaults or fn.args.kwonlyargs or fn.args.posonlyargs or fn.args.vararg or fn.args.kwarg or any(a.annotation for a in fn.args.args):
         raise ValueError("Unexpected arguments")
+    locals_=set()
+    for n in ast.walk(fn):
+        if isinstance(n,ast.Assign):
+            if len(n.targets)!=1 or not isinstance(n.targets[0],ast.Name):raise ValueError("Only simple local assignments")
+            name=n.targets[0].id
+            if name in SAFE_NAMES or not re.fullmatch(r"[a-z][a-z0-9_]{0,30}",name):raise ValueError("Unsafe local name")
+            locals_.add(name)
+    if len(locals_)>8:raise ValueError("Local variable budget")
     for n in ast.walk(tree):
-        if not isinstance(n,ALLOWED) or (isinstance(n,ast.FunctionDef) and n is not fn):
+        if not isinstance(n,ALLOWED+(ast.Assign,ast.Store,ast.Tuple)) or (isinstance(n,ast.FunctionDef) and n is not fn):
             raise ValueError("Disallowed syntax "+type(n).__name__)
-        if isinstance(n,ast.Name) and n.id not in ("board","row","col","len","type","int"):
+        if isinstance(n,ast.Name) and n.id not in SAFE_NAMES|locals_:
             raise ValueError("Disallowed name "+n.id)
-        if isinstance(n,ast.Call) and (not isinstance(n.func,ast.Name) or n.func.id not in ("len","type") or n.keywords or len(n.args)!=1):
-            raise ValueError("Only one-argument len and type calls are allowed")
-    scope={"__builtins__":{"len":len,"type":type,"int":int}}
+        if isinstance(n,ast.Call) and (not isinstance(n.func,ast.Name) or n.func.id not in SAFE_CALLS or n.keywords or len(n.args)!=SAFE_CALLS[n.func.id]):
+            raise ValueError("Disallowed call: "+ast.unparse(n.func)[:80])
+    scope={"__builtins__":{"len":len,"type":type,"int":int,"bool":bool,"float":float,"str":str,"isinstance":isinstance}}
     exec(compile(tree,"<checked-fixture>","exec"),scope)
     return scope["fits"]
 
@@ -61,6 +72,12 @@ def self_test():
     assert len(evaluate(compile_candidate(BUG),CASES))>0
     known="def fits(board,row,col):\n return 0 <= row < len(board) and 0 <= col < len(board[row]) and type(board[row][col]) is int and board[row][col] == 0"
     assert not evaluate(compile_candidate(known),CASES+holdout())
+    assigned="def fits(board,row,col):\n if not (0 <= row < len(board) and 0 <= col < len(board[row])): return False\n cell = board[row][col]\n return isinstance(cell,int) and type(cell) is int and cell == 0"
+    assert not evaluate(compile_candidate(assigned),CASES+holdout())
+    for bad in ("def fits(board,row,col):\n len = 0\n return True","def fits(board,row,col):\n board[0] = 0\n return True"):
+        try:compile_candidate(bad)
+        except ValueError:pass
+        else:raise AssertionError("Unsafe mutation accepted")
     try:compile_candidate("def fits(board,row,col):\n return __import__('os')")
     except ValueError:pass
     else:raise AssertionError("Unsafe source accepted")
@@ -75,8 +92,8 @@ def main():
     prompt=("Repair this Python function: return a bool; True only for an existing cell whose exact type is int and value is zero. "
             "Rows may have different lengths. Negative indices are invalid even though Python normally accepts them. "
             "Bounds must be checked before accessing the board or row. Boolean False and floating point 0.0 are not integer zero. "
-            "Return JSON source containing only def fits(board,row,col). Only calls len and type allowed. "
-            "Use short-circuit comparisons, no imports, assignments, loops, exceptions or attributes.\n"+BUG)
+            "Return JSON source containing only def fits(board,row,col). Allowed calls: len, type, isinstance. Simple local assignments are permitted. "
+            "Use short-circuit comparisons, no imports, loops, exceptions or attributes.\n"+BUG)
     base=[{"role":"system","content":"You are a Python repair agent. Return only requested JSON source."},
           {"role":"user","content":prompt}]
     history=base[:];rows=[];status="FAILED"
@@ -100,7 +117,7 @@ def main():
             feedback="Your function failed these concrete calls: "+json.dumps(failures)+". Fix all causes, retaining correct behavior."
         except Exception as e:
             rows.append({"attempt":i+1,"error":type(e).__name__,"detail":str(e)[:250]})
-            feedback="Your proposal was rejected: "+type(e).__name__+": "+str(e)[:250]+". Only len and type calls and short-circuit comparisons allowed."
+            feedback="Your proposal was rejected: "+type(e).__name__+": "+str(e)[:250]+". Use len, type, isinstance, local assignments and short-circuit comparisons only."
         history=base[:]+([{"role":"assistant","content":json.dumps({"source":source})}] if isinstance(source,str) and len(source)<=4000 else [])+[{"role":"user","content":feedback+" Return the complete revised function as JSON."}]
     result={"model":a.model,"agent":"DIRECT_OLLAMA","status":status,"attempts":rows}
     (a.out/"metrics.json").write_text(json.dumps(result,indent=2),encoding="utf-8")

@@ -90,9 +90,9 @@ def run_game(game, entry, base, root, run_id):
                 frame,canvas=find_game_canvas(page,entry,trace,timeout=85,
                                               standalone=blocks)
                 if canvas is None:raise RuntimeError("No verified game canvas")
+                from replica_canvas_capture import grab,checked_box
                 def read():
-                    return Image.open(io.BytesIO(canvas.screenshot(
-                        timeout=15000,animations="allow"))).convert("RGB")
+                    return Image.open(io.BytesIO(grab(page,frame,canvas,entry,base))).convert("RGB")
                 def guard(label,reference,regions,timeout=40):
                     end=time.monotonic()+timeout
                     result=None
@@ -113,7 +113,7 @@ def run_game(game, entry, base, root, run_id):
                     return False
                 def capture(label):
                     p=folder/(label+".png")
-                    canvas.screenshot(path=str(p),timeout=15000,animations="allow")
+                    grab(page,frame,canvas,entry,base,p)
                     with Image.open(p) as im:
                         size=list(im.size);im.verify()
                     dims=canvas.evaluate("e=>({width:e.width,height:e.height,dpr:devicePixelRatio,"
@@ -126,11 +126,7 @@ def run_game(game, entry, base, root, run_id):
                         if obs:trace["runtime_observations"].append({"capture":p.name,"data":obs})
                     except Exception:pass
                 def point(x,y):
-                    u=urlsplit(frame.url)
-                    if u.hostname!="127.0.0.1" or unquote(u.path)!=unquote(urlsplit(entry).path):
-                        raise RuntimeError("Game frame changed")
-                    box=canvas.bounding_box(timeout=2000)
-                    if not box:raise RuntimeError("Canvas missing")
+                    box=checked_box(page,frame,canvas,entry,base)
                     return box["x"]+x*box["width"],box["y"]+y*box["height"]
                 def click(x,y,label):
                     page.mouse.click(*point(x,y))
@@ -236,6 +232,7 @@ def main():
     p.add_argument("--repo",type=Path)
     p.add_argument("--staging",type=Path)
     p.add_argument("--self-test",action="store_true")
+    p.add_argument("--games",nargs="+",choices=GAMES,default=list(GAMES))
     args=p.parse_args()
     if args.self_test:
         assert GAMES==("idlecrusherclicker","blocksandthatit")
@@ -259,7 +256,7 @@ def main():
             with build_opener(ProxyHandler({})).open(base+"/reskinner/catalog.json",timeout=30) as response:
                 catalog={g["id"]:g for g in json.load(response)["games"]}
             with cf.ThreadPoolExecutor(max_workers=2) as pool:
-                futures=[pool.submit(run_game,g,catalog[g]["entry"],base,root,run_id) for g in GAMES]
+                futures=[pool.submit(run_game,g,catalog[g]["entry"],base,root,run_id) for g in args.games]
                 for future in cf.as_completed(futures):print("REPLAY",json.dumps(future.result()),flush=True)
         finally:
             child.terminate()

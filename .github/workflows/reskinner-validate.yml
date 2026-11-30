@@ -60,6 +60,7 @@ jobs:
           python3 scripts/replica_review_worker.py --self-test
           python3 scripts/replica_portal_publisher.py --self-test
           python3 scripts/replica_agent_loop.py
+          python3 scripts/replica_recovery.py --self-test
           node --check scripts/replica_runtime_observer.js
       - name: Structural catalog checks (committed)
         run: python3 scripts/test_reskin_catalog.py
