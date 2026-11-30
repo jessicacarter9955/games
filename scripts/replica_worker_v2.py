@@ -15,7 +15,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, unquote
 from urllib.request import urlopen
 
 GATES = (
@@ -48,7 +48,10 @@ def dump(path, value):
 
 def sha(p):
     with p.open("rb") as f:
-        return hashlib.file_digest(f, "sha256").hexdigest()
+        digest = hashlib.sha256()
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            digest.update(chunk)
+        return digest.hexdigest()
 
 def phase_queue(cp):
     if not cp or cp.get("schema_version") != 2:
@@ -62,12 +65,12 @@ def clean_url(s):
     u = urlsplit(s)
     return u.scheme + "://" + u.netloc + u.path
 
-def local_probe(base, game, folder):
+def local_probe(base, game, entry, folder):
     from playwright.sync_api import sync_playwright
     from PIL import Image
     folder.mkdir(parents=True, exist_ok=False)
     trace = {"game": game, "status": "PARTIAL", "requests": [], "captures": [],
-             "elements": [], "inputs": [], "errors": []}
+             "elements": [], "inputs": [], "errors": [], "entry": entry}
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         ctx = browser.new_context(viewport={"width": 3200, "height": 2000},
@@ -89,8 +92,7 @@ def local_probe(base, game, folder):
             while time.monotonic() < deadline:
                 src = iframe.get_attribute("src") or ""
                 frame = iframe.element_handle().content_frame()
-                if frame and (game in src or game in frame.url or
-                              urlsplit(frame.url).path == trace.get("entry")):
+                if frame and entry and (unquote(urlsplit(frame.url).path) == unquote(urlsplit(entry).path)):
                     choices = frame.locator("canvas")
                     boxes = [(c.bounding_box(timeout=1000), c)
                              for c in choices.all()[:12]]
@@ -138,7 +140,7 @@ def local_probe(base, game, folder):
     return {"captures": len(trace["captures"]), "inputs": len(trace["inputs"]),
             "status": trace["status"]}
 
-def run_game(game, args, catalog, base, run_id):
+def run_game(game, args, catalog, roots, base, run_id):
     root = args.staging / game
     root.mkdir(exist_ok=True)
     result = {"game": game, "phases": {}, "certified": False}
@@ -157,10 +159,17 @@ def run_game(game, args, catalog, base, run_id):
         folder = root / ("v2-" + run_id)
         folder.mkdir(exist_ok=False)
         prior = json.loads(cp.read_text(encoding="utf-8")) if cp.is_file() else None
+        if prior is None and row.get("entry"):
+            build = "preview-entry:" + str(row["entry"])
+            prior = {"schema_version": 2, "reference_build_id": build,
+                     "gates": [{"id": g, "reference_build_id": build,
+                                "status": "UNKNOWN", "missing": [NEXT[g]],
+                                "evidence": []} for g in GATES]}
+            dump(cp, prior)
         result["pending"] = phase_queue(prior)
         if any(x["gate"] == "local_gameplay" for x in result["pending"]):
             try:
-                result["phases"]["local"] = local_probe(base, game, folder / "local")
+                result["phases"]["local"] = local_probe(base, game, row.get("entry"), folder / "local")
             except Exception as exc:
                 result["phases"]["local"] = {"status": "BLOCKED", "error": type(exc).__name__}
         if any(x["gate"] == "original_gameplay" for x in result["pending"]):
@@ -183,6 +192,12 @@ def run_game(game, args, catalog, base, run_id):
                             browser.close()
                 except Exception as exc:
                     result["phases"]["reference"] = {"status": "BLOCKED", "error": type(exc).__name__}
+        if any(x["gate"] == "assets" for x in result["pending"]):
+            try:
+                from reconcile_private_audit_assets import reconcile
+                result["phases"]["assets"] = reconcile(row, args.repo, roots, args.staging)
+            except Exception as exc:
+                result["phases"]["assets"] = {"status": "BLOCKED", "error": type(exc).__name__}
         # Hash reviewable evidence without modifying original captures.
         evidence = [{"file": p.relative_to(root).as_posix(), "sha256": sha(p)}
                     for p in sorted(folder.rglob("*")) if p.is_file()]
@@ -229,7 +244,7 @@ def main():
     if any(not re.fullmatch("[a-z0-9]+", g) for g in args.games):
         raise ValueError("Invalid game ID")
     # One isolated server bound to loopback; no changes to user's previewer.
-    sys.path.insert(0, str(args.repo/"scripts"))
+    sys.path.insert(1, str(args.repo/"scripts"))
     from serve_local_mirrors import build_index, MirrorHandler, NightThreadingServer
     from functools import partial
     import threading
@@ -244,7 +259,7 @@ def main():
         print("V2_START", len(args.games), args.workers, flush=True)
         try:
             with cf.ThreadPoolExecutor(max_workers=args.workers) as pool:
-                tasks = {pool.submit(run_game, g, args, by_id, base, run_id): g
+                tasks = {pool.submit(run_game, g, args, by_id, roots, base, run_id): g
                          for g in args.games}
                 for task in cf.as_completed(tasks):
                     try:
