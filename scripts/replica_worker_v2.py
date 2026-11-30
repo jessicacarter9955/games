@@ -33,7 +33,7 @@ NEXT = {
     "animations_fx": "Trace timed effects and verify trigger, duration and variants",
     "audio": "Map decoded buffers and actual playback events",
     "states_variants": "Verify transition graph, progression, settings and persistence",
-    "defold_spec": "Agent authors independent specification from certified evidence",
+    "defold_spec": "Author and review independent specification from certified evidence",
     "publication_ready": "Verify permission, complete evidence and protected destination",
     "github_pages": "Assemble and publish only after preassembly PASS; verify private live URL",
 }
@@ -72,19 +72,28 @@ def local_probe(base, game, entry, folder):
     trace = {"game": game, "status": "PARTIAL", "requests": [], "captures": [],
              "elements": [], "inputs": [], "errors": [], "entry": entry}
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
+        browser = p.chromium.launch(headless=True, args=["--no-proxy-server"])
         ctx = browser.new_context(viewport={"width": 3200, "height": 2000},
-                                  device_scale_factor=1)
+                                  device_scale_factor=1, service_workers="block")
         # Local-only probe: no external game requests or account actions.
         ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith(
             (base + "/", "data:", "blob:")) else r.abort())
         page = ctx.new_page()
+        page.on("requestfailed", lambda r: trace.setdefault("failed_requests", []).append(
+            {"url": clean_url(r.url), "failure": r.failure}))
         page.on("response", lambda r: trace["requests"].append(
             {"url": clean_url(r.url), "status": r.status}))
         page.on("pageerror", lambda e: trace["errors"].append(type(e).__name__))
         try:
-            page.goto(base + "/reskinner/?replica_v2=" + game + "#game=" + game,
-                      wait_until="commit", timeout=30000)
+            with urlopen(base + "/reskinner/catalog.json", timeout=10) as response:
+                catalog_probe = json.load(response)
+                trace["catalog_http"] = response.status
+            if not any(row["id"] == game and row.get("entry") == entry
+                       for row in catalog_probe["games"]):
+                raise RuntimeError("Catalog entry mismatch")
+            target = base + "/reskinner/?replica_v2=" + game + "#game=" + game
+            response = page.goto(target, wait_until="commit", timeout=30000)
+            trace["navigation_status"] = response.status if response else None
             iframe = page.locator("#gameFrame")
             iframe.wait_for(state="attached", timeout=20000)
             deadline = time.monotonic() + 40
@@ -132,6 +141,7 @@ def local_probe(base, game, entry, folder):
                 "text:(e.innerText||'').slice(0,100),bounds:e.getBoundingClientRect().toJSON()}))")
         except Exception as e:
             trace["error_type"] = type(e).__name__
+            trace["error_detail"] = str(e)[:1200]
             trace["status"] = "BLOCKED_OR_PARTIAL"
         finally:
             dump(folder / "trace.json", trace)
@@ -255,7 +265,7 @@ def main():
     run_id = str(time.time_ns())
     with NightThreadingServer(("127.0.0.1", 0), handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
-        base = "http://127.0.0.1:" + str(server.server_port)
+        base = "http://127.0.0.1:" + str(server.server_address[1])
         print("V2_START", len(args.games), args.workers, flush=True)
         try:
             with cf.ThreadPoolExecutor(max_workers=args.workers) as pool:
