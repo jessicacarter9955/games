@@ -1,0 +1,259 @@
+#!/usr/bin/env python3
+"""Private bounded Replica Audit V2 worker; evidence and actionable gate queue.
+
+Never promotes a gate based on probes, never uploads private evidence, never
+modifies an existing game checkpoint except through the reviewed reconciler.
+"""
+from __future__ import annotations
+import argparse
+import concurrent.futures as cf
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+from urllib.parse import urlsplit
+from urllib.request import urlopen
+
+GATES = (
+    "original_gameplay", "local_gameplay", "screenshots", "assets", "elements",
+    "atlas", "animations_fx", "audio", "states_variants", "defold_spec",
+    "publication_ready", "github_pages",
+)
+NEXT = {
+    "original_gameplay": "Review native reference; replay meaningful inputs, score, end, restart",
+    "local_gameplay": "Review local capture; implement game-specific input replay and assertions",
+    "screenshots": "Review full-size PNGs; capture and annotate all distinct states",
+    "assets": "Reconcile response bytes, missing and embedded/late assets",
+    "elements": "Review DOM/canvas elements; map bounds, layers and asset origins",
+    "atlas": "Parse engine atlas and validate runtime frame usage or prove N/A",
+    "animations_fx": "Trace timed effects and verify trigger, duration and variants",
+    "audio": "Map decoded buffers and actual playback events",
+    "states_variants": "Verify transition graph, progression, settings and persistence",
+    "defold_spec": "Agent authors independent specification from certified evidence",
+    "publication_ready": "Verify permission, complete evidence and protected destination",
+    "github_pages": "Assemble and publish only after preassembly PASS; verify private live URL",
+}
+
+def dump(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
+                                     delete=False) as f:
+        json.dump(value, f, indent=2, ensure_ascii=False)
+        temp = Path(f.name)
+    temp.replace(path)
+
+def sha(p):
+    with p.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+def phase_queue(cp):
+    if not cp or cp.get("schema_version") != 2:
+        return [{"gate": g, "status": "UNKNOWN", "action": NEXT[g]} for g in GATES]
+    known = {g["id"]: g for g in cp["gates"]}
+    return [{"gate": g, "status": known.get(g, {}).get("status", "UNKNOWN"),
+             "action": NEXT[g]} for g in GATES
+            if known.get(g, {}).get("status") not in ("PASS", "VERIFIED_NA")]
+
+def clean_url(s):
+    u = urlsplit(s)
+    return u.scheme + "://" + u.netloc + u.path
+
+def local_probe(base, game, folder):
+    from playwright.sync_api import sync_playwright
+    from PIL import Image
+    folder.mkdir(parents=True, exist_ok=False)
+    trace = {"game": game, "status": "PARTIAL", "requests": [], "captures": [],
+             "elements": [], "inputs": [], "errors": []}
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        ctx = browser.new_context(viewport={"width": 3200, "height": 2000},
+                                  device_scale_factor=1)
+        # Local-only probe: no external game requests or account actions.
+        ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith(
+            (base + "/", "data:", "blob:")) else r.abort())
+        page = ctx.new_page()
+        page.on("response", lambda r: trace["requests"].append(
+            {"url": clean_url(r.url), "status": r.status}))
+        page.on("pageerror", lambda e: trace["errors"].append(type(e).__name__))
+        try:
+            page.goto(base + "/reskinner/?replica_v2=" + game + "#game=" + game,
+                      wait_until="commit", timeout=30000)
+            iframe = page.locator("#gameFrame")
+            iframe.wait_for(state="attached", timeout=20000)
+            deadline = time.monotonic() + 40
+            canvas = None
+            while time.monotonic() < deadline:
+                src = iframe.get_attribute("src") or ""
+                frame = iframe.element_handle().content_frame()
+                if frame and (game in src or game in frame.url or
+                              urlsplit(frame.url).path == trace.get("entry")):
+                    choices = frame.locator("canvas")
+                    boxes = [(c.bounding_box(timeout=1000), c)
+                             for c in choices.all()[:12]]
+                    visible = [(b["width"]*b["height"], c) for b,c in boxes
+                               if b and b["width"] >= 100 and b["height"] >= 100]
+                    if visible:
+                        canvas = max(visible, key=lambda x:x[0])[1]
+                        break
+                page.wait_for_timeout(1000)
+            if canvas is None:
+                raise RuntimeError("Verified local game canvas not reached")
+            def capture(name):
+                dims = canvas.evaluate("e=>({w:e.width,h:e.height,dpr:devicePixelRatio,"
+                                       "cssW:e.getBoundingClientRect().width,"
+                                       "cssH:e.getBoundingClientRect().height})")
+                path = folder / (name + ".png")
+                canvas.screenshot(path=str(path), timeout=15000, animations="allow")
+                with Image.open(path) as im:
+                    size = list(im.size)
+                    im.verify()
+                trace["captures"].append({"file": path.name, "sha256": sha(path),
+                                          "dimensions": size, "canvas": dims,
+                                          "epoch": time.time()})
+            page.wait_for_timeout(4000)
+            capture("01-local-render")
+            # Only explicit in-game DOM controls, not guessed canvas coordinates.
+            for label in ("Play", "Start", "Play now"):
+                btn = frame.get_by_role("button", name=label, exact=True)
+                if btn.count() == 1 and btn.is_visible():
+                    btn.click(timeout=4000)
+                    trace["inputs"].append({"action": "click", "label": label})
+                    page.wait_for_timeout(3000)
+                    break
+            capture("02-local-after-probe")
+            trace["elements"] = frame.locator("button, [role=button], canvas, input").evaluate_all(
+                "(es)=>es.slice(0,300).map(e=>({tag:e.tagName,role:e.getAttribute('role'),"
+                "text:(e.innerText||'').slice(0,100),bounds:e.getBoundingClientRect().toJSON()}))")
+        except Exception as e:
+            trace["error_type"] = type(e).__name__
+            trace["status"] = "BLOCKED_OR_PARTIAL"
+        finally:
+            dump(folder / "trace.json", trace)
+            ctx.close()
+            browser.close()
+    return {"captures": len(trace["captures"]), "inputs": len(trace["inputs"]),
+            "status": trace["status"]}
+
+def run_game(game, args, catalog, base, run_id):
+    root = args.staging / game
+    root.mkdir(exist_ok=True)
+    result = {"game": game, "phases": {}, "certified": False}
+    cp = root / "gate-checkpoint.json"
+    # Lock only this worker's own tasks, never overwrite a previous lock.
+    lock = root / ".replica-v2.lock"
+    try:
+        lock.mkdir()
+    except FileExistsError:
+        return {"game": game, "status": "LOCKED", "certified": False}
+    try:
+        row = catalog.get(game)
+        if not row:
+            result["status"] = "MISSING_LOCAL_CATALOG"
+            return result
+        folder = root / ("v2-" + run_id)
+        folder.mkdir(exist_ok=False)
+        prior = json.loads(cp.read_text(encoding="utf-8")) if cp.is_file() else None
+        result["pending"] = phase_queue(prior)
+        if any(x["gate"] == "local_gameplay" for x in result["pending"]):
+            try:
+                result["phases"]["local"] = local_probe(base, game, folder / "local")
+            except Exception as exc:
+                result["phases"]["local"] = {"status": "BLOCKED", "error": type(exc).__name__}
+        if any(x["gate"] == "original_gameplay" for x in result["pending"]):
+            # Reuse an existing original capture, if present; no false PASS.
+            prior_refs = list(root.glob("original-portal-*/trace.json"))
+            if prior_refs:
+                result["phases"]["reference"] = {"status": "REVIEW_REQUIRED",
+                                                 "traces": len(prior_refs)}
+            else:
+                try:
+                    from capture_private_reference import run, REFERENCES
+                    from playwright.sync_api import sync_playwright
+                    if game not in REFERENCES:
+                        raise ValueError("Reference not configured")
+                    with sync_playwright() as p:
+                        browser = p.chromium.launch(headless=True)
+                        try:
+                            result["phases"]["reference"] = run(browser, game, args.staging)
+                        finally:
+                            browser.close()
+                except Exception as exc:
+                    result["phases"]["reference"] = {"status": "BLOCKED", "error": type(exc).__name__}
+        # Hash reviewable evidence without modifying original captures.
+        evidence = [{"file": p.relative_to(root).as_posix(), "sha256": sha(p)}
+                    for p in sorted(folder.rglob("*")) if p.is_file()]
+        result["evidence"] = evidence
+        result["status"] = "REVIEW_AND_ADAPTER_REQUIRED"
+        if cp.is_file():
+            from validate_replica_gate import validate
+            check = validate(cp, "preassembly")
+            result["preassembly_ready"] = check["ready"]
+            result["certified"] = validate(cp, "delivery")["ready"]
+        return result
+    finally:
+        dump(root / ("v2-result-" + run_id + ".json"), result)
+        lock.rmdir()
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--repo", type=Path)
+    ap.add_argument("--staging", type=Path)
+    ap.add_argument("--downloads", type=Path, default=Path.home()/"Downloads")
+    ap.add_argument("--games", nargs="+")
+    ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--self-test", action="store_true")
+    args = ap.parse_args()
+    if args.self_test:
+        assert len(phase_queue(None)) == 12
+        assert len(phase_queue({"schema_version": 2, "gates": [
+            {"id": "assets", "status": "PASS"}]})) == 11
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)/"result.json"
+            dump(p, {"safe": True})
+            assert json.loads(p.read_text())["safe"]
+            assert len(sha(p)) == 64
+        print("PASS: queue and atomic persistence fixtures")
+        return
+    if not args.repo or not args.staging or not args.games:
+        ap.error("repo, staging and games are required")
+    args.repo = args.repo.resolve()
+    args.staging = args.staging.resolve()
+    if args.staging.is_relative_to(args.repo) or not args.staging.is_dir():
+        raise ValueError("Existing private staging outside repo required")
+    if not 1 <= args.workers <= 3 or len(set(args.games)) != len(args.games):
+        raise ValueError("Invalid concurrency or duplicate title")
+    if any(not re.fullmatch("[a-z0-9]+", g) for g in args.games):
+        raise ValueError("Invalid game ID")
+    # One isolated server bound to loopback; no changes to user's previewer.
+    sys.path.insert(0, str(args.repo/"scripts"))
+    from serve_local_mirrors import build_index, MirrorHandler, NightThreadingServer
+    from functools import partial
+    import threading
+    catalog, roots = build_index(args.downloads, args.repo)
+    by_id = {g["id"]: g for g in catalog["games"]}
+    handler = partial(MirrorHandler, repo=args.repo,
+                      catalog_bytes=json.dumps(catalog).encode(), roots=roots)
+    run_id = str(time.time_ns())
+    with NightThreadingServer(("127.0.0.1", 0), handler) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        base = "http://127.0.0.1:" + str(server.server_port)
+        print("V2_START", len(args.games), args.workers, flush=True)
+        try:
+            with cf.ThreadPoolExecutor(max_workers=args.workers) as pool:
+                tasks = {pool.submit(run_game, g, args, by_id, base, run_id): g
+                         for g in args.games}
+                for task in cf.as_completed(tasks):
+                    try:
+                        r = task.result()
+                    except Exception as e:
+                        r = {"game": tasks[task], "status": "ERROR", "error": type(e).__name__}
+                    print("V2_RESULT", json.dumps({k:v for k,v in r.items()
+                          if k not in ("pending","evidence")}), flush=True)
+        finally:
+            server.shutdown()
+if __name__ == "__main__":
+    main()

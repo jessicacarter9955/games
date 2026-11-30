@@ -128,6 +128,11 @@ REFERENCES = {
     "wordgameswordsearchlyg": "word-search-lyg",
     "wordgameswordwipe": "word-wipe",
     "mahjongg": "mahjongg-solitaire",
+    "cardsheartsclassic": "hearts-classic",
+    "hexastack": "hexa-stack",
+    "cardsdominoduel": "domino-duel-uit",
+    "cardssocialsolitaire": "social-solitaire",
+    "cuttherope": "cut-the-rope-ebx",
 }
 
 
