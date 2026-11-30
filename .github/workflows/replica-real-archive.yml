@@ -1,0 +1,40 @@
+name: Replica real archive regression
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/multigame-reskinner]
+    paths:
+      - 'scripts/replica_real_archive_regression.py'
+      - 'scripts/replica_sdk_policy.py'
+      - '.github/workflows/replica-real-archive.yml'
+permissions:
+  contents: read
+jobs:
+  archive:
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [blocksandthatit, cardsdominoduel]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            extracted/blocks-and-that'it
+            extracted/cards/dominoduel
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow==11.3.0 playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Actual archived game probe
+        run: python scripts/replica_real_archive_regression.py --repo . --games "${{ matrix.game }}" --out "$RUNNER_TEMP/archive-metrics.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: archive-${{ matrix.game }}
+          path: ${{ runner.temp }}/archive-metrics.json
+          retention-days: 7

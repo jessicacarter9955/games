@@ -32,7 +32,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          sparse-checkout: scripts
+          sparse-checkout: |
+            scripts
+            extracted/blocks-and-that'it
+            extracted/cards/dominoduel
       - run: pip install pillow==11.3.0
       - name: Local Qwen
         run: |
@@ -43,12 +46,19 @@ jobs:
           ollama pull qwen3.5:9b
       - name: Generate and verify repair
         run: python scripts/replica_code_repair.py --out "$RUNNER_TEMP/source-repair"
+      - name: Browser prerequisites for actual archive regression
+        run: |
+          pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Validate generated policy on actual archive traces
+        run: python scripts/replica_real_archive_regression.py --repo . --policy "$RUNNER_TEMP/source-repair/active-policy.py" --out "$RUNNER_TEMP/source-repair/archive-metrics.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: source-repair-evidence
           path: |
             ${{ runner.temp }}/source-repair/metrics.json
+            ${{ runner.temp }}/source-repair/archive-metrics.json
             ${{ runner.temp }}/source-repair/candidate.diff
             ${{ runner.temp }}/source-repair/proposal-*.txt
           retention-days: 7
