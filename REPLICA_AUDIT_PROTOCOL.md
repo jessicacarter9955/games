@@ -277,3 +277,6 @@ V4 coding qualification: OpenCode uses documented native Ollama discovery and an
 
 
 V4 guarded gameplay loop: explicit `--v4-model` is available on the private V2/V3 worker, offline only, one worker, adequate free RAM, reviewed state/action contract and verified local canvas. Select only a currently allowed reviewed edge ID, independently recheck source state after inference, execute bounded action, verify destination template and stop on mismatch. Four actions per call, no new unreviewed coordinates or direct gate edits. Tests use synthetic callbacks; real-game execution still requires qualified model and reviewed contracts. No inference is enabled by default.
+
+
+V4 qualification retry: prior 4B pure vision returned unknown 4/4 (0 correct), OpenCode install failed with EACCES in /usr/local/bin. Use writable npm prefix, verify executable version, compare 4B/9B OpenCode and 4B Qwen Code in three parallel isolated public runners. Coding and vision metrics remain separate; OCR-assisted classification uses actual independent OCR tokens, not ground-truth labels. No threshold reduction. All tests synthetic and no private artifacts or secrets supplied; Qwen Code auto-edit only with shell/web excluded, no YOLO. No real audit gate promotion.

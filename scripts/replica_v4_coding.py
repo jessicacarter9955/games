@@ -47,7 +47,7 @@ def verify_source(source):
 
 def main():
     a=argparse.ArgumentParser();a.add_argument("--config",type=Path);a.add_argument("--out",type=Path)
-    a.add_argument("--self-test",action="store_true");args=a.parse_args()
+    a.add_argument("--self-test",action="store_true");a.add_argument("--model",choices=("qwen3.5:4b","qwen3.5:9b"),default="qwen3.5:4b");a.add_argument("--agent",choices=("opencode","qwen"),default="opencode");args=a.parse_args()
     if args.self_test:
         assert all(verify_source("def fits(board,row,col):\n    return 0 <= row < len(board) and 0 <= col < len(board[row]) and type(board[row][col]) is int and board[row][col] == 0\n"))
         try:verify_source("def fits(board,row,col):\n    return __import__('os')\n")
@@ -57,23 +57,35 @@ def main():
     if not args.config or not args.out:a.error("config and out required")
     config=args.config.resolve();out=args.out.resolve()
     out.mkdir(parents=True,exist_ok=False)
-    exe=shutil.which("opencode")
-    if not exe:raise RuntimeError("OpenCode missing")
-    result={"status":"FAILED","tests":0,"total":10}
+    exe=shutil.which(args.agent)
+    if not exe:raise RuntimeError("Coding CLI missing")
+    result={"status":"FAILED","tests":0,"total":10,"model":args.model,"agent":args.agent}
     with tempfile.TemporaryDirectory() as tmp:
         root=Path(tmp);work=root/"workspace";work.mkdir();home=root/"home";home.mkdir()
         p=work/"candidate.py";p.write_text(BUG,encoding="utf-8")
         shutil.copyfile(config,work/"opencode.json")
+        if args.agent=="qwen":
+            settings=home/".qwen";settings.mkdir()
+            (settings/"settings.json").write_text(json.dumps({
+                "security":{"auth":{"selectedType":"openai"}},
+                "modelProviders":{"openai":[{"id":args.model,"name":"Local Qwen",
+                    "envKey":"OPENAI_API_KEY","baseUrl":"http://127.0.0.1:11434/v1",
+                    "generationConfig":{"timeout":300000,"maxRetries":0,"contextWindowSize":4096}}]},
+                "tools":{"exclude":["run_shell_command","web_fetch","web_search"]},
+                "mcpServers":{},"telemetry":{"enabled":False}}),encoding="utf-8")
         before={x.name:hashlib.sha256(x.read_bytes()).hexdigest() for x in work.iterdir()}
         env={k:v for k,v in os.environ.items() if k in ("PATH","LANG","LC_ALL","TMPDIR","SYSTEMROOT")}
         env.update({"HOME":str(home),"XDG_CONFIG_HOME":str(home/"config"),
                     "XDG_DATA_HOME":str(home/"data"),"XDG_CACHE_HOME":str(home/"cache"),
                     "OLLAMA_HOST":"127.0.0.1:11434","OPENCODE_DISABLE_AUTOSHARE":"true",
-                    "OPENCODE_DISABLE_AUTOUPDATE":"true","CI":"true"})
+                    "OPENCODE_DISABLE_AUTOUPDATE":"true","CI":"true","OPENAI_API_KEY":"ollama","OPENAI_BASE_URL":"http://127.0.0.1:11434/v1","OPENAI_MODEL":args.model})
         try:
-            proc=subprocess.run([exe,"run","--standalone","--format","json","--model","ollama/qwen3.5:4b",PROMPT],
+            command=([exe,"run","--standalone","--format","json","--model","ollama/"+args.model,PROMPT]
+                     if args.agent=="opencode" else [exe,"-p",PROMPT,"--approval-mode","auto-edit","--model",args.model,"--output-format","json"])
+            proc=subprocess.run(command,
                 cwd=work,env=env,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=480)
             result["exit_code"]=proc.returncode
+            result["stderr_tail"]=proc.stderr.decode(errors="replace")[-800:]
             if proc.returncode:raise RuntimeError("CLI failed")
             after={x.name:hashlib.sha256(x.read_bytes()).hexdigest() for x in work.iterdir() if x.is_file() and not x.is_symlink()}
             if set(after)!=set(before) or after["opencode.json"]!=before["opencode.json"]:

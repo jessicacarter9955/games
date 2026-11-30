@@ -28,8 +28,30 @@ jobs:
       - run: python scripts/replica_v4_agent.py --self-test
       - run: python scripts/replica_v4_coding.py --self-test
   benchmark:
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - model: 'qwen3.5:4b'
+            agent: opencode
+            tag: 4b-opencode
+          - model: 'qwen3.5:9b'
+            agent: opencode
+            tag: 9b-opencode
+          - model: 'qwen3.5:4b'
+            agent: qwen
+            tag: 4b-qwen-code
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 40
+    env:
+      OLLAMA_HOST: 127.0.0.1:11434
+      OLLAMA_NO_CLOUD: '1'
+      OLLAMA_NUM_PARALLEL: '1'
+      OLLAMA_CONTEXT_LENGTH: '4096'
+      OLLAMA_MAX_LOADED_MODELS: '1'
+      MODEL: ${{ matrix.model }}
+      AGENT: ${{ matrix.agent }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,32 +61,50 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install pillow==11.3.0
+      - name: Local OCR
+        if: matrix.agent == 'opencode'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng
       - name: Install local inference runtime
         run: |
           curl --fail --silent --show-error --location https://ollama.com/install.sh -o "$RUNNER_TEMP/ollama-install.sh"
           sh "$RUNNER_TEMP/ollama-install.sh"
-          OLLAMA_HOST=127.0.0.1:11434 OLLAMA_NO_CLOUD=1 OLLAMA_NUM_PARALLEL=1 ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
-          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:11434/api/tags && break; sleep 1; done
-          ollama pull qwen3.5:4b
-      - name: Run synthetic project vision benchmark
-        run: python scripts/replica_v4_agent.py --model qwen3.5:4b --benchmark "$RUNNER_TEMP/v4-benchmark"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: v4-synthetic-metrics
-          path: ${{ runner.temp }}/v4-benchmark/benchmark.json
-          retention-days: 7
-      - name: Install OpenCode CLI
-        if: always()
-        run: npm install --global @opencode/cli
+          ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:11434/api/tags; then break; fi; sleep 1; done
+          ollama pull "$MODEL"
+          ollama list
+      - name: Install coding CLI in writable prefix
+        run: |
+          if [ "$AGENT" = opencode ]; then package=@opencode/cli; else package=@qwen-code/qwen-code; fi
+          npm install --global --prefix "$RUNNER_TEMP/agent-cli" "$package"
+          echo "$RUNNER_TEMP/agent-cli/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/agent-cli/bin/$AGENT" --version
       - name: Isolated coding benchmark
-        if: always()
-        run: python scripts/replica_v4_coding.py --config scripts/replica_v4_opencode.json --out "$RUNNER_TEMP/v4-coding"
+        run: python scripts/replica_v4_coding.py --config scripts/replica_v4_opencode.json --out "$RUNNER_TEMP/v4-coding" --model "$MODEL" --agent "$AGENT"
+      - name: Pure vision benchmark
+        if: always() && matrix.agent == 'opencode'
+        run: python scripts/replica_v4_agent.py --model "$MODEL" --benchmark "$RUNNER_TEMP/v4-vision"
+      - name: OCR-assisted vision benchmark
+        if: always() && matrix.agent == 'opencode'
+        run: python scripts/replica_v4_agent.py --model "$MODEL" --ocr-hint --benchmark "$RUNNER_TEMP/v4-ocr"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v4-coding-metrics
-          path: ${{ runner.temp }}/v4-coding/coding-metrics.json
+          name: v4-metrics-${{ matrix.tag }}
+          path: |
+            ${{ runner.temp }}/v4-coding/coding-metrics.json
+            ${{ runner.temp }}/v4-vision/benchmark.json
+            ${{ runner.temp }}/v4-ocr/benchmark.json
           retention-days: 7
-      - name: Benchmark threshold
-        if: always()
-        run: python -c 'import json,os;d=json.load(open(os.path.join(os.environ["RUNNER_TEMP"],"v4-benchmark","benchmark.json")));assert d["correct"]==d["total"],d'
+      - name: Vision qualification threshold
+        if: always() && matrix.agent == 'opencode'
+        run: |
+          python - <<'PY'
+          import json,os,pathlib
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])
+          for folder in ("v4-vision","v4-ocr"):
+              d=json.loads((root/folder/"benchmark.json").read_text())
+              print(folder,d)
+          assert all(json.loads((root/f/"benchmark.json").read_text())["correct"]==4 for f in ("v4-vision","v4-ocr"))
+          PY
