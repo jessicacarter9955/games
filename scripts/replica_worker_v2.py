@@ -93,13 +93,18 @@ def fetch_public_sdk(url):
             raise ValueError("SDK script size outside budget")
         return data
 
-def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wordwipe_menu=False, v4_model=None, capture_mode="clip", viewport=(3200,2000)):
+def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wordwipe_menu=False, v4_model=None, capture_mode="clip", viewport=(3200,2000), public_asset=None):
     from playwright.sync_api import sync_playwright
     from PIL import Image
     folder.mkdir(parents=True, exist_ok=False)
     trace = {"game": game, "status": "PARTIAL", "requests": [], "captures": [],
              "elements": [], "inputs": [], "errors": [], "entry": entry}
     trace["network_mode"] = "PUBLIC_SDK_DIAGNOSTIC_ONLY" if sdk_probe else "OFFLINE"
+    if public_asset is not None:
+        asset_url, mime, body = public_asset
+        trace["network_mode"] = "EXACT_PUBLIC_ASSET_DIAGNOSTIC"
+        trace["public_asset"] = {"url": asset_url, "sha256": hashlib.sha256(body).hexdigest(),
+                                 "bytes": len(body), "fulfilled": False}
     sdk_url = SDK_PROBES.get(game) if sdk_probe else None
     sdk_bytes = None
     if sdk_url:
@@ -119,6 +124,9 @@ def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wo
             elif sdk_bytes is not None and r.request.url == sdk_url and r.request.method == "GET":
                 trace["sdk_supplied"] = True
                 r.fulfill(status=200, content_type="application/javascript", body=sdk_bytes)
+            elif public_asset is not None and r.request.url == asset_url and r.request.method == "GET":
+                trace["public_asset"]["fulfilled"] = True
+                r.fulfill(status=200, content_type=mime, body=body)
             else:
                 r.abort()
         ctx.route("**/*", route_request)
@@ -174,7 +182,7 @@ def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wo
             page.wait_for_timeout(4000)
             capture("01-local-render")
             # SDK probes are diagnostic only, without any gameplay/account interaction.
-            for label in (() if sdk_probe else ("Play", "Start", "Play now")):
+            for label in (() if sdk_probe or public_asset is not None else ("Play", "Start", "Play now")):
                 btn = frame.get_by_role("button", name=label, exact=True)
                 if btn.count() == 1 and btn.is_visible():
                     btn.click(timeout=4000)
