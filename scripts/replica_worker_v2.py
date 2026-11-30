@@ -182,6 +182,35 @@ def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False):
                 from replica_evidence_tools import replay
                 recipe = json.loads(recipe_file.read_text(encoding="utf-8"))
                 trace["replay"] = replay(page, frame, canvas, recipe, game, entry, capture)
+            contract_file = folder.parent.parent / "reviewed-v3-contract.json"
+            if not sdk_probe and contract_file.is_file():
+                import io
+                from replica_v3_explorer import validate_contract, explore
+                from replica_frame_discovery import exact_local_frame
+                contract = validate_contract(json.loads(contract_file.read_text(encoding="utf-8")),game,entry)
+                def snapshot():
+                    return Image.open(io.BytesIO(canvas.screenshot(timeout=15000))).convert("RGB")
+                def act(edge):
+                    if not exact_local_frame(frame.url,entry,base):
+                        raise RuntimeError("Frame changed before V3 input")
+                    box = canvas.bounding_box(timeout=2000)
+                    if not box or min(box["width"],box["height"]) < 100:
+                        raise RuntimeError("Game canvas lost")
+                    def point(pair):
+                        return box["x"]+pair[0]*box["width"],box["y"]+pair[1]*box["height"]
+                    if edge["kind"] == "click":
+                        page.mouse.click(*point(edge["at"]))
+                    else:
+                        page.mouse.move(*point(edge["at"]))
+                        page.mouse.down()
+                        try:
+                            page.mouse.move(*point(edge["to_point"]),steps=12)
+                        finally:
+                            page.mouse.up()
+                    page.wait_for_timeout(800)
+                    capture("v3-edge-"+str(len(trace["inputs"])))
+                    trace["inputs"].append({"action":edge["kind"],"expected":edge["expected"]})
+                trace["v3_transitions"] = explore(snapshot,act,contract,contract_file.parent)
             trace["elements"] = frame.locator("button, [role=button], canvas, input").evaluate_all(
                 "(es)=>es.slice(0,300).map(e=>({tag:e.tagName,role:e.getAttribute('role'),"
                 "text:(e.innerText||'').slice(0,100),bounds:e.getBoundingClientRect().toJSON()}))")
