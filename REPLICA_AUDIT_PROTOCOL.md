@@ -328,3 +328,8 @@ Real Blocks standalone captures show an 8x8 board and three random pieces. The n
 ### Reviewer model replacement
 
 Gemma2:9b failed the six-case reviewer benchmark (2/6) and is replaced by a separate Qwen3.5:9b runner with dedicated review prompt and no shared coding-agent conversation. Same six fixtures and deterministic counterexample checks retained, requiring 6/6. Qwen reviewer and coder share model weights, so their errors may be correlated; independence refers to execution and deterministic validation, not model diversity. This supersedes the earlier Gemma selection. No production authorization before qualification.
+
+
+### Adaptive autofix integration
+
+Recovery now diagnoses SDK/canvas/capture/guard failures from structured trace data and selects an unused registered operation; optional --ai-autofix invokes local Qwen3.5:9b only after RAM preflight, with deterministic fallback on invalid proposals or unavailable model. No raw private traces leave the PC, no generated code/shell, no arbitrary SDK downloads, no fake SDK or gate self-approval. Each real attempt records selection, category, before/after evidence and NO_MEASURED_PROGRESS when no verified screenshot/input increases; model suggestions never equate to repaired gameplay. Original capture is a registered retry where configured; V2 no longer reuses empty/failed/unhashed references. New cloud tests exercise sanitized known failure categories. Existing active Windows recovery processes are not hot-swapped. Full arbitrary source autofix and real regression verification remain unqualified.

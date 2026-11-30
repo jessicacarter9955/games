@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 from validate_replica_gate import validate,DELIVERY,GREEN,sha256
 from replica_worker_v2 import dump
+from replica_autofix import choose,latest_failure,model_infer
 
 HISTORICAL={"idlecrusherclicker","blocksandthatit"}
 SDK={"wordgameswordsearchlyg","wordgameswordwipe"}
@@ -49,6 +50,7 @@ def strategies(game,status):
         result.extend(["local_clip","local_cdp","local_element"])
     if game in SDK and "local_gameplay" in status["pending"]:result.append("sdk_diagnostic")
     if "atlas" in status["pending"]:result.append("atlas")
+    if "original_gameplay" in status["pending"]:result.append("reference")
     return result
 
 def command(strategy,game,repo,root,folder):
@@ -60,6 +62,10 @@ def command(strategy,game,repo,root,folder):
         return worker+["--capture-mode",strategy.split("_")[1]]
     if strategy=="sdk_diagnostic":
         return worker+["--sdk-probe"]+(["--wordwipe-menu"] if game=="wordgameswordwipe" else [])
+    if strategy=="reference":
+        from capture_private_reference import REFERENCES
+        if game not in REFERENCES:raise ValueError("Original portal not configured")
+        return [str(s/"capture_private_reference.py"),"--staging",str(root),"--games",game]
     if strategy=="atlas":
         return [str(s/"replica_atlas_validate.py"),"--repo",str(repo),"--root",str(root),"--out",str(folder/"atlas"),"--games",game]
     raise ValueError("Unregistered recovery strategy")
@@ -77,26 +83,29 @@ def run_one(cmd,log,timeout):
             except subprocess.TimeoutExpired:process.kill();process.wait(timeout=10)
             return {"exit_code":None,"timeout":True}
 
-def recover(root,repo,games,out,max_jobs):
+def recover(root,repo,games,out,max_jobs,infer=None):
     out.mkdir()
     ledger=[]
     seen=set()
     # Fair queue: every game gets one attempt before the next strategy.
-    for _ in range(5):
+    for _ in range(len(__import__("replica_autofix").OPERATIONS)):
         any_job=False
         for game in games:
             before=state(root,game)
             todo=[x for x in strategies(game,before) if (game,x) not in seen]
             if not todo or len(ledger)>=max_jobs:continue
-            strategy=todo[0];seen.add((game,strategy));any_job=True
+            category=latest_failure(root,game)
+            history=[{"strategy":x["strategy"],"outcome":x["status"]} for x in ledger if x["game"]==game]
+            strategy,selection=choose(category,todo,history,infer)
+            seen.add((game,strategy));any_job=True
             folder=out/(game+"-"+strategy);folder.mkdir()
             try:
                 result=run_one(command(strategy,game,repo,root,folder),folder/"worker.log",420)
             except Exception as e:result={"error":type(e).__name__}
             after=state(root,game)
-            row={"game":game,"strategy":strategy,"execution":result,"before":before,"after":after,
+            row={"game":game,"strategy":strategy,"execution":result,"before":before,"after":after,"category":category,"selection":selection,
                  "new_verified_image_hashes":max(0,after["images"]-before["images"]),
-                 "status":"CERTIFIED" if after["ready"] else "RECOVERY_EVIDENCE_ONLY"}
+                 "status":"CERTIFIED" if after["ready"] else "RECOVERY_EVIDENCE_ONLY" if after["images"]>before["images"] or after["max_inputs"]>before["max_inputs"] else "NO_MEASURED_PROGRESS"}
             ledger.append(row)
             dump(out/"ledger.json",ledger)
             print("RECOVERY",json.dumps({k:v for k,v in row.items() if k not in ("before","after")}),flush=True)
@@ -111,7 +120,7 @@ def self_test():
     with tempfile.TemporaryDirectory() as d:
         r=Path(d);s=state(r,"newgame")
         assert not s["ready"] and len(s["pending"])==12
-        assert strategies("newgame",s)==["local_clip","local_cdp","local_element","atlas"]
+        assert strategies("newgame",s)==["local_clip","local_cdp","local_element","atlas","reference"]
         assert strategies("idlecrusherclicker",s)[0]=="historical"
         assert not strategies("newgame",{"ready":True})
         try:command("shell","newgame",r,r,r)
@@ -122,13 +131,19 @@ def self_test():
 def main():
     p=argparse.ArgumentParser();p.add_argument("--self-test",action="store_true")
     p.add_argument("--root",type=Path);p.add_argument("--repo",type=Path);p.add_argument("--out",type=Path)
-    p.add_argument("--games",nargs="+");p.add_argument("--max-jobs",type=int,default=12);a=p.parse_args()
+    p.add_argument("--games",nargs="+");p.add_argument("--max-jobs",type=int,default=12);p.add_argument("--ai-autofix",action="store_true");a=p.parse_args()
     if a.self_test:self_test();return
     if not all((a.root,a.repo,a.out,a.games)):p.error("root repo out games required")
     root,repo,out=a.root.resolve(),a.repo.resolve(),a.out.resolve()
     if not root.is_dir() or root.is_relative_to(repo) or not out.is_relative_to(root) or out==root or out.exists():raise ValueError("Private output required")
     if not 1<=a.max_jobs<=60 or len(set(a.games))!=len(a.games) or any(not re.fullmatch("[a-z0-9]+",x) or x in EXCLUDED for x in a.games):raise ValueError("Invalid scope")
-    result=recover(root,repo,a.games,out,a.max_jobs)
+    infer=None
+    if a.ai_autofix:
+        from replica_agent_loop import memory_guard
+        try:
+            memory_guard("qwen3.5:9b");infer=model_infer
+        except RuntimeError:print("AUTOFIX_MODEL_UNAVAILABLE: deterministic recovery remains active",flush=True)
+    result=recover(root,repo,a.games,out,a.max_jobs,infer)
     print("RECOVERY_SUMMARY",json.dumps({"complete":result["complete"],"attempts":result["attempts"],"unresolved":len(result["unresolved"])}),flush=True)
     if not result["complete"]:raise SystemExit(2)
 if __name__=="__main__":main()

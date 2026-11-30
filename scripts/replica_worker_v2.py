@@ -277,7 +277,15 @@ def run_game(game, args, catalog, roots, base, run_id):
                 result["phases"]["local"] = {"status": "BLOCKED", "error": type(exc).__name__}
         if any(x["gate"] == "original_gameplay" for x in result["pending"]):
             # Reuse an existing original capture, if present; no false PASS.
-            prior_refs = list(root.glob("original-portal-*/trace.json"))
+            prior_refs = []
+            for previous in root.glob("original-portal-*/trace.json"):
+                try:
+                    old=json.loads(previous.read_text(encoding="utf-8"))
+                    if old.get("status")=="BLOCKED_OR_PARTIAL" or not old.get("reference_frame"):continue
+                    shots=old.get("captures",[])
+                    if not shots:continue
+                    if all(Path(c["file"]).name==c["file"] and (previous.parent/c["file"]).is_file() and sha(previous.parent/c["file"])==c.get("sha256") for c in shots):prior_refs.append(previous)
+                except (OSError,ValueError,KeyError,TypeError):continue
             if prior_refs:
                 result["phases"]["reference"] = {"status": "REVIEW_REQUIRED",
                                                  "traces": len(prior_refs)}
