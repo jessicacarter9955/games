@@ -16,7 +16,7 @@ jobs:
       matrix:
         include:
           - role: reviewer
-            model: 'gemma2:9b'
+            model: 'qwen3.5:9b'
             script: replica_reviewer9b.py
           - role: vision
             model: 'qwen3.5:9b'

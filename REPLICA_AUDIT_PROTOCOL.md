@@ -323,3 +323,8 @@ Qwen 9B compact coding passed 10 original and 259 holdout tests. Gemma2:9b is an
 ### Dynamic gameplay calibration
 
 Real Blocks standalone captures show an 8x8 board and three random pieces. The new adapter compares sampled cell centers with the historical empty board, segments piece colors against nearby background, verifies connected grid shape and produces legal moves plus predicted occupancy. No unreviewed drag or gate promotion. Word Search observed 12x12 grid: isolate each letter with whitelist OCR, preserve unknowns, search only fully recognized straight word paths from visible target candidates. Native image hashes and private results retained; geometry is title-specific and still requires real validation. Synthetic solver fixtures run separately on GitHub.
+
+
+### Reviewer model replacement
+
+Gemma2:9b failed the six-case reviewer benchmark (2/6) and is replaced by a separate Qwen3.5:9b runner with dedicated review prompt and no shared coding-agent conversation. Same six fixtures and deterministic counterexample checks retained, requiring 6/6. Qwen reviewer and coder share model weights, so their errors may be correlated; independence refers to execution and deterministic validation, not model diversity. This supersedes the earlier Gemma selection. No production authorization before qualification.

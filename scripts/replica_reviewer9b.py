@@ -1,4 +1,4 @@
-"""Independent model reviews synthetic board repairs; counterexamples are verified."""
+"""Separate Qwen 9B reviewer evaluates synthetic board repairs; counterexamples are verified."""
 import argparse,json,time
 from pathlib import Path
 from urllib.request import Request,build_opener,ProxyHandler
@@ -19,17 +19,17 @@ SCHEMA={"type":"object","properties":{"verdict":{"type":"string","enum":["accept
 def infer(source):
     prompt=("Review this function independently. Required: True only for an existing exact int zero, "
         "negative indices invalid, ragged and empty boards valid inputs, False and 0.0 are not int zero. "
-        "If correct, accept with empty board and indices 0. Otherwise reject and provide ONE concrete board,row,col "
+        "Inspect index guards, ragged row lengths, exact type checks versus subclasses, and Python equality semantics before deciding. If correct, accept with empty board and indices 0. Otherwise reject and provide ONE concrete board,row,col "
         "where actual output is wrong or raises. Return only JSON.\n"+source)
-    req=Request("http://127.0.0.1:11434/api/chat",data=json.dumps({"model":"gemma2:9b","messages":[{"role":"user","content":prompt}],
-        "format":SCHEMA,"stream":False,"options":{"temperature":0,"num_ctx":4096,"num_predict":350},"keep_alive":"5m"}).encode(),
+    req=Request("http://127.0.0.1:11434/api/chat",data=json.dumps({"model":"qwen3.5:9b","messages":[{"role":"user","content":prompt}],
+        "format":SCHEMA,"stream":False,"think":False,"options":{"temperature":0,"num_ctx":4096,"num_predict":350},"keep_alive":"5m"}).encode(),
         headers={"Content-Type":"application/json"})
     start=time.monotonic()
     with build_opener(ProxyHandler({}),NoRedirect()).open(req,timeout=240) as r:
         raw=r.read(1000001)
     if len(raw)>1000000:raise ValueError("response budget")
     d=json.loads(raw)
-    if d.get("model")!="gemma2:9b":raise ValueError("model identity")
+    if d.get("model")!="qwen3.5:9b":raise ValueError("model identity")
     return json.loads(d["message"]["content"]),round(time.monotonic()-start,2)
 def expected(board,row,col):
     return 0<=row<len(board) and 0<=col<len(board[row]) and type(board[row][col]) is int and board[row][col]==0
