@@ -44,14 +44,12 @@ jobs:
           ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
           for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:11434/api/tags; then break; fi; sleep 1; done
           ollama pull qwen3.5:9b
-      - name: Generate and verify repair
-        run: python scripts/replica_code_repair.py --out "$RUNNER_TEMP/source-repair"
       - name: Browser prerequisites for actual archive regression
         run: |
           pip install playwright==1.51.0
           python -m playwright install --with-deps chromium
-      - name: Validate generated policy on actual archive traces
-        run: python scripts/replica_real_archive_regression.py --repo . --policy "$RUNNER_TEMP/source-repair/active-policy.py" --out "$RUNNER_TEMP/source-repair/archive-metrics.json"
+      - name: Generate, verify and roll back on actual archive regression
+        run: python scripts/replica_code_repair.py --out "$RUNNER_TEMP/source-repair" --real-repo .
       - uses: actions/upload-artifact@v4
         if: always()
         with:

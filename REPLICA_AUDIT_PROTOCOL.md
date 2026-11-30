@@ -348,3 +348,6 @@ Qwen3.5:9b only. Existing recovery missed HTTP errors because it classified only
 ### Real archived game regression
 
 The public repository contains actual Blocks build 32 and Domino Duel build 239 archives. Separate read-only GitHub matrix launches their exact local index.html using a loopback-only static server and offline browser routes; no externally loaded SDK, gameplay inputs, account actions or published screenshots. Actual HTTP events feed the stable classifier and old baseline; independent expected SDK error classification is checked. Source-repair Qwen job additionally applies its validated candidate policy to these actual archive traces. Archive-only runtime evidence is not Reskinner gameplay certification, and absent/incomplete archived dependencies remain blockers. Local private full mirrors and screenshot evidence are not uploaded or replaced by this diagnostic.
+
+
+Real archive tests now run inside the source repair transaction's post-activation check, not as a disconnected CI step. Missing runtime evidence or any exception restores the previous isolated policy exactly and returns ROLLED_BACK. Passing this trace-classification regression does not certify gameplay; no production promotion is automatic.

@@ -106,7 +106,7 @@ def transact(out,candidate,postcheck=regression):
         return "ROLLED_BACK"
     return "ACTIVATED_IN_ISOLATION"
 
-def repair(out,infer=propose):
+def repair(out,infer=propose,real_repo=None):
     out.mkdir(parents=True,exist_ok=False)
     # Stable production policy is the rollback baseline, not the known broken version.
     import inspect
@@ -118,6 +118,18 @@ def repair(out,infer=propose):
     base=[{"role":"system","content":"Repair a pure Python function. Return JSON source only. No imports, attributes, assignments, extra functions or side effects."},
         {"role":"user","content":"This is a real SDK diagnostic defect. A failed request OR an HTTP error response containing either known SDK path marker must be recognized. Return exactly one function sdk_dependency(failed_paths, http_error_paths) with one boolean return. Allowed syntax: any(generator over a supplied path list), string membership, list concatenation, and/or/not. Preserve old behavior and handle both lists. Existing code:\n"+BASELINE+"\nCounterexamples:\n"+json.dumps(baseline_errors)}]
     history=base[:];rows=[];status="FAILED"
+    archive_rows=[]
+    def postcheck(fn):
+        bad=regression(fn)
+        if bad or real_repo is None:return bad
+        from replica_real_archive_regression import probe,ARCHIVES
+        for game in ARCHIVES:
+            row=probe(real_repo.resolve(),game,fn)
+            archive_rows.append(row)
+            atomic(out/"archive-metrics.json",json.dumps(archive_rows,indent=2))
+            if row["http_status"]!=200 or row["request_events"]==0 or not row["real_trace_regression_passed"]:
+                return [{"archive":game,"failure":"Missing actual runtime evidence"}]
+        return []
     for i in range(1,5):
         candidate=None
         try:
@@ -135,7 +147,7 @@ def repair(out,infer=propose):
                 row["holdout_total"]=len(holdout())
                 if bad_holdout:
                     row["status"]="HOLDOUT_FAILED";rows.append(row);break
-                status=transact(out,candidate)
+                status=transact(out,candidate,postcheck=postcheck)
                 row["status"]=status;rows.append(row)
                 if status=="ACTIVATED_IN_ISOLATION":
                     (out/"candidate.diff").write_text("".join(difflib.unified_diff(BASELINE.splitlines(True),candidate.splitlines(True),fromfile="before.py",tofile="candidate.py")),encoding="utf-8")
@@ -147,7 +159,7 @@ def repair(out,infer=propose):
         history=base+([{"role":"assistant","content":json.dumps({"source":candidate})}] if isinstance(candidate,str) and len(candidate)<=2500 else [])+[{"role":"user","content":feedback+". Return complete revised function."}]
     result={"model":MODEL,"target":"SDK_HTTP_ERROR_DIAGNOSIS","baseline_failures":len(baseline_errors),
             "status":status,"attempts":rows,"active_sha256":digest(active.read_text(encoding="utf-8")),
-            "trace_regression_cases":len(trace_cases()),"production_modified":False,"audit_certified":False}
+            "trace_regression_cases":len(trace_cases()),"real_archive_requested":real_repo is not None,"real_archive_probes":len(archive_rows),"production_modified":False,"audit_certified":False}
     atomic(out/"metrics.json",json.dumps(result,indent=2))
     print("SOURCE_REPAIR",json.dumps(result),flush=True)
     return result
@@ -175,8 +187,8 @@ def self_test():
         assert active.read_bytes()==before
     print("PASS: real diagnostic regression, restricted interpreter, activation, rejection and byte-identical rollback")
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--self-test",action="store_true");p.add_argument("--out",type=Path);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--self-test",action="store_true");p.add_argument("--out",type=Path);p.add_argument("--real-repo",type=Path);a=p.parse_args()
     if a.self_test:self_test();return
     if not a.out:p.error("out required")
-    if repair(a.out)["status"]!="ACTIVATED_IN_ISOLATION":raise SystemExit(1)
+    if repair(a.out,real_repo=a.real_repo)["status"]!="ACTIVATED_IN_ISOLATION":raise SystemExit(1)
 if __name__=="__main__":main()
