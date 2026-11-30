@@ -13,6 +13,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import os
 import time
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
@@ -65,7 +66,7 @@ def clean_url(s):
     u = urlsplit(s)
     return u.scheme + "://" + u.netloc + u.path
 
-def local_probe(base, game, entry, folder):
+def local_probe(base, game, entry, folder, recipe_file=None):
     from playwright.sync_api import sync_playwright
     from PIL import Image
     folder.mkdir(parents=True, exist_ok=False)
@@ -137,6 +138,10 @@ def local_probe(base, game, entry, folder):
                     page.wait_for_timeout(3000)
                     break
             capture("02-local-after-probe")
+            if recipe_file is not None and recipe_file.is_file():
+                from replica_evidence_tools import replay
+                recipe = json.loads(recipe_file.read_text(encoding="utf-8"))
+                trace["replay"] = replay(page, frame, canvas, recipe, game, entry, capture)
             trace["elements"] = frame.locator("button, [role=button], canvas, input").evaluate_all(
                 "(es)=>es.slice(0,300).map(e=>({tag:e.tagName,role:e.getAttribute('role'),"
                 "text:(e.innerText||'').slice(0,100),bounds:e.getBoundingClientRect().toJSON()}))")
@@ -180,7 +185,8 @@ def run_game(game, args, catalog, roots, base, run_id):
         result["pending"] = phase_queue(prior)
         if any(x["gate"] == "local_gameplay" for x in result["pending"]):
             try:
-                result["phases"]["local"] = local_probe(base, game, row.get("entry"), folder / "local")
+                result["phases"]["local"] = local_probe(base, game, row.get("entry"), folder / "local",
+                                                   root / "reviewed-local-replay.json")
             except Exception as exc:
                 result["phases"]["local"] = {"status": "BLOCKED", "error": type(exc).__name__}
         if any(x["gate"] == "original_gameplay" for x in result["pending"]):
@@ -209,6 +215,26 @@ def run_game(game, args, catalog, roots, base, run_id):
                 result["phases"]["assets"] = reconcile(row, args.repo, roots, args.staging)
             except Exception as exc:
                 result["phases"]["assets"] = {"status": "BLOCKED", "error": type(exc).__name__}
+        # Independent deterministic candidates. Never green a gate.
+        try:
+            from replica_evidence_tools import analyze_trace, atlas_candidates
+            trace_file = folder / "local" / "trace.json"
+            if trace_file.is_file():
+                analysis = analyze_trace(trace_file)
+                dump(folder / "visual-candidates.json", analysis)
+                result["phases"]["visual_candidates"] = {
+                    "status": analysis["status"], "images": len(analysis["images"]),
+                    "issues": len(analysis["issues"])}
+            mirror_root = roots.get(game)
+            if mirror_root and Path(mirror_root).is_dir():
+                atlas = atlas_candidates(Path(mirror_root))
+                dump(folder / "atlas-candidates.json", atlas)
+                result["phases"]["atlas_candidates"] = {
+                    "status": atlas["status"], "frames": len(atlas["frames"]),
+                    "unresolved": len(atlas["unresolved_formats"])}
+        except Exception as exc:
+            result["phases"]["evidence_analysis"] = {"status": "BLOCKED",
+                                                      "error": type(exc).__name__}
         # Hash reviewable evidence without modifying original captures.
         evidence = [{"file": p.relative_to(root).as_posix(), "sha256": sha(p)}
                     for p in sorted(folder.rglob("*")) if p.is_file()]
@@ -254,21 +280,34 @@ def main():
         raise ValueError("Invalid concurrency or duplicate title")
     if any(not re.fullmatch("[a-z0-9]+", g) for g in args.games):
         raise ValueError("Invalid game ID")
-    # One isolated server bound to loopback; no changes to user's previewer.
     sys.path.insert(1, str(args.repo/"scripts"))
-    from serve_local_mirrors import build_index, MirrorHandler, NightThreadingServer
-    from functools import partial
-    import threading
+    from serve_local_mirrors import build_index
     catalog, roots = build_index(args.downloads, args.repo)
     by_id = {g["id"]: g for g in catalog["games"]}
-    handler = partial(MirrorHandler, repo=args.repo,
-                      catalog_bytes=json.dumps(catalog).encode(), roots=roots)
     run_id = str(time.time_ns())
-    with NightThreadingServer(("127.0.0.1", 0), handler) as server:
-        threading.Thread(target=server.serve_forever, daemon=True).start()
-        base = "http://127.0.0.1:" + str(server.server_address[1])
-        print("V2_START", len(args.games), args.workers, flush=True)
+    control = args.staging / ("control-v2-" + run_id)
+    control.mkdir()
+    ready = control / "server-ready.json"
+    # Dedicated child prevents browser/relay process state from affecting server.
+    with (control / "server.log").open("wb") as log:
+        child = subprocess.Popen([sys.executable, "-u",
+            str(Path(__file__).with_name("replica_private_server.py")),
+            "--repo", str(args.repo), "--downloads", str(args.downloads),
+            "--ready", str(ready)], stdout=log, stderr=subprocess.STDOUT)
         try:
+            deadline = time.monotonic() + 90
+            while not ready.is_file() and child.poll() is None and time.monotonic() < deadline:
+                time.sleep(0.25)
+            if not ready.is_file() or child.poll() is not None:
+                raise RuntimeError("Private mirror child not ready; inspect server.log")
+            port = json.loads(ready.read_text(encoding="utf-8"))["port"]
+            base = "http://127.0.0.1:" + str(port)
+            with build_opener(ProxyHandler({})).open(
+                    base + "/reskinner/catalog.json", timeout=30) as response:
+                served = json.load(response)
+                if response.status != 200 or not served.get("games"):
+                    raise RuntimeError("Private mirror preflight failed")
+            print("V2_START", len(args.games), args.workers, flush=True)
             with cf.ThreadPoolExecutor(max_workers=args.workers) as pool:
                 tasks = {pool.submit(run_game, g, args, by_id, roots, base, run_id): g
                          for g in args.games}
@@ -280,6 +319,11 @@ def main():
                     print("V2_RESULT", json.dumps({k:v for k,v in r.items()
                           if k not in ("pending","evidence")}), flush=True)
         finally:
-            server.shutdown()
+            child.terminate()
+            try:
+                child.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.wait(timeout=10)
 if __name__ == "__main__":
     main()
