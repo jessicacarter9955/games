@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   queue:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 3
     outputs:
       games: ${{ steps.batch.outputs.games }}
@@ -42,7 +42,7 @@ jobs:
   worker:
     needs: queue
     name: ${{ matrix.game }} / ${{ matrix.phase }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     strategy:
       fail-fast: false
@@ -79,7 +79,7 @@ jobs:
         if: matrix.phase == 'runtime' && steps.route.outputs.available == 'true'
         run: |
           python -m pip install --disable-pip-version-check playwright==1.51.0
-          python -m playwright install chromium
+          python -m playwright install --with-deps chromium
       - name: Run sanitized diagnostic
         env:
           GAME: ${{ matrix.game }}
@@ -94,9 +94,9 @@ jobs:
           retention-days: 1
           if-no-files-found: error
   aggregate:
-    needs: worker
+    needs: [queue, worker]
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
       - uses: actions/download-artifact@v4
@@ -104,11 +104,15 @@ jobs:
           pattern: diagnostic-*
           path: diagnostics
       - name: Summarize routing (not audit certification)
+        env:
+          GAMES: ${{ needs.queue.outputs.games }}
         run: |
           python - <<'PY'
           import json, os
           from pathlib import Path
           rows = [json.loads(p.read_text()) for p in Path('diagnostics').rglob('replica-diagnostic.json')]
+          expected = {(g, p) for g in json.loads(os.environ['GAMES']) for p in ('inventory', 'runtime')}
+          actual = {(r['game'], r['phase']) for r in rows}
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
               f.write('## Cloud diagnostic results (NOT Replica Audits)\n\n')
               f.write('| Game | Phase | Routing | Status |\n|---|---|---|---|\n')
@@ -116,4 +120,7 @@ jobs:
                   assert r['audit_ready'] is False
                   f.write('| {game} | {phase} | {routing} | {status} |\n'.format(**r))
               f.write('\nNo private captures or audit gates published.\n')
+              f.write(f'\nDiagnostic coverage: {len(actual)}/{len(expected)}\n')
+          if actual != expected or len(rows) != len(expected):
+              raise SystemExit('Missing or duplicate diagnostic results')
           PY
