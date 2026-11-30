@@ -88,6 +88,11 @@ def request_rows(root):
             continue
         for key in ("requests", "responses"):
             for response in data.get(key, []) if isinstance(data.get(key), list) else []:
+                if isinstance(response, list) and len(response) >= 2:
+                    urls = [x for x in response if isinstance(x, str) and x.startswith(("http://", "https://"))]
+                    codes = [x for x in response if isinstance(x, int) and not isinstance(x, bool) and 100 <= x <= 599]
+                    if len(urls) == len(codes) == 1:
+                        response = {"url": urls[0], "status": codes[0]}
                 if not isinstance(response, dict) or not isinstance(response.get("url"), str):
                     continue
                 url = urlsplit(response["url"])
