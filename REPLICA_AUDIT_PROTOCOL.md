@@ -290,3 +290,6 @@ Use exact visible canvas viewport clip without Playwright element stability wait
 ### Exact variant and compressed atlas recovery
 
 Real Hexa Stack build 59 contains AVIF textures/atlases and absent PNG/WebP variant textures. Alternate bindings are accepted only as EQUIVALENT_VARIANT when sibling atlas frames AND animation maps are identical, declared dimensions agree and image pixels decode; never count these as distinct runtime textures. Cut the Rope uses same-stem DDS/KTX with declared sizes but no explicit image binding: record COMPRESSED_CANDIDATE (decode or KTX header distinctly recorded), not declared PASS. Hexa original portal currently reports build 69 vs mirror 59: exact build alignment is a separate blocker, no certification across builds. Word Wipe comparison permits at most two pixels of geometry rounding by resizing the reference only, not the native evidence.
+
+
+The Qwen Code 4B qualification failed before repair: 400 prompt exceeds configured 4096 context due to CLI overhead. A separate bounded compact Ollama coding worker now tries the same independent ten tests without agent CLI schemas or tool calls, max three repair proposals, restricted AST verification, no real repo edits, and separate 4B/9B GitHub jobs. This does not certify OpenCode/Qwen Code themselves and does not cancel the running vision benchmarks.
