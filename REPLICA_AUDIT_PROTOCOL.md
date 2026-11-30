@@ -226,3 +226,8 @@ The first historical replay stopped safely: Crusher's iframe element handle time
 ### Multi-audit portal assembly (independent of browser jobs)
 
 `replica_portal.py` rebuilds each report from reviewed schema-2 preassembly checkpoints and approved manifests in private staging. It creates an isolated static portal with per-game pages and revision index, validates all copied bytes and refuses duplicate game IDs, path escapes, changed checkpoints or deletion of any game in the explicit reviewed previous roster. The previous roster must be independently reconciled with the actual existing protected portal; an empty roster is not proof that no prior audits exist. This is offline assembly only. It does not deploy, promote, certify delivery or use the single-report publisher to overwrite the current portal. Live protected multi-page verification and promotion remain separate. Never deploy partial reports or synthetic fixtures.
+
+
+### Expanded public cloud work queue
+
+The active queue excludes Mahjongg and contains nine titles. The public Actions matrix now has six independent phases per title (inventory, runtime, reference, media, atlas, dependencies), with max-parallel 10. The last three emit only counts from the already public checkout; they neither upload raw assets nor infer complete frame usage or audio events. Missing local-only builds remain routed to Windows, and successful jobs remain diagnostic only. No paid compute or AI agents.

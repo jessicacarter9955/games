@@ -56,6 +56,7 @@ jobs:
           python3 scripts/replica_historical_replay.py --self-test
           python3 scripts/replica_frame_discovery.py
           python3 scripts/replica_portal.py --self-test
+          python3 scripts/replica_cloud_assets.py
           node --check scripts/replica_runtime_observer.js
       - name: Structural catalog checks (committed)
         run: python3 scripts/test_reskin_catalog.py

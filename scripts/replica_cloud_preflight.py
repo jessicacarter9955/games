@@ -208,7 +208,7 @@ def reference_probe(game_id: str) -> dict:
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--game", required=True)
-    parser.add_argument("--phase", choices=("inventory", "runtime", "reference"), required=True)
+    parser.add_argument("--phase", choices=("inventory", "runtime", "reference", "media", "atlas", "dependencies"), required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     started = time.time()
@@ -230,6 +230,14 @@ def main():
     elif args.phase == "inventory":
         data.update(inventory(entry))
         data["status"] = "CANDIDATES_ONLY"
+    elif args.phase in ("media", "atlas", "dependencies"):
+        from replica_cloud_assets import analyze
+        try:
+            data["counts"] = analyze(entry, args.phase)
+            data["status"] = "CANDIDATES_ONLY"
+        except Exception as exc:
+            data["status"] = "BLOCKED_ANALYSIS"
+            data["exception_type"] = type(exc).__name__
     else:
         try:
             data.update(runtime(entry))

@@ -7,6 +7,7 @@ on:
       - '.github/workflows/replica-audit-cloud.yml'
       - 'scripts/replica_cloud_preflight.py'
       - 'scripts/replica_cloud_batch.json'
+      - 'scripts/replica_cloud_assets.py'
   workflow_dispatch:
 
 permissions:
@@ -49,13 +50,14 @@ jobs:
       max-parallel: 10
       matrix:
         game: ${{ fromJSON(needs.queue.outputs.games) }}
-        phase: [inventory, runtime, reference]
+        phase: [inventory, runtime, reference, media, atlas, dependencies]
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
           sparse-checkout: |
             /scripts/replica_cloud_preflight.py
+            /scripts/replica_cloud_assets.py
             /reskinner/catalog.json
             /extracted/
           sparse-checkout-cone-mode: false
@@ -111,7 +113,7 @@ jobs:
           import json, os
           from pathlib import Path
           rows = [json.loads(p.read_text()) for p in Path('diagnostics').rglob('replica-diagnostic.json')]
-          expected = {(g, p) for g in json.loads(os.environ['GAMES']) for p in ('inventory', 'runtime', 'reference')}
+          expected = {(g, p) for g in json.loads(os.environ['GAMES']) for p in ('inventory', 'runtime', 'reference', 'media', 'atlas', 'dependencies')}
           actual = {(r['game'], r['phase']) for r in rows}
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
               f.write('## Cloud diagnostic results (NOT Replica Audits)\n\n')
