@@ -221,3 +221,8 @@ The dedicated private server resolved the shared Windows failure on the two-titl
 ### Frame discovery and randomized initial states
 
 The first historical replay stopped safely: Crusher's iframe element handle timed out and Blocks presented a different random piece, plus an overly strict texture requirement for an intentionally flat board. Use `replica_frame_discovery.py` to enumerate same-origin frames, match the exact local entry and port, and record frame/canvas candidates even on failure. The Blocks adapter allows a flat board when other regions establish visible UI, but never reuses the historical drag for a different piece; it may independently probe the previously observed settings button if its own visual guard matches. All captures remain candidates. The six blocked titles need this frame-level diagnosis rather than a false gameplay PASS.
+
+
+### Multi-audit portal assembly (independent of browser jobs)
+
+`replica_portal.py` rebuilds each report from reviewed schema-2 preassembly checkpoints and approved manifests in private staging. It creates an isolated static portal with per-game pages and revision index, validates all copied bytes and refuses duplicate game IDs, path escapes, changed checkpoints or deletion of any game in the explicit reviewed previous roster. The previous roster must be independently reconciled with the actual existing protected portal; an empty roster is not proof that no prior audits exist. This is offline assembly only. It does not deploy, promote, certify delivery or use the single-report publisher to overwrite the current portal. Live protected multi-page verification and promotion remain separate. Never deploy partial reports or synthetic fixtures.
