@@ -274,3 +274,6 @@ Ollama on loopback only, Qwen 3.5 2B/4B/9B allowlist, bounded context and struct
 
 
 V4 coding qualification: OpenCode uses documented native Ollama discovery and an isolated synthetic scratch directory, clean temporary home, no inherited credentials, read-only Actions permissions and no shell tool permissions. It must repair a toy board-boundary function, pass ten independent cases and an AST allowlist before any real project use. No agent-written repo files are executed or committed. Vision and coding use the same runner/model sequentially to avoid duplicate downloads. Local Windows preflight measured 15.7 GiB total RAM and only 2 GiB available; install runtime only, do not load a model below 5 GiB available. No concurrent local model inference while memory constrained.
+
+
+V4 guarded gameplay loop: explicit `--v4-model` is available on the private V2/V3 worker, offline only, one worker, adequate free RAM, reviewed state/action contract and verified local canvas. Select only a currently allowed reviewed edge ID, independently recheck source state after inference, execute bounded action, verify destination template and stop on mismatch. Four actions per call, no new unreviewed coordinates or direct gate edits. Tests use synthetic callbacks; real-game execution still requires qualified model and reviewed contracts. No inference is enabled by default.

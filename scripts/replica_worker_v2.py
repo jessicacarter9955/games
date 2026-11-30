@@ -93,7 +93,7 @@ def fetch_public_sdk(url):
             raise ValueError("SDK script size outside budget")
         return data
 
-def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wordwipe_menu=False):
+def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wordwipe_menu=False, v4_model=None):
     from playwright.sync_api import sync_playwright
     from PIL import Image
     folder.mkdir(parents=True, exist_ok=False)
@@ -216,7 +216,11 @@ def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wo
                     page.wait_for_timeout(800)
                     capture("v3-edge-"+str(len(trace["inputs"])))
                     trace["inputs"].append({"action":edge["kind"],"expected":edge["expected"]})
-                trace["v3_transitions"] = explore(snapshot,act,contract,contract_file.parent)
+                if v4_model:
+                    from replica_agent_loop import run
+                    trace["v4_transitions"] = run(v4_model,snapshot,act,contract,contract_file.parent)
+                else:
+                    trace["v3_transitions"] = explore(snapshot,act,contract,contract_file.parent)
             trace["elements"] = frame.locator("button, [role=button], canvas, input").evaluate_all(
                 "(es)=>es.slice(0,300).map(e=>({tag:e.tagName,role:e.getAttribute('role'),"
                 "text:(e.innerText||'').slice(0,100),bounds:e.getBoundingClientRect().toJSON()}))")
@@ -266,7 +270,7 @@ def run_game(game, args, catalog, roots, base, run_id):
         if any(x["gate"] == "local_gameplay" for x in result["pending"]):
             try:
                 result["phases"]["local"] = local_probe(base, game, row.get("entry"), folder / "local",
-                                                   root / "reviewed-local-replay.json")
+                                                   root / "reviewed-local-replay.json", v4_model=args.v4_model)
             except Exception as exc:
                 result["phases"]["local"] = {"status": "BLOCKED", "error": type(exc).__name__}
         if any(x["gate"] == "original_gameplay" for x in result["pending"]):
@@ -340,6 +344,7 @@ def main():
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--sdk-probe", action="store_true")
     ap.add_argument("--wordwipe-menu", action="store_true")
+    ap.add_argument("--v4-model", choices=("qwen3.5:2b","qwen3.5:4b","qwen3.5:9b"))
     args = ap.parse_args()
     if args.self_test:
         assert len(phase_queue(None)) == 12
@@ -362,6 +367,11 @@ def main():
         raise ValueError("Invalid concurrency or duplicate title")
     if any(not re.fullmatch("[a-z0-9]+", g) for g in args.games):
         raise ValueError("Invalid game ID")
+    if args.v4_model:
+        if args.workers != 1 or args.sdk_probe:
+            raise ValueError("V4 requires one offline worker")
+        from replica_agent_loop import memory_guard
+        memory_guard(args.v4_model)
     if args.wordwipe_menu and (not args.sdk_probe or args.games != ["wordgameswordwipe"]):
         raise ValueError("Reviewed menu probe limited to Word Wipe SDK diagnostic")
     if args.sdk_probe and any(g not in SDK_PROBES for g in args.games):
