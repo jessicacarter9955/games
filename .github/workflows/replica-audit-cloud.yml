@@ -49,7 +49,7 @@ jobs:
       max-parallel: 10
       matrix:
         game: ${{ fromJSON(needs.queue.outputs.games) }}
-        phase: [inventory, runtime]
+        phase: [inventory, runtime, reference]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -76,7 +76,7 @@ jobs:
               f.write('available=' + str(entry is not None).lower() + '\n')
           PY
       - name: Install isolated browser
-        if: matrix.phase == 'runtime' && steps.route.outputs.available == 'true'
+        if: matrix.phase == 'reference' || (matrix.phase == 'runtime' && steps.route.outputs.available == 'true')
         run: |
           python -m pip install --disable-pip-version-check playwright==1.51.0
           python -m playwright install --with-deps chromium
@@ -111,7 +111,7 @@ jobs:
           import json, os
           from pathlib import Path
           rows = [json.loads(p.read_text()) for p in Path('diagnostics').rglob('replica-diagnostic.json')]
-          expected = {(g, p) for g in json.loads(os.environ['GAMES']) for p in ('inventory', 'runtime')}
+          expected = {(g, p) for g in json.loads(os.environ['GAMES']) for p in ('inventory', 'runtime', 'reference')}
           actual = {(r['game'], r['phase']) for r in rows}
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
               f.write('## Cloud diagnostic results (NOT Replica Audits)\n\n')
