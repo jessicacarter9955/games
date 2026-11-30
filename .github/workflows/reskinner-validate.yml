@@ -49,6 +49,8 @@ jobs:
           python3 scripts/validate_replica_gate.py --self-test
           python3 scripts/replica_worker_v2.py --self-test
           python3 scripts/replica_evidence_tools.py --self-test
+          python3 scripts/replica_report_builder.py --self-test
+          python3 scripts/replica_publisher.py --self-test
       - name: Structural catalog checks (committed)
         run: python3 scripts/test_reskin_catalog.py
       - name: Unity original-CDN recovery safety (offline)
