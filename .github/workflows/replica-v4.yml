@@ -1,0 +1,53 @@
+name: Replica V4 local-model benchmark
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/multigame-reskinner]
+    paths:
+      - 'scripts/replica_v4_*.py'
+      - 'scripts/replica_v4_opencode.json'
+      - '.github/workflows/replica-v4.yml'
+permissions:
+  contents: read
+jobs:
+  schema:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow==11.3.0
+      - run: python scripts/replica_v4_agent.py --self-test
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow==11.3.0
+      - name: Install local inference runtime
+        run: |
+          curl --fail --silent --show-error --location https://ollama.com/install.sh -o "$RUNNER_TEMP/ollama-install.sh"
+          sh "$RUNNER_TEMP/ollama-install.sh"
+          OLLAMA_HOST=127.0.0.1:11434 OLLAMA_NO_CLOUD=1 OLLAMA_NUM_PARALLEL=1 ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:11434/api/tags && break; sleep 1; done
+          ollama pull qwen3.5:4b
+      - name: Run synthetic project vision benchmark
+        run: python scripts/replica_v4_agent.py --model qwen3.5:4b --benchmark "$RUNNER_TEMP/v4-benchmark"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v4-synthetic-metrics
+          path: ${{ runner.temp }}/v4-benchmark/benchmark.json
+          retention-days: 7
+      - name: Benchmark threshold
+        run: python -c 'import json,os;d=json.load(open(os.path.join(os.environ["RUNNER_TEMP"],"v4-benchmark","benchmark.json")));assert d["correct"]==d["total"],d'
