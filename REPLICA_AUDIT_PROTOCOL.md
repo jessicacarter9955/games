@@ -318,3 +318,8 @@ Runtime review deduplicates accumulated audio/draw snapshots per trace, binds ob
 ### Independent 9B reviewer and conservative vision fusion
 
 Qwen 9B compact coding passed 10 original and 259 holdout tests. Gemma2:9b is an independent text reviewer, separately qualified on six synthetic correct/incorrect candidates; rejects must supply executable counterexamples verified by the deterministic checker and correct code must be accepted. Neither model can approve gates or execute arbitrary code. Qwen 9B previous classification: image 2/4, OCR 4/4, hybrid 3/4. The new fusion uses spatial OCR and OpenCV region evidence; Qwen interprets extracted text, explicit cue agreement required, ambiguous/missing cues abstain. Fourteen separate synthetic layouts include all seven categories, including conflicting/unknown screens. No production qualification from this test; private game screenshots remain local and actual gameplay requires reviewed guards. 4B and CLI experiments are optional rather than required audit dependencies.
+
+
+### Dynamic gameplay calibration
+
+Real Blocks standalone captures show an 8x8 board and three random pieces. The new adapter compares sampled cell centers with the historical empty board, segments piece colors against nearby background, verifies connected grid shape and produces legal moves plus predicted occupancy. No unreviewed drag or gate promotion. Word Search observed 12x12 grid: isolate each letter with whitelist OCR, preserve unknowns, search only fully recognized straight word paths from visible target candidates. Native image hashes and private results retained; geometry is title-specific and still requires real validation. Synthetic solver fixtures run separately on GitHub.

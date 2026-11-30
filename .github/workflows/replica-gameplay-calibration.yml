@@ -1,0 +1,24 @@
+name: Replica gameplay solver calibration
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/multigame-reskinner]
+    paths:
+      - 'scripts/replica_dynamic_gameplay.py'
+      - '.github/workflows/replica-gameplay-calibration.yml'
+permissions:
+  contents: read
+jobs:
+  solver:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow==11.3.0 numpy==2.2.6 opencv-python-headless==4.12.0.88
+      - run: python scripts/replica_dynamic_gameplay.py --self-test
