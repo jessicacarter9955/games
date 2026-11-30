@@ -356,3 +356,8 @@ Real archive tests now run inside the source repair transaction's post-activatio
 ### Crusher build 13 third tutorial review
 
 Direct visual review of private native screenshot 608a9ef7... revealed the third tutorial dialog remains open after the earlier five clicks. Optional historical replay --crusher-progression now matches the exact reviewed screenshot and its modal/button, dismisses OK, verifies dismissal with static UI anchors, then tries bounded color-segmented ore interactions strictly inside the observed ore field. Native captures are preserved; OCR balance observations may establish progression evidence but not full gameplay certification. No speculative purchase, ad boost, reset or gate approval. The previous replay is retained for comparison.
+
+
+### Crusher income tutorial and OCR recovery
+
+Real build 13 replay confirmed third tutorial dismissal, but the next income tutorial remained open. Fourth dialog is now matched against reviewed native screenshot SHA 2225f0ec... using text and button regions before its OK click; capture before/after, verify disappearance and stop if it reappears. Bounded ore detection retry avoids stopping on a transient empty field. Balance OCR uses tight text crops, enlarged contrast variants and requires agreement on an exact currency token. The Windows OCR repair uses a verified official English language file in private staging; do not assume installed Tesseract includes language data. No upgrade or certification without observed evidence.

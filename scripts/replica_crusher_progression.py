@@ -1,6 +1,6 @@
 """Crusher build 13: reviewed tutorial dismissal and guarded ore interactions."""
 import math,re
-from PIL import Image,ImageChops,ImageStat
+from PIL import Image,ImageChops,ImageStat,ImageOps
 from replica_v3_vision import ocr
 from validate_replica_gate import sha256
 
@@ -12,6 +12,12 @@ POPUP=(.335,.081,.615,.253)
 BUTTON=(.453,.191,.504,.253)
 OK=(.478,.222)
 STATIC=((.29,.34,.405,.41),(.28,.58,.405,.64),(.27,.80,.405,.87))
+FOURTH_REFERENCE="historical-replay-1796045822651676000/progression-final.png"
+FOURTH_SHA="2225f0ecfd5488329429a13c1c12ac9df1b1e8dce2dade684e64a03301d14c4b"
+FOURTH_POPUP=(.422,.559,.696,.738)
+FOURTH_TEXT=(.445,.572,.681,.681)
+FOURTH_BUTTON=(.527,.681,.591,.730)
+FOURTH_OK=(.559,.705)
 
 def patch(im,rect):
     return im.crop(tuple(round(v*(im.width if i%2==0 else im.height)) for i,v in enumerate(rect))).convert("RGB")
@@ -23,6 +29,11 @@ def control_match(im,ref):
 def popup_match(im,ref):
     if not control_match(im,ref):return False
     return delta(im,ref,POPUP)<10 and delta(im,ref,BUTTON)<13
+def fourth_match(im,ref):
+    # The dialog sits above moving particles. Match its text and button,
+    # not the animated area outside the popup.
+    return control_match(im,ref) and delta(im,ref,FOURTH_TEXT)<13 and delta(im,ref,FOURTH_BUTTON)<13
+
 def ore_target(im):
     import cv2,numpy as np
     # Stay entirely within the visually inspected moving ore field, away from
@@ -46,19 +57,27 @@ def ore_target(im):
     radius,(x,y),area=max(candidates)
     return {"at":[rect[0]+x/im.width,rect[1]+y/im.height],"radius_px":radius,"area_px":area}
 def money(im):
-    crop=patch(im,(.68,.78,.82,.91))
-    # Preserve only exact currency tokens from the game balance region.
+    # The balance occupies a small text band; avoid surrounding ore and UI.
     hits=[]
-    for mode in (7,11):
-        data=ocr(crop.copy(),mode)
-        for t in data["tokens"]:
-            s=t["text"].replace(",","").strip()
-            if t["confidence"]>=85 and re.fullmatch(r"\$[0-9]{1,8}",s):hits.append(int(s[1:]))
-    return hits[0] if hits and len(set(hits))==1 else None
+    for rect in ((.710,.803,.775,.872),(.695,.797,.795,.885)):
+        crop=patch(im,rect).convert("L")
+        crop=ImageOps.autocontrast(crop)
+        for variant in (crop,ImageOps.invert(crop)):
+            variant=ImageOps.expand(variant.resize((variant.width*3,variant.height*3)),border=20,fill=255 if variant.getpixel((0,0))>128 else 0)
+            for mode in (7,11):
+                data=ocr(variant.copy(),mode)
+                for t in data["tokens"]:
+                    s=t["text"].replace(",","").strip()
+                    if t["confidence"]>=80 and re.fullmatch(r"\$[0-9]{1,8}",s):hits.append(int(s[1:]))
+        if len(hits)>=2:break
+    return hits[0] if len(hits)>=2 and len(set(hits))==1 else None
 def run(read,capture,click,wait,target,trace):
     p=target/REFERENCE
     if not p.is_file() or sha256(p)!=REFERENCE_SHA:raise RuntimeError("Reviewed Crusher reference missing or modified")
     with Image.open(p) as original:ref=original.convert("RGB")
+    p4=target/FOURTH_REFERENCE
+    if not p4.is_file() or sha256(p4)!=FOURTH_SHA:raise RuntimeError("Reviewed fourth tutorial reference missing or modified")
+    with Image.open(p4) as original:ref4=original.convert("RGB")
     current=read()
     rec={"reference_sha256":REFERENCE_SHA,"tutorial_popup_matched":popup_match(current,ref),"ore_actions":[]}
     trace["crusher_progression"]=rec
@@ -71,13 +90,32 @@ def run(read,capture,click,wait,target,trace):
     rec["tutorial_dismissed"]=not popup_match(current,ref) and control_match(current,ref)
     if not rec["tutorial_dismissed"]:raise RuntimeError("Third tutorial dismissal not verified")
     rec["balance_before"]=money(current)
-    for i in range(12):
+    rec["fourth_tutorial_dismissed"]=False
+    misses=0
+    for i in range(18):
         current=read()
         if popup_match(current,ref) or not control_match(current,ref):
             rec["stop"]="UI_CHANGED";break
+        if fourth_match(current,ref4):
+            if rec["fourth_tutorial_dismissed"]:
+                rec["stop"]="FOURTH_TUTORIAL_REAPPEARED";break
+            capture("fourth-tutorial-before-ok")
+            click(*FOURTH_OK,"Dismiss reviewed income tutorial")
+            wait(1200)
+            capture("fourth-tutorial-after-ok")
+            current=read()
+            rec["fourth_tutorial_dismissed"]=not fourth_match(current,ref4) and control_match(current,ref)
+            if not rec["fourth_tutorial_dismissed"]:
+                rec["stop"]="FOURTH_TUTORIAL_NOT_DISMISSED";break
+            continue
         candidate=ore_target(current)
         if not candidate:
-            rec["stop"]="ORE_NOT_RECOGNIZED";break
+            misses+=1
+            if misses>=3:
+                rec["stop"]="ORE_NOT_RECOGNIZED";break
+            wait(1000)
+            continue
+        misses=0
         click(*candidate["at"],"Ore interaction candidate")
         wait(350)
         if i in (0,3,7,11):capture("ore-progression-"+str(i+1))
@@ -102,5 +140,11 @@ def self_test():
     candidate=ore_target(other)
     assert candidate and .72<candidate["at"][0]<.80 and .18<candidate["at"][1]<.29
     assert ore_target(Image.new("RGB",im.size,"black")) is None
+    fourth=im.copy()
+    d=ImageDraw.Draw(fourth)
+    d.rectangle((1123,812,1718,966),fill="#666666")
+    d.rectangle((1330,967,1491,1035),fill="#cccccc")
+    assert fourth_match(fourth,fourth)
+    assert not fourth_match(im,fourth)
     print("PASS: reviewed modal guard, ore region and empty field rejection")
 if __name__=="__main__":self_test()
