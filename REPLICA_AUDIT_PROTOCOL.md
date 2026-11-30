@@ -236,3 +236,8 @@ The active queue excludes Mahjongg and contains nine titles. The public Actions 
 ### Targeted SDK dependency probe
 
 Word Search and Word Wipe fail offline with blocked public CrazyGames SDK v3/v2 requests. The worker's optional `--sdk-probe` is restricted to these two titles and fetches only their exact published SDK JavaScript over HTTPS, without redirects, cookies, accounts or credentials. All other external traffic remains blocked, including WebSockets where supported. No fake API response, login, ad bypass or gate update. Results stay in `sdk-diagnostic` and never count as offline gameplay certification. The standard offline mode remains unchanged apart from explicit WebSocket blocking.
+
+
+### Private review and publisher jobs
+
+`replica_review_worker.py` runs independent per-game read-only evidence integrity, image candidates, audio/draw observation counts, atlas candidates, gate gaps and recipe availability. It keeps detailed output in private staging; cumulative observation counts are not unique audio events. No automatic semantic certification or checkpoint promotion. `replica_portal_publisher.py` supports guarded roster preflight, offline multi-audit assembly and explicit private staging with per-file anonymous denial, authenticated byte verification and per-game page/link checks. A missing reviewed roster or non-green preassembly gates blocks assembly; no automatic domain assignment or deployment without explicit staging parameters and verified protection. The existing portal must be preserved. Public Actions run only synthetic fixture tests for these private modules.
