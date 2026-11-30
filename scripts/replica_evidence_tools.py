@@ -43,6 +43,7 @@ def validate_recipe(recipe, game, entry):
     if not isinstance(steps, list) or not 1 <= len(steps) <= 40:
         raise ValueError("Expected 1..40 steps")
     seen = set()
+    total_frames = 0
     for step in steps:
         name = step.get("id", "")
         if not isinstance(name, str) or not ID.fullmatch(name) or name in seen:
@@ -59,6 +60,15 @@ def validate_recipe(recipe, game, entry):
             raise ValueError("Unsupported key")
         if action not in ("capture", "click", "drag", "key"):
             raise ValueError("Unsupported action")
+        sequence = step.get("sequence", {"frames": 1, "interval_ms": 100})
+        if (not isinstance(sequence, dict) or type(sequence.get("frames")) is not int
+                or not 1 <= sequence["frames"] <= 12
+                or type(sequence.get("interval_ms")) is not int
+                or not 50 <= sequence["interval_ms"] <= 1000):
+            raise ValueError("Invalid timed capture sequence")
+        total_frames += sequence["frames"]
+        if total_frames > 60:
+            raise ValueError("Capture sequence budget exceeded")
         wait = step.get("settle_ms", 500)
         if type(wait) is not int or not 0 <= wait <= 5000:
             raise ValueError("Invalid wait")
@@ -103,7 +113,11 @@ def replay(page, frame, canvas, recipe, game, entry, capture):
         observed = None
         if "expected_text" in step:
             observed = frame.get_by_text(step["expected_text"], exact=True).count() == 1
-        capture("replay-" + step["id"])
+        sequence = step.get("sequence", {"frames": 1, "interval_ms": 100})
+        for i in range(sequence["frames"]):
+            if i:
+                page.wait_for_timeout(sequence["interval_ms"])
+            capture("replay-" + step["id"] + "-" + str(i + 1))
         result.append({"step": step, "epoch": before, "dom_match": observed,
                        "visual_review_required": True})
         if observed is False:
@@ -155,6 +169,7 @@ def analyze_trace(trace_file):
     return {"schema": 1, "status": "CANDIDATES_ONLY", "images": images,
             "issues": issues, "dom_candidates": trace.get("elements", []),
             "replay": trace.get("replay", []),
+            "runtime_observations": trace.get("runtime_observations", []),
             "audio_events": trace.get("audio_events", []),
             "limitations": ["Image similarity is not state equivalence",
                             "DOM inventory does not include canvas-only elements",

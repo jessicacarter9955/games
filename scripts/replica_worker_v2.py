@@ -79,6 +79,9 @@ def local_probe(base, game, entry, folder, recipe_file=None):
         # Local-only probe: no external game requests or account actions.
         ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith(
             (base + "/", "data:", "blob:")) else r.abort())
+        observer = Path(__file__).with_name("replica_runtime_observer.js")
+        if observer.is_file():
+            ctx.add_init_script(path=str(observer))
         page = ctx.new_page()
         page.on("requestfailed", lambda r: trace.setdefault("failed_requests", []).append(
             {"url": clean_url(r.url), "failure": r.failure}))
@@ -124,6 +127,13 @@ def local_probe(base, game, entry, folder, recipe_file=None):
                 with Image.open(path) as im:
                     size = list(im.size)
                     im.verify()
+                try:
+                    snapshot = frame.evaluate("() => window.__replicaAuditObserve?.() || null")
+                    if snapshot:
+                        trace.setdefault("runtime_observations", []).append(
+                            {"capture": path.name, "data": snapshot})
+                except Exception:
+                    pass
                 trace["captures"].append({"file": path.name, "sha256": sha(path),
                                           "dimensions": size, "canvas": dims,
                                           "epoch": time.time()})
