@@ -251,14 +251,23 @@ def replay_wipe_level(page, frame, base, entry, folder, trace, reference, settle
             page.mouse.up()
         trace["inputs"].append({"action":"click","label":"Begin the verified Level 1",
                                 "attempt":attempt+1,"epoch":time.time()})
-        for _ in range(7):
-            page.wait_for_timeout(4500)
+        for _ in range(9):
+            page.wait_for_timeout(6500)
             observed = startup_snapshot(page,frame,base,entry,active_path)
             if not observed:
                 raise RuntimeError("Could not verify Level 1 after Begin")
             modal_change = startup_region_delta(ready_path,active_path,(.34,.25,.66,.77))
             button_change = startup_region_delta(reference,active_path,(.42,.55,.58,.624))
-            if modal_change>=20 and button_change>=25:
+            # During the fade the board is already readable under the modal.
+            # Both solid marker colors must disappear before input is allowed.
+            with Image.open(active_path) as screenshot:
+                w,h = screenshot.size
+                region = screenshot.convert("RGB").crop((round(.41*w),round(.55*h),
+                                                          round(.59*w),round(.735*h)))
+                palette = region.resize((120,100)).getdata()
+                green = sum(g>100 and g>r*1.35 and g>b*1.25 for r,g,b in palette)
+                orange = sum(r>120 and g>55 and r>g*1.12 and g>b*1.4 for r,g,b in palette)
+            if modal_change>=20 and button_change>=25 and green<90 and orange<90:
                 active = observed
                 break
         if active:
