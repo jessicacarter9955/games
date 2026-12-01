@@ -229,15 +229,40 @@ def replay_wipe_level(page, frame, base, entry, folder, trace, reference, settle
         box = capture["clip"]
         return box["x"]+xy[0]*box["width"],box["y"]+xy[1]*box["height"]
 
-    page.mouse.click(*point(settled,(.50,.582)))
-    trace["inputs"].append({"action":"click","label":"Begin the verified Level 1","epoch":time.time()})
-    page.wait_for_timeout(1450)
-    active_path = folder / "08-level-one-active.png"
-    active = startup_snapshot(page,frame,base,entry,active_path)
+    # The intro sometimes first renders during a transition. Confirm it is
+    # still the same interactive surface immediately before issuing Begin.
+    page.wait_for_timeout(6500)
+    ready_path = folder / "08-level-one-ready.png"
+    ready = startup_snapshot(page,frame,base,entry,ready_path)
+    if not ready or any(startup_region_delta(ready_path,reference,r)>12 for r in regions):
+        raise RuntimeError("The reviewed Begin control did not remain visible")
+    trace["captures"].append(ready)
+    active_path = folder / "09-level-one-active.png"
+    active = None
+    for attempt in range(2):
+        if not exact_local_frame(frame.url,entry,base):
+            raise RuntimeError("Game frame changed before Begin")
+        page.mouse.move(*point(ready,(.50,.588)))
+        page.wait_for_timeout(250)
+        page.mouse.down()
+        try:
+            page.wait_for_timeout(120)
+        finally:
+            page.mouse.up()
+        trace["inputs"].append({"action":"click","label":"Begin the verified Level 1",
+                                "attempt":attempt+1,"epoch":time.time()})
+        page.wait_for_timeout(4300)
+        observed = startup_snapshot(page,frame,base,entry,active_path)
+        if not observed:
+            raise RuntimeError("Could not verify Level 1 after Begin")
+        if startup_region_delta(ready_path,active_path,(.34,.25,.66,.77))>=20:
+            active = observed
+            break
+        if any(startup_region_delta(active_path,reference,r)>12 for r in regions):
+            break
+        ready = observed
+    trace["captures"].append(observed)
     if not active:
-        raise RuntimeError("Could not verify Level 1 after Begin")
-    trace["captures"].append(active)
-    if startup_region_delta(settled_path,active_path,(.34,.25,.66,.77))<20:
         raise RuntimeError("Level 1 Begin modal did not clear")
     # Attempt SEVEN only if all five live top-row glyphs independently match the
     # native, visually reviewed five-glyph pattern. A different board stops here.
