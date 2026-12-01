@@ -235,6 +235,24 @@ def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wo
         if observer.is_file():
             ctx.add_init_script(path=str(observer))
         page = ctx.new_page()
+        if startup_diagnostic and game == "cardsheartsclassic":
+            cdp = ctx.new_cdp_session(page)
+            cdp.send("Runtime.enable")
+            def exception_location(event):
+                details = event.get("exceptionDetails") or {}
+                stack = (details.get("stackTrace") or {}).get("callFrames", [])
+                local = []
+                for item in [details, *stack]:
+                    url = item.get("url") or ""
+                    if not url.startswith(base + "/"):
+                        continue
+                    local.append({"path": urlsplit(url).path, "line": item.get("lineNumber"),
+                                  "column": item.get("columnNumber")})
+                if local:
+                    locations = trace.setdefault("startup_exception_locations", [])
+                    if len(locations) < 12:
+                        locations.append(local[:8])
+            cdp.on("Runtime.exceptionThrown", exception_location)
         from replica_v3_response_bytes import attach
         if not sdk_probe:
             attach(page,base,trace)
