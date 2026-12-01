@@ -212,7 +212,70 @@ def startup_region_delta(source, reference, region):
     return sum(ImageStat.Stat(ImageChops.difference(crop(source), crop(reference))).mean) / 3
 
 
-def replay_startup_input(page, frame, base, entry, folder, trace, game, reference):
+def replay_wipe_level(page, frame, base, entry, folder, trace, reference, settled):
+    from PIL import Image, ImageChops, ImageOps, ImageStat
+    from replica_frame_discovery import exact_local_frame
+
+    if sha(reference) != "9801bd5469c3d13c13ce8e085639e5e9b8c4fb7258253b7040fbad825eca05c2":
+        raise ValueError("Reviewed Word Wipe level hash mismatch")
+    settled_path = folder / settled["file"]
+    regions = ((.392,.34,.61,.52),(.42,.55,.58,.624))
+    if any(startup_region_delta(settled_path,reference,r)>12 for r in regions):
+        raise RuntimeError("The reviewed Level 1 Begin state did not match")
+    if not exact_local_frame(frame.url,entry,base):
+        raise RuntimeError("Game frame changed before Begin")
+
+    def point(capture,xy):
+        box = capture["clip"]
+        return box["x"]+xy[0]*box["width"],box["y"]+xy[1]*box["height"]
+
+    page.mouse.click(*point(settled,(.50,.582)))
+    trace["inputs"].append({"action":"click","label":"Begin the verified Level 1","epoch":time.time()})
+    page.wait_for_timeout(1450)
+    active_path = folder / "08-level-one-active.png"
+    active = startup_snapshot(page,frame,base,entry,active_path)
+    if not active:
+        raise RuntimeError("Could not verify Level 1 after Begin")
+    trace["captures"].append(active)
+    if startup_region_delta(settled_path,active_path,(.34,.25,.66,.77))<20:
+        raise RuntimeError("Level 1 Begin modal did not clear")
+    # Attempt SEVEN only if all five live top-row glyphs independently match the
+    # native, visually reviewed five-glyph pattern. A different board stops here.
+    positions = [(.340 + i*.0557,.05) for i in (9,8,7,6,5)]
+    def glyph(file,xy):
+        x,y=xy
+        with Image.open(file) as im:
+            w,h=im.size
+            patch = im.crop((round((x-.017)*w),round((y-.027)*h),
+                             round((x+.017)*w),round((y+.027)*h))).convert("L")
+            return ImageOps.autocontrast(patch).resize((64,64)).point(lambda luminance:255 if luminance>127 else 0)
+
+    scores = [ImageStat.Stat(ImageChops.difference(glyph(reference,xy),glyph(active_path,xy))).mean[0]
+              for xy in positions]
+    trace["wordwipe_first_word_guard"] = {"word":"SEVEN","glyph_deltas":scores,"matched":max(scores)<30}
+    if max(scores)>=30:
+        return
+    if not exact_local_frame(frame.url,entry,base):
+        raise RuntimeError("Game frame changed before the reviewed word input")
+    page.mouse.move(*point(active,positions[0]))
+    page.mouse.down()
+    try:
+        for xy in positions[1:]:
+            page.mouse.move(*point(active,xy),steps=8)
+    finally:
+        page.mouse.up()
+    trace["inputs"].append({"action":"drag","label":"Submit reviewed SEVEN path",
+                            "points":positions,"epoch":time.time()})
+    page.wait_for_timeout(900)
+    answered_path = folder / "09-after-seven.png"
+    answered = startup_snapshot(page,frame,base,entry,answered_path)
+    if not answered:
+        raise RuntimeError("Could not verify Word Wipe after word submission")
+    trace["captures"].append(answered)
+    trace["wordwipe_score_region_delta"] = startup_region_delta(active_path,answered_path,(.165,.080,.272,.144))
+
+
+def replay_startup_input(page, frame, base, entry, folder, trace, game, reference, level_reference=None):
     expected_sha, guards, points, outcome_region = STARTUP_REPLAY[game]
     if sha(reference) != expected_sha:
         raise ValueError("Reviewed startup reference hash mismatch")
@@ -263,9 +326,11 @@ def replay_startup_input(page, frame, base, entry, folder, trace, game, referenc
         settled = startup_snapshot(page,frame,base,entry,folder / "07-after-level-loader.png")
         if settled:
             trace["captures"].append(settled)
+            if level_reference:
+                replay_wipe_level(page,frame,base,entry,folder,trace,level_reference,settled)
 
 
-def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wordwipe_menu=False, v4_model=None, capture_mode="clip", viewport=(3200,2000), public_asset=None, startup_diagnostic=False, extra_public_asset=None, startup_reference=None):
+def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wordwipe_menu=False, v4_model=None, capture_mode="clip", viewport=(3200,2000), public_asset=None, startup_diagnostic=False, extra_public_asset=None, startup_reference=None, startup_level_reference=None):
     from playwright.sync_api import sync_playwright
     from PIL import Image
     folder.mkdir(parents=True, exist_ok=False)
@@ -402,7 +467,7 @@ def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wo
                                 trace["captures"].append(final)
                         if startup_reference:
                             replay_startup_input(page, frames[0], base, entry, folder, trace,
-                                                 game, startup_reference)
+                                                 game, startup_reference, startup_level_reference)
                         trace["status"] = "CAPTURE_REVIEW_REQUIRED"
                         return {"captures": len(trace["captures"]), "inputs": len(trace["inputs"]),
                                 "status": trace["status"]}
