@@ -125,18 +125,23 @@ def startup_surface(page, base, entry):
     }""")
 
 
-def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wordwipe_menu=False, v4_model=None, capture_mode="clip", viewport=(3200,2000), public_asset=None, startup_diagnostic=False):
+def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wordwipe_menu=False, v4_model=None, capture_mode="clip", viewport=(3200,2000), public_asset=None, startup_diagnostic=False, extra_public_asset=None):
     from playwright.sync_api import sync_playwright
     from PIL import Image
     folder.mkdir(parents=True, exist_ok=False)
     trace = {"game": game, "status": "PARTIAL", "requests": [], "captures": [],
              "elements": [], "inputs": [], "errors": [], "entry": entry}
     trace["network_mode"] = "PUBLIC_SDK_DIAGNOSTIC_ONLY" if sdk_probe else "OFFLINE"
-    if public_asset is not None:
-        asset_url, mime, body = public_asset
+    assets = {}
+    for key, asset in (("public_asset", public_asset), ("extra_public_asset", extra_public_asset)):
+        if asset is None:
+            continue
+        url, mime, body = asset
         trace["network_mode"] = "EXACT_PUBLIC_ASSET_DIAGNOSTIC"
-        trace["public_asset"] = {"url": asset_url, "sha256": hashlib.sha256(body).hexdigest(),
-                                 "bytes": len(body), "fulfilled": False}
+        record = {"url": url, "sha256": hashlib.sha256(body).hexdigest(),
+                  "bytes": len(body), "fulfilled": False}
+        trace[key] = record
+        assets[url] = mime, body, record
     sdk_url = SDK_PROBES.get(game) if sdk_probe else None
     sdk_bytes = None
     if sdk_url:
@@ -154,8 +159,9 @@ def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wo
             if sdk_bytes is not None and r.request.url == sdk_url and r.request.method == "GET":
                 trace["sdk_supplied"] = True
                 r.fulfill(status=200, content_type="application/javascript", body=sdk_bytes)
-            elif public_asset is not None and r.request.url == asset_url and r.request.method == "GET":
-                trace["public_asset"]["fulfilled"] = True
+            elif r.request.url in assets and r.request.method == "GET":
+                mime, body, record = assets[r.request.url]
+                record["fulfilled"] = True
                 r.fulfill(status=200, content_type=mime, body=body)
             elif r.request.url.startswith((base + "/", "data:", "blob:")):
                 r.continue_()
@@ -183,7 +189,7 @@ def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wo
             if len(details) >= 30:
                 return
             message = getattr(error, "message", "") or ""
-            stack = getattr(error, "stack", "") or ""
+            stack = (getattr(error, "stack", "") or "") + "\n" + message
             categories = [
                 label for label, pattern in (
                     ("undefined_or_null", r"undefined|null|not defined"),
@@ -196,9 +202,12 @@ def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wo
             # Keep stack locations from the verified local build without query
             # parameters, exception text or resource identifiers from third parties.
             local_frames = re.findall(re.escape(base) + r"(/[a-zA-Z0-9._/%-]+):([0-9]+):([0-9]+)", stack)
-            details.append({"type": getattr(error, "name", type(error).__name__),
-                            "message_categories": categories,
-                            "local_frames": local_frames[:8]})
+            result = {"type": getattr(error, "name", type(error).__name__),
+                      "message_categories": categories, "local_frames": local_frames[:8]}
+            missing = re.fullmatch(r"([a-zA-Z_$][a-zA-Z0-9_$]{0,50}) is not defined", message.splitlines()[0] if message else "")
+            if result["type"] == "ReferenceError" and missing:
+                result["undefined_identifier"] = missing.group(1)
+            details.append(result)
         page.on("pageerror", record_page_error)
         try:
             with build_opener(ProxyHandler({})).open(
