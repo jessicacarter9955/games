@@ -278,40 +278,68 @@ def replay_wipe_level(page, frame, base, entry, folder, trace, reference, settle
     trace["captures"].append(observed)
     if not active:
         raise RuntimeError("Level 1 Begin modal did not clear")
-    # Attempt SEVEN only if all five live top-row glyphs independently match the
-    # native, visually reviewed five-glyph pattern. A different board stops here.
-    positions = [(.340 + i*.0557,.05) for i in (9,8,7,6,5)]
-    def glyph(file,xy):
-        x,y=xy
-        with Image.open(file) as im:
-            w,h=im.size
-            patch = im.crop((round((x-.017)*w),round((y-.027)*h),
-                             round((x+.017)*w),round((y+.027)*h))).convert("L")
-            return ImageOps.autocontrast(patch).resize((64,64)).point(lambda luminance:255 if luminance>127 else 0)
+    from replica_dynamic_gameplay import cell_ocr
+    from replica_v3_adapters import word_paths
+    from concurrent.futures import ThreadPoolExecutor
 
-    scores = [ImageStat.Stat(ImageChops.difference(glyph(reference,xy),glyph(active_path,xy))).mean[0]
-              for xy in positions]
-    trace["wordwipe_first_word_guard"] = {"word":"SEVEN","glyph_deltas":scores,"matched":max(scores)<30}
-    if max(scores)>=30:
+    def cell_position(row,col):
+        return .340 + col*.0557, .05 + row*.0981
+
+    def crop(im,xy):
+        x,y=xy
+        w,h=im.size
+        return im.crop((round((x-.017)*w),round((y-.027)*h),
+                        round((x+.017)*w),round((y+.027)*h)))
+
+    with Image.open(active_path) as image:
+        tiles = [crop(image,cell_position(row,col)) for row in range(5) for col in range(10)]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        read = list(pool.map(cell_ocr,tiles))
+    board = [[(read[row*10+col] or {}).get("letter","Ω") for col in range(10)] for row in range(5)]
+    candidates = ("STONE","WATER","TRAIN","NOTE","STAR","CARE","TEAR","TONE","READ",
+                  "THE","AND","NOT","TEN","RED","TEA","EAT","SEA","EAR","ARE","ONE",
+                  "CAT","DOG","TOP","POT","ANT","TAP","RAT","ART","SET","SIT",
+                  "TIN","NET","SUN","HOT","COT","TAR","OAT","CAR","RAN","RUN","TOE")
+    candidate = next(((word,paths[0]) for word in candidates
+                      if (paths:=word_paths(board,word,bent=True)["paths"])),None)
+    trace["wordwipe_first_word_guard"] = {
+        "recognized_rows":["".join(row) for row in board],
+        "recognized_tiles":sum(tile is not None for tile in read),
+        "candidate":candidate,
+    }
+    if candidate is None:
         return
+    word,route = candidate
+    positions = [cell_position(row,col) for row,col in route]
+    current_path = folder / "10-before-first-word.png"
+    current = startup_snapshot(page,frame,base,entry,current_path)
+    if not current:
+        raise RuntimeError("Could not verify the live puzzle before the word trace")
+    with Image.open(active_path) as before, Image.open(current_path) as now:
+        for xy in positions:
+            left=crop(before,xy).convert("L")
+            right=crop(now,xy).convert("L")
+            if ImageStat.Stat(ImageChops.difference(left,right)).mean[0]>7:
+                raise RuntimeError("The reviewed live word path changed before input")
     if not exact_local_frame(frame.url,entry,base):
         raise RuntimeError("Game frame changed before the reviewed word input")
-    page.mouse.move(*point(active,positions[0]))
+    trace["captures"].append(current)
+    page.mouse.move(*point(current,positions[0]))
     page.mouse.down()
     try:
         for xy in positions[1:]:
-            page.mouse.move(*point(active,xy),steps=8)
+            page.mouse.move(*point(current,xy),steps=8)
     finally:
         page.mouse.up()
-    trace["inputs"].append({"action":"drag","label":"Submit reviewed SEVEN path",
-                            "points":positions,"epoch":time.time()})
-    page.wait_for_timeout(900)
-    answered_path = folder / "09-after-seven.png"
+    trace["inputs"].append({"action":"drag","label":"Submit OCR-matched "+word,
+                            "positions":route,"epoch":time.time()})
+    page.wait_for_timeout(2400)
+    answered_path = folder / "11-after-first-word.png"
     answered = startup_snapshot(page,frame,base,entry,answered_path)
     if not answered:
         raise RuntimeError("Could not verify Word Wipe after word submission")
     trace["captures"].append(answered)
-    trace["wordwipe_score_region_delta"] = startup_region_delta(active_path,answered_path,(.165,.080,.272,.144))
+    trace["wordwipe_score_region_delta"] = startup_region_delta(current_path,answered_path,(.16,.08,.28,.14))
 
 
 def replay_startup_input(page, frame, base, entry, folder, trace, game, reference, level_reference=None):
