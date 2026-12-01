@@ -125,6 +125,67 @@ def startup_surface(page, base, entry):
     }""")
 
 
+def startup_snapshot(page, frame, base, entry, path):
+    from PIL import Image
+    from replica_frame_discovery import exact_local_frame
+    import base64
+
+    def geometry():
+        if not exact_local_frame(frame.url, entry, base):
+            raise RuntimeError("Unexpected game frame")
+        return frame.evaluate("""() => {
+            const candidates = [...document.querySelectorAll("canvas")].map(canvas => {
+                const r = canvas.getBoundingClientRect();
+                const css = getComputedStyle(canvas);
+                return {x:r.x, y:r.y, width:r.width, height:r.height,
+                        w:canvas.width, h:canvas.height, dpr:window.devicePixelRatio,
+                        visible:css.visibility === "visible" && css.display !== "none"};
+            }).filter(c => c.visible && c.w && c.h && c.width >= 100 && c.height >= 100);
+            if (candidates.length !== 1) return null;
+            const c = candidates[0];
+            const iframe = window.frameElement;
+            if (window.parent !== window.top || !iframe || c.x < 0 || c.y < 0 ||
+                c.x+c.width > window.innerWidth+1 || c.y+c.height > window.innerHeight+1) return null;
+            const r = iframe.getBoundingClientRect();
+            const sx = r.width / iframe.offsetWidth, sy = r.height / iframe.offsetHeight;
+            return {x:r.x+(c.x+iframe.clientLeft)*sx, y:r.y+(c.y+iframe.clientTop)*sy,
+                    width:c.width*sx, height:c.height*sy, w:c.w, h:c.h, dpr:c.dpr};
+        }""")
+
+    first = geometry()
+    if not first:
+        return None
+    clip = {key: first[key] for key in ("x", "y", "width", "height")}
+    viewport = page.viewport_size
+    if (clip["x"] < 0 or clip["y"] < 0 or clip["x"] + clip["width"] > viewport["width"] or
+            clip["y"] + clip["height"] > viewport["height"]):
+        return None
+    cdp = page.context.new_cdp_session(page)
+    try:
+        msg = cdp.send("Page.captureScreenshot", {
+            "format": "png", "fromSurface": True, "captureBeyondViewport": False,
+            "clip": {**clip, "scale": 1},
+        })
+    finally:
+        cdp.detach()
+    after = geometry()
+    if not after or any(abs(first[key] - after[key]) > 2 for key in first):
+        return None
+    data = base64.b64decode(msg["data"], validate=True)
+    import io
+    with Image.open(io.BytesIO(data)) as image:
+        dimensions = list(image.size)
+        image.verify()
+    if any(abs(actual - first[key] * first["dpr"]) > 3
+           for actual, key in zip(dimensions, ("width", "height"))):
+        return None
+    path.write_bytes(data)
+    return {"file": path.name, "sha256": sha(path), "dimensions": dimensions,
+            "canvas": {"w": first["w"], "h": first["h"], "dpr": first["dpr"],
+                       "cssW": first["width"], "cssH": first["height"]},
+            "epoch": time.time()}
+
+
 def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wordwipe_menu=False, v4_model=None, capture_mode="clip", viewport=(3200,2000), public_asset=None, startup_diagnostic=False, extra_public_asset=None):
     from playwright.sync_api import sync_playwright
     from PIL import Image
@@ -220,7 +281,19 @@ def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wo
             target = base + "/reskinner/?replica_v2=" + game + "#game=" + game
             response = page.goto(target, wait_until="commit", timeout=30000)
             trace["navigation_status"] = response.status if response else None
-            from replica_frame_discovery import find_game_canvas
+            from replica_frame_discovery import exact_local_frame, find_game_canvas
+            if startup_diagnostic and game in {"wordgameswordwipe", "hexastack"}:
+                path = folder / "01-local-render.png"
+                for _ in range(10):
+                    page.wait_for_timeout(1750)
+                    frames = [f for f in page.frames if exact_local_frame(f.url, entry, base)]
+                    if len(frames) != 1:
+                        continue
+                    shot = startup_snapshot(page, frames[0], base, entry, path)
+                    if shot:
+                        trace["captures"].append(shot)
+                        trace["status"] = "CAPTURE_REVIEW_REQUIRED"
+                        return {"captures": 1, "inputs": 0, "status": trace["status"]}
             frame, canvas = find_game_canvas(page, entry, trace, timeout=85)
             if canvas is None:
                 if startup_diagnostic:
