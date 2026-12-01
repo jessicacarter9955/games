@@ -310,8 +310,13 @@ def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wo
                     shot = startup_snapshot(page, frames[0], base, entry, path)
                     if shot:
                         trace["captures"].append(shot)
+                        page.wait_for_timeout(20000)
+                        later = startup_snapshot(page, frames[0], base, entry,
+                                                 folder / "02-startup-after-wait.png")
+                        if later:
+                            trace["captures"].append(later)
                         trace["status"] = "CAPTURE_REVIEW_REQUIRED"
-                        return {"captures": 1, "inputs": 0, "status": trace["status"]}
+                        return {"captures": len(trace["captures"]), "inputs": 0, "status": trace["status"]}
             frame, canvas = find_game_canvas(page, entry, trace, timeout=85)
             if canvas is None:
                 if startup_diagnostic:
