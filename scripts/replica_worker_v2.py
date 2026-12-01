@@ -93,7 +93,7 @@ def fetch_public_sdk(url):
             raise ValueError("SDK script size outside budget")
         return data
 
-def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wordwipe_menu=False, v4_model=None, capture_mode="clip", viewport=(3200,2000), public_asset=None):
+def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wordwipe_menu=False, v4_model=None, capture_mode="clip", viewport=(3200,2000), public_asset=None, startup_diagnostic=False):
     from playwright.sync_api import sync_playwright
     from PIL import Image
     folder.mkdir(parents=True, exist_ok=False)
@@ -119,14 +119,14 @@ def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wo
                                   device_scale_factor=1, service_workers="block")
         # Local-only probe: no external game requests or account actions.
         def route_request(r):
-            if r.request.url.startswith((base + "/", "data:", "blob:")):
-                r.continue_()
-            elif sdk_bytes is not None and r.request.url == sdk_url and r.request.method == "GET":
+            if sdk_bytes is not None and r.request.url == sdk_url and r.request.method == "GET":
                 trace["sdk_supplied"] = True
                 r.fulfill(status=200, content_type="application/javascript", body=sdk_bytes)
             elif public_asset is not None and r.request.url == asset_url and r.request.method == "GET":
                 trace["public_asset"]["fulfilled"] = True
                 r.fulfill(status=200, content_type=mime, body=body)
+            elif r.request.url.startswith((base + "/", "data:", "blob:")):
+                r.continue_()
             else:
                 r.abort()
         ctx.route("**/*", route_request)
@@ -143,7 +143,31 @@ def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wo
             {"url": clean_url(r.url), "failure": r.failure}))
         page.on("response", lambda r: trace["requests"].append(
             {"url": clean_url(r.url), "status": r.status}))
-        page.on("pageerror", lambda e: trace["errors"].append(type(e).__name__))
+        def record_page_error(error):
+            trace["errors"].append(type(error).__name__)
+            if not startup_diagnostic:
+                return
+            details = trace.setdefault("startup_errors", [])
+            if len(details) >= 30:
+                return
+            message = getattr(error, "message", "") or ""
+            stack = getattr(error, "stack", "") or ""
+            categories = [
+                label for label, pattern in (
+                    ("undefined_or_null", r"undefined|null|not defined"),
+                    ("unsupported_origin", r"domain|origin|host"),
+                    ("network_or_fetch", r"network|fetch|load|request"),
+                    ("renderer", r"canvas|webgl|renderer|context"),
+                    ("sdk", r"sdk|gamepush|marketjs|firebase"),
+                ) if re.search(pattern, message, re.IGNORECASE)
+            ]
+            # Keep stack locations from the verified local build without query
+            # parameters, exception text or resource identifiers from third parties.
+            local_frames = re.findall(re.escape(base) + r"(/[a-zA-Z0-9._/%-]+):([0-9]+):([0-9]+)", stack)
+            details.append({"type": getattr(error, "name", type(error).__name__),
+                            "message_categories": categories,
+                            "local_frames": local_frames[:8]})
+        page.on("pageerror", record_page_error)
         try:
             with build_opener(ProxyHandler({})).open(
                     base + "/reskinner/catalog.json", timeout=10) as response:
@@ -182,7 +206,7 @@ def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wo
             page.wait_for_timeout(4000)
             capture("01-local-render")
             # SDK probes are diagnostic only, without any gameplay/account interaction.
-            for label in (() if sdk_probe or public_asset is not None else ("Play", "Start", "Play now")):
+            for label in (() if startup_diagnostic or sdk_probe or public_asset is not None else ("Play", "Start", "Play now")):
                 btn = frame.get_by_role("button", name=label, exact=True)
                 if btn.count() == 1 and btn.is_visible():
                     btn.click(timeout=4000)
@@ -444,3 +468,4 @@ def main():
                 child.wait(timeout=10)
 if __name__ == "__main__":
     main()
+
