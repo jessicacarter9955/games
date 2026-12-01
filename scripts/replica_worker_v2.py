@@ -259,6 +259,10 @@ def replay_startup_input(page, frame, base, entry, folder, trace, game, referenc
         followup = startup_snapshot(page,frame,base,entry,folder / "06-after-midgame-transition.png")
         if followup:
             trace["captures"].append(followup)
+        page.wait_for_timeout(45000)
+        settled = startup_snapshot(page,frame,base,entry,folder / "07-after-level-loader.png")
+        if settled:
+            trace["captures"].append(settled)
 
 
 def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wordwipe_menu=False, v4_model=None, capture_mode="clip", viewport=(3200,2000), public_asset=None, startup_diagnostic=False, extra_public_asset=None, startup_reference=None):
