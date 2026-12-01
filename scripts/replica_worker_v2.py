@@ -315,6 +315,12 @@ def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wo
                                                  folder / "02-startup-after-wait.png")
                         if later:
                             trace["captures"].append(later)
+                        if game == "wordgameswordwipe":
+                            page.wait_for_timeout(35000)
+                            final = startup_snapshot(page, frames[0], base, entry,
+                                                     folder / "03-startup-after-wait.png")
+                            if final:
+                                trace["captures"].append(final)
                         trace["status"] = "CAPTURE_REVIEW_REQUIRED"
                         return {"captures": len(trace["captures"]), "inputs": 0, "status": trace["status"]}
             frame, canvas = find_game_canvas(page, entry, trace, timeout=85)
