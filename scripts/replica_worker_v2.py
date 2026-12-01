@@ -183,10 +183,79 @@ def startup_snapshot(page, frame, base, entry, path):
     return {"file": path.name, "sha256": sha(path), "dimensions": dimensions,
             "canvas": {"w": first["w"], "h": first["h"], "dpr": first["dpr"],
                        "cssW": first["width"], "cssH": first["height"]},
-            "epoch": time.time()}
+            "clip": clip, "epoch": time.time()}
 
 
-def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wordwipe_menu=False, v4_model=None, capture_mode="clip", viewport=(3200,2000), public_asset=None, startup_diagnostic=False, extra_public_asset=None):
+STARTUP_REPLAY = {
+    "wordgameswordwipe": (
+        "efe86850340c9f2dc235be400da45c245bda5fea29e1da6de3cc03ba5eaddf80",
+        ((.23, .36, .77, .58), (.425, .785, .575, .875)),
+        ((.50, .835),), (.23, .36, .77, .58),
+    ),
+    "hexastack": (
+        "477f3cfe49283b38340e4e3c73dded88e29b8a188d3be13bf2b81465214f1557",
+        ((.02, .012, .104, .086), (.39, .87, .447, .974)),
+        ((.575, .923), (.563, .584)), (.51, .519, .604, .658),
+    ),
+}
+
+
+def startup_region_delta(source, reference, region):
+    from PIL import Image, ImageChops, ImageStat
+
+    def crop(file):
+        with Image.open(file) as im:
+            w, h = im.size
+            x0, y0, x1, y1 = region
+            return im.convert("RGB").crop((round(x0*w), round(y0*h), round(x1*w), round(y1*h))).resize((180, 90))
+
+    return sum(ImageStat.Stat(ImageChops.difference(crop(source), crop(reference))).mean) / 3
+
+
+def replay_startup_input(page, frame, base, entry, folder, trace, game, reference):
+    expected_sha, guards, points, outcome_region = STARTUP_REPLAY[game]
+    if sha(reference) != expected_sha:
+        raise ValueError("Reviewed startup reference hash mismatch")
+    initial_path = folder / "04-before-first-input.png"
+    for _ in range(10):
+        page.wait_for_timeout(1750)
+        shot = startup_snapshot(page, frame, base, entry, initial_path)
+        if shot and all(startup_region_delta(initial_path, reference, r) < 14 for r in guards):
+            break
+    else:
+        raise RuntimeError("The reviewed start state did not match; no input sent")
+    trace["captures"].append(shot)
+    trace["startup_reference_sha256"] = expected_sha
+    box = shot["clip"]
+    def point(pair):
+        return box["x"] + pair[0] * box["width"], box["y"] + pair[1] * box["height"]
+    from replica_frame_discovery import exact_local_frame
+    if not exact_local_frame(frame.url, entry, base):
+        raise RuntimeError("Game frame changed before input")
+    if len(points) == 1:
+        page.mouse.click(*point(points[0]))
+    else:
+        page.mouse.move(*point(points[0]))
+        page.mouse.down()
+        try:
+            page.mouse.move(*point(points[1]), steps=20)
+        finally:
+            page.mouse.up()
+    trace["inputs"].append({"action": "click" if len(points) == 1 else "drag",
+                            "points": points, "epoch": time.time()})
+    page.wait_for_timeout(2600)
+    final_path = folder / "05-after-first-input.png"
+    result = startup_snapshot(page, frame, base, entry, final_path)
+    if not result:
+        raise RuntimeError("Could not verify the frame after first input")
+    trace["captures"].append(result)
+    change = startup_region_delta(initial_path, final_path, outcome_region)
+    trace["first_input_region_delta"] = change
+    if change < 10:
+        raise RuntimeError("Expected first-input region did not visibly change")
+
+
+def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wordwipe_menu=False, v4_model=None, capture_mode="clip", viewport=(3200,2000), public_asset=None, startup_diagnostic=False, extra_public_asset=None, startup_reference=None):
     from playwright.sync_api import sync_playwright
     from PIL import Image
     folder.mkdir(parents=True, exist_ok=False)
@@ -321,8 +390,12 @@ def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wo
                                                      folder / "03-startup-after-wait.png")
                             if final:
                                 trace["captures"].append(final)
+                        if startup_reference:
+                            replay_startup_input(page, frames[0], base, entry, folder, trace,
+                                                 game, startup_reference)
                         trace["status"] = "CAPTURE_REVIEW_REQUIRED"
-                        return {"captures": len(trace["captures"]), "inputs": 0, "status": trace["status"]}
+                        return {"captures": len(trace["captures"]), "inputs": len(trace["inputs"]),
+                                "status": trace["status"]}
             frame, canvas = find_game_canvas(page, entry, trace, timeout=85)
             if canvas is None:
                 if startup_diagnostic:
