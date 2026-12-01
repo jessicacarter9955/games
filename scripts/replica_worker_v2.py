@@ -93,6 +93,38 @@ def fetch_public_sdk(url):
             raise ValueError("SDK script size outside budget")
         return data
 
+def startup_surface(page, base, entry):
+    from replica_frame_discovery import exact_local_frame
+
+    frames = [frame for frame in page.frames if exact_local_frame(frame.url, entry, base)]
+    if len(frames) != 1:
+        return None
+    return frames[0].evaluate("""() => {
+        const rendered = element => {
+            const rect = element.getBoundingClientRect();
+            const style = getComputedStyle(element);
+            return rect.width > 0 && rect.height > 0 &&
+                style.visibility === "visible" && style.display !== "none";
+        };
+        const controls = [...document.querySelectorAll('button, [role=button], a[href]')]
+            .filter(rendered);
+        const vocabulary = /^(play|play now|start|new game|continue|single.?player|multiplayer|play with bot|play against ai|offline|settings|rules)$/i;
+        return {
+            ready: document.readyState,
+            controls: controls.length,
+            recognized: controls.map(element =>
+                (element.getAttribute("aria-label") || element.innerText || "").trim())
+                .filter(label => vocabulary.test(label)).slice(0, 20),
+            canvases: [...document.querySelectorAll("canvas")].slice(0, 8).map(canvas => {
+                const rect = canvas.getBoundingClientRect();
+                return {width: canvas.width, height: canvas.height,
+                        cssWidth: rect.width, cssHeight: rect.height,
+                        rendered: rendered(canvas)};
+            })
+        };
+    }""")
+
+
 def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wordwipe_menu=False, v4_model=None, capture_mode="clip", viewport=(3200,2000), public_asset=None, startup_diagnostic=False):
     from playwright.sync_api import sync_playwright
     from PIL import Image
@@ -182,6 +214,11 @@ def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wo
             from replica_frame_discovery import find_game_canvas
             frame, canvas = find_game_canvas(page, entry, trace, timeout=85)
             if canvas is None:
+                if startup_diagnostic:
+                    try:
+                        trace["startup_surface"] = startup_surface(page, base, entry)
+                    except Exception as error:
+                        trace["startup_surface_error"] = type(error).__name__
                 raise RuntimeError("Verified local game canvas not reached")
             def capture(name):
                 dims = canvas.evaluate("e=>({w:e.width,h:e.height,dpr:devicePixelRatio,"
