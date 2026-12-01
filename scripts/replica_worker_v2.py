@@ -251,12 +251,17 @@ def replay_wipe_level(page, frame, base, entry, folder, trace, reference, settle
             page.mouse.up()
         trace["inputs"].append({"action":"click","label":"Begin the verified Level 1",
                                 "attempt":attempt+1,"epoch":time.time()})
-        page.wait_for_timeout(4300)
-        observed = startup_snapshot(page,frame,base,entry,active_path)
-        if not observed:
-            raise RuntimeError("Could not verify Level 1 after Begin")
-        if startup_region_delta(ready_path,active_path,(.34,.25,.66,.77))>=20:
-            active = observed
+        for _ in range(7):
+            page.wait_for_timeout(4500)
+            observed = startup_snapshot(page,frame,base,entry,active_path)
+            if not observed:
+                raise RuntimeError("Could not verify Level 1 after Begin")
+            modal_change = startup_region_delta(ready_path,active_path,(.34,.25,.66,.77))
+            button_change = startup_region_delta(reference,active_path,(.42,.55,.58,.624))
+            if modal_change>=20 and button_change>=25:
+                active = observed
+                break
+        if active:
             break
         if any(startup_region_delta(active_path,reference,r)>12 for r in regions):
             break
@@ -401,7 +406,7 @@ def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wo
         if hasattr(ctx, "route_web_socket"):
             ctx.route_web_socket("**/*", lambda ws: ws.close())
         observer = Path(__file__).with_name("replica_runtime_observer.js")
-        if observer.is_file():
+        if observer.is_file() and not (startup_diagnostic and game == "wordgameswordwipe"):
             ctx.add_init_script(path=str(observer))
         page = ctx.new_page()
         if startup_diagnostic and game == "cardsheartsclassic":
