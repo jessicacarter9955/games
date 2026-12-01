@@ -253,6 +253,12 @@ def replay_startup_input(page, frame, base, entry, folder, trace, game, referenc
     trace["first_input_region_delta"] = change
     if change < 10:
         raise RuntimeError("Expected first-input region did not visibly change")
+    if game == "wordgameswordwipe":
+        # Let the real SDK complete its normal midgame transition.
+        page.wait_for_timeout(10000)
+        followup = startup_snapshot(page,frame,base,entry,folder / "06-after-midgame-transition.png")
+        if followup:
+            trace["captures"].append(followup)
 
 
 def local_probe(base, game, entry, folder, recipe_file=None, sdk_probe=False, wordwipe_menu=False, v4_model=None, capture_mode="clip", viewport=(3200,2000), public_asset=None, startup_diagnostic=False, extra_public_asset=None, startup_reference=None):
