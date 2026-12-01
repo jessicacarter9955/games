@@ -1,0 +1,9 @@
+# Words of Wonders v119 — runtime repair and data audit
+
+The first level loading spinner is caused by five missing gameplay graphics: BoxBg.png, boxBackgroundFrame.png, hammer.png, hammerRing.png and backgrounds/egypt_01.jpg. Initial EN level CSV is served HTTP 200. All five image requests returned 404; archive and local search found no originals, and direct CDN requests returned HTTP 403. Do not circumvent access restrictions.
+
+`python scripts/wow_audit_fallback.py <local-v119-entry-root>` creates only missing images as explicit temporary procedural audit placeholders. It records SHA-256 in _2night_audit_placeholders.json. Existing files, original ZIP, game.js, level data and game rules are untouched. Local preview includes these placeholders, so captures are not original-art fidelity references. To roll back, remove only files listed in manifest whose current SHA-256 matches the generated hash; preserve any subsequently restored genuine assets. The real assets must be recovered via authorized sources before visual certification.
+
+Observed data: encrypted Levels_EN_initial.csv and Levels_IT_initial.csv, level selection code loads initial block through index 160 and later 1000-index blocks (not in this mirror). Sections: 106 records; Sets: 975; StringsEN: 823; StringsIT: 818; languages.csv lists 36 languages. Code maintains level-specific word set/map and found extra words. No independent general dictionary identified; no complete level catalog available. Do not decrypt or distribute protected level data. Independent Defold recreation should use licensed dictionaries and original level designs.
+
+Browser verification: fresh Chrome profile, PLAY and normal SDK interstitial, gameplay grid and C/A/T wheel visible after five placeholders installed. Further word interaction QA separate.

@@ -1,0 +1,80 @@
+name: Replica agent repair qualification
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/multigame-reskinner]
+    paths:
+      - '.github/workflows/replica-agent-repair.yml'
+permissions:
+  contents: read
+jobs:
+  qualify:
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - model: 'qwen3.5:4b'
+            agent: opencode
+            context: 16384
+          - model: 'qwen3.5:9b'
+            agent: opencode
+            context: 16384
+          - model: 'qwen3.5:4b'
+            agent: qwen
+            context: 16384
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      OLLAMA_HOST: 127.0.0.1:11434
+      OLLAMA_NO_CLOUD: '1'
+      OLLAMA_NUM_PARALLEL: '1'
+      OLLAMA_MAX_LOADED_MODELS: '1'
+      OLLAMA_CONTEXT_LENGTH: ${{ matrix.context }}
+      MODEL: ${{ matrix.model }}
+      AGENT: ${{ matrix.agent }}
+      CONTEXT: ${{ matrix.context }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow==11.3.0
+      - run: python scripts/replica_v4_coding.py --self-test
+      - name: Local runtime
+        run: |
+          curl -fsSL https://ollama.com/install.sh -o "$RUNNER_TEMP/ollama-install.sh"
+          sh "$RUNNER_TEMP/ollama-install.sh"
+          ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:11434/api/tags; then break; fi; sleep 1; done
+          ollama pull "$MODEL"
+      - name: Install CLI
+        run: |
+          if [ "$AGENT" = opencode ]; then package=@opencode/cli; else package=@qwen-code/qwen-code; fi
+          npm install --global --prefix "$RUNNER_TEMP/agent-cli" "$package"
+          echo "$RUNNER_TEMP/agent-cli/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/agent-cli/bin/$AGENT" --version
+      - name: Independent CLI coding test
+        run: python scripts/replica_v4_coding.py --config scripts/replica_v4_opencode.json --out "$RUNNER_TEMP/cli" --model "$MODEL" --agent "$AGENT" --context "$CONTEXT"
+      - name: Compact repair test
+        if: always() && matrix.agent == 'opencode'
+        run: python scripts/replica_compact_coding.py --model "$MODEL" --out "$RUNNER_TEMP/compact"
+      - name: Classification only
+        if: always() && matrix.agent == 'opencode'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng
+          pip install numpy==2.2.6 opencv-python-headless==4.12.0.88
+          python scripts/replica_classification_probe.py --model "$MODEL" --out "$RUNNER_TEMP/classification"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agent-repair-${{ strategy.job-index }}
+          path: |
+            ${{ runner.temp }}/cli/coding-metrics.json
+            ${{ runner.temp }}/compact/metrics.json
+            ${{ runner.temp }}/classification/metrics.json
+          retention-days: 7
