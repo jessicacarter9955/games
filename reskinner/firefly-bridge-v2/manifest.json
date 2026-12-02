@@ -1,11 +1,12 @@
 {
   "manifest_version": 3,
   "name": "2Night Firefly Bridge V2",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Selected-model Firefly UI automation and private archive receipts",
   "permissions": [
     "storage",
-    "downloads"
+    "downloads",
+    "unlimitedStorage"
   ],
   "host_permissions": [
     "https://firefly.adobe.com/*"

@@ -10,7 +10,7 @@
  const status=document.createElement("pre");Object.assign(status.style,{whiteSpace:"pre-wrap",overflowWrap:"anywhere",maxHeight:"180px",overflow:"auto",margin:"8px 0"});status.textContent="Importa i job dal popup o dal Reskinner.";
  const actions=document.createElement("div");const button=(name,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=name;Object.assign(b.style,{margin:"4px",padding:"6px 9px",color:"white",background:"#303b4e",border:"1px solid #617089",borderRadius:"5px",cursor:"pointer"});b.onclick=fn;actions.append(b);return b};
  const select=document.createElement("select");Object.assign(select.style,{display:"block",width:"100%",marginTop:"8px",color:"white",background:"#303b4e"});panel.append(select,actions,status);document.body.append(panel);
- let busy=false,stop=false;
+ let busy=false,stop=false,queueRunning=false;
  const say=s=>{status.textContent=String(s)};
  async function send(m){const r=await chrome.runtime.sendMessage(m);if(!r?.ok)throw Error(r?.error||"Bridge unavailable");return r.value}
  function roots(root=document){const out=[root];for(let i=0;i<out.length;i++)for(const e of out[i].querySelectorAll("*"))if(e.shadowRoot)out.push(e.shadowRoot);return out}
@@ -75,10 +75,10 @@
   for(const scope of contexts){const a=deep('a[download],button,sp-action-button,sp-button,[role="button"]',scope).filter(e=>enabled(e)&&(/^(download|download image|download video|scarica|scarica immagine|scarica video)$/i.test(label(e))||e.tagName==="A"&&e.hasAttribute("download"))).filter(e=>e.tagName!=="A"||e.hasAttribute("download"));const distinct=a.filter(e=>!a.some(x=>x!==e&&x.contains(e)));if(distinct.length!==1)throw Error("Expected one official Download control in new result; found "+distinct.length);result.push(distinct[0])}
   if(!result.length||result.length>8)throw Error("Unexpected result count");return result
  }
- async function collect(j,card){const buttons=downloadControls(card,j);let count=0;for(const b of buttons){if(!enabled(b))throw Error("Result control changed");const url=b.tagName==="A"?b.href:null;const token=await send({type:"ARM",id:j.id,url});b.click();const end=Date.now()+120000;let d;while(Date.now()<end){d=await send({type:"CHECK_DOWNLOAD",id:j.id,token});if(d.status==="COMPLETE")break;await sleep(700)}if(d?.status!=="COMPLETE")throw Error("Download not uniquely attributed");await sleep(700);const receipt=await send({type:"RECEIPT",id:j.id,token});count++;say("Download "+count+"/"+buttons.length+" · "+receipt.generationId)}return count}
+ async function collect(j,card){const buttons=[...new Set(downloadControls(card,j))];let count=0;for(const b of buttons){if(!enabled(b))throw Error("Result control changed");const url=b.tagName==="A"?b.href:null;const token=await send({type:"ARM",id:j.id,url});b.click();const end=Date.now()+120000;let d;while(Date.now()<end){d=await send({type:"CHECK_DOWNLOAD",id:j.id,token});if(d.status==="COMPLETE")break;await sleep(700)}if(d?.status!=="COMPLETE")throw Error("Download not uniquely attributed");await sleep(700);const receipt=await send({type:"RECEIPT",id:j.id,token});count++;say("Download "+count+"/"+buttons.length+" · "+receipt.generationId)}return count}
  async function run(id){if(busy)return;busy=true;stop=false;let j=null;try{
   j=await send({type:"CLAIM",id});say("Preparing "+j.id);
-  if(pending())throw Error("Firefly already generating");const route=location.pathname.toLowerCase();if(j.kind==="video"&&!/video/.test(route))throw Error("Open the Firefly video generation screen first");if(j.kind==="image"&&/video/.test(route))throw Error("Open image generation screen first");
+  if(pending())throw Error("Firefly already generating");const route=location.pathname.toLowerCase();if(j.kind==="video"&&!/(?:^|[\/-])video(?:[\/-]|$)/.test(route))throw Error("Open the Firefly video generation screen first");if(j.kind==="image"&&!/(?:^|[\/-])(?:image|images|text-to-image)(?:[\/-]|$)/.test(route))throw Error("Open the Firefly image generation screen first");
   for(const [k,v] of fields(j)){if(stop)throw Error("Stopped before submit");await setField(k,v)}
   await uploadRefs(j);fill(j);await sleep(500);verifyFields(j);if(promptControl().value!==j.prompt)throw Error("Prompt changed");
   const b=gen();if(stop||!enabled(b)||pending())throw Error("Generate not ready");
@@ -90,8 +90,8 @@
  }catch(e){if(j)await send({type:"END",id,ok:false,error:e.message}).catch(()=>{});say("BLOCKED: "+e.message)}finally{busy=false;await refresh(false).catch(()=>{})}}
  async function refresh(show=true){const rows=await send({type:"LIST"}),prev=select.value;select.replaceChildren(...rows.filter(j=>j.status==="QUEUED").map(j=>{const o=document.createElement("option");o.value=j.id;o.textContent=j.model+" · "+j.id;return o}));if(rows.some(j=>j.id===prev&&j.status==="QUEUED"))select.value=prev;if(show)say(rows.length+" jobs · "+rows.filter(j=>j.status==="QUEUED").length+" queued")}
  button("Refresh",()=>refresh().catch(e=>say(e.message)));
- button("Run selected",()=>{if(select.value)run(select.value)});
- button("Run queue",async()=>{if(busy)return;stop=false;const rows=await send({type:"LIST"});for(const j of rows.filter(j=>j.status==="QUEUED")){if(stop)break;await run(j.id);const after=(await send({type:"LIST"})).find(x=>x.id===j.id);if(after?.status!=="DOWNLOADED_PENDING_ARCHIVE")break}});
+ button("Run selected",()=>{if(!queueRunning&&select.value)run(select.value)});
+ button("Run queue",async()=>{if(busy||queueRunning)return;queueRunning=true;stop=false;try{const rows=await send({type:"LIST"});for(const j of rows.filter(j=>j.status==="QUEUED")){if(stop)break;await run(j.id);const after=(await send({type:"LIST"})).find(x=>x.id===j.id);if(after?.status!=="DOWNLOADED_PENDING_ARCHIVE")break}}catch(e){say(e.message)}finally{queueRunning=false}});
  button("Stop after current",()=>{stop=true;say("Stop requested; no next submission")});
  button("Inspect controls",()=>{const info={credit:deep("#credit-status").filter(visible).map(e=>e.textContent.trim()),controls:deep("sp-picker,select,[role=combobox]").filter(visible).map(e=>({label:e.getAttribute("aria-label")||e.getAttribute("label"),testid:e.getAttribute("data-testid"),values:values(e)})).slice(0,40),batchCount:cards().length};say(JSON.stringify(info,null,2))});
  refresh().catch(e=>say(e.message));
