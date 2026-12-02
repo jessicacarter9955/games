@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "2Night Firefly Bridge V2",
+  "version": "0.2.0",
+  "description": "Selected-model Firefly UI automation and private archive receipts",
+  "permissions": [
+    "storage",
+    "downloads"
+  ],
+  "host_permissions": [
+    "https://firefly.adobe.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://firefly.adobe.com/*"
+      ],
+      "js": [
+        "core.js",
+        "session-runner.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://jessicacarter9955.github.io/games/reskinner/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": [
+        "core.js",
+        "relay.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
