@@ -62,7 +62,7 @@ export function archive(input){
  for(let attempt=0;attempt<2;attempt++){
   const head=get(api+"/git/ref/heads/"+branch).object.sha;
   const catalog=readCatalog(head),next=catalogWith(catalog,record);
-  if(!next){const f=get(api+"/contents/"+recordPath+"?ref="+head);const stored=JSON.parse(Buffer.from(f.content,"base64").toString("utf8"));if(stored.output?.sha256!==record.output.sha256||stored.jobId!==record.jobId)throw Error("Existing receipt differs");return {already:true,commit:head,path:recordPath}}
+  if(!next){const f=get(api+"/contents/"+recordPath+"?ref="+head);const stored=JSON.parse(Buffer.from(f.content,"base64").toString("utf8"));if(JSON.stringify(stored)!==JSON.stringify(record))throw Error("Existing receipt differs");return {already:true,commit:head,path:recordPath}}
   const baseTree=get(api+"/git/commits/"+head).tree.sha;
   const media=blob(bytes.toString("base64"),"base64"),rec=blob(JSON.stringify(record,null,2)+"\n"),idx=blob(JSON.stringify(next,null,2)+"\n");
   const tree=post(api+"/git/trees",{base_tree:baseTree,tree:[[record.output.path,media],[recordPath,rec],["creative/catalog.json",idx]].map(([path,sha])=>({path,mode:"100644",type:"blob",sha}))}).sha;
