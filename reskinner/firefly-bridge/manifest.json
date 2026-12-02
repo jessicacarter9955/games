@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "2Night Firefly Bridge",
+  "version": "0.1.0",
+  "description": "Local image/video job queue and manual Firefly handoff",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://jessicacarter9955.github.io/games/reskinner/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": [
+        "core.js",
+        "relay.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
