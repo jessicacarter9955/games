@@ -63,7 +63,7 @@
   while(Date.now()-start<limit){
    if(alerts().length)throw Error("Provider reported error: "+alerts()[0]);
    const p=pending();sawBusy=sawBusy||p;
-   const fresh=cards().filter(c=>{const s=signature(c,j.kind);return s&&s.split("|").every(k=>!before.keys.has(k))&&!before.signatures.has(s)});
+   const fresh=cards().filter(c=>{const s=signature(c,j.kind);return s&&!before.nodes.has(c)&&s.split("|").every(k=>!before.keys.has(k))&&!before.signatures.has(s)});
    if(fresh.length===1){const c=fresh[0],s=signature(c,j.kind);stable=s===last?stable+1:0;last=s;
     const loading=deep('[aria-busy="true"],sp-progress-circle,sp-progress-bar,[role="progressbar"]',c).some(visible);
     if(sawBusy&&!p&&!loading&&stable>=4&&Date.now()-start>5000)return c;
@@ -82,8 +82,8 @@
   for(const [k,v] of fields(j)){if(stop)throw Error("Stopped before submit");await setField(k,v)}
   await uploadRefs(j);fill(j);await sleep(500);verifyFields(j);if(promptControl().value!==j.prompt)throw Error("Prompt changed");
   const b=gen();if(stop||!enabled(b)||pending())throw Error("Generate not ready");
-  const before={signatures:new Set(cards().map(c=>signature(c,j.kind))),keys:new Set(cards().flatMap(c=>media(c,j.kind).map(mediaKey)))};
-  await send({type:"STATUS",id,stage:"SUBMIT_INTENT; no auto retry"});verifyFields(j);assertFree();if(promptControl().value!==j.prompt||pending()||!enabled(b)||gen()!==b||stop)throw Error("UI changed before submit");
+  const before={nodes:new Set(cards()),signatures:new Set(cards().map(c=>signature(c,j.kind))),keys:new Set(cards().flatMap(c=>deep(j.kind==="video"?"video":"img",c).map(mediaKey)).filter(Boolean))};
+  verifyFields(j);const creditText=assertFree();await send({type:"SUBMIT_EVIDENCE",id,creditText,fields:Object.fromEntries(fields(j))});verifyFields(j);assertFree();if(promptControl().value!==j.prompt||pending()||!enabled(b)||gen()!==b||stop)throw Error("UI changed before submit");
   b.click();say("Generation submitted · waiting for a unique new result");
   const card=await waitResult(j,before);await send({type:"STATUS",id,stage:"Downloading verified new result"});const n=await collect(j,card);
   await send({type:"END",id,ok:true});say("Downloaded "+n+" outputs + archive receipts. GitHub uploader will catalog them.");
