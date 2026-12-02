@@ -1,0 +1,17 @@
+{
+  "status": "CANDIDATE_NOT_LIVE_VERIFIED",
+  "sourceCommit": "c9909398cfeed994a96ca2c2d1d661f42b8f08f5",
+  "checksPassed": 42,
+  "checksTotal": 42,
+  "method": "Exact fetched source; syntax checks (Node uploader body after ESM wrappers stripped), pure validation and mocked Chrome job/lease/download/receipt lifecycle; URL, storage, downloads, encoder are fixtures.",
+  "notTested": [
+    "Authenticated Firefly DOM or real generation",
+    "Real provider entitlement",
+    "Actual downloaded full-resolution bytes",
+    "Node uploader self-test on exact runtime",
+    "GitHub binary upload and remote archive readback",
+    "Video UI",
+    "Reskinner live browser"
+  ],
+  "scope": "No paid call, no scheduler, no new media."
+}

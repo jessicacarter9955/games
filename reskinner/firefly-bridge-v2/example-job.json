@@ -1,0 +1,18 @@
+{
+  "id": "example-original-button-001",
+  "kind": "image",
+  "prompt": "Create an original glossy yellow game button, centered, no lettering, simple silhouette, transparent background if supported.",
+  "model": "GPT Image 2.6",
+  "ratio": "1:1",
+  "resolution": "2K",
+  "quality": "High",
+  "refs": [],
+  "rightsConfirmed": true,
+  "target": {
+    "gameId": "example",
+    "path": "ui/button.png",
+    "version": "original-concept-01",
+    "assetId": "example-button",
+    "screenId": "menu"
+  }
+}
