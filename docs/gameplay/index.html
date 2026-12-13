@@ -1,0 +1,58 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Game Factory • Partite originali</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1017;color:#f6f7fb;font:15px/1.5 system-ui,sans-serif;--g:#b6f567;--m:#acb6c8}main{max-width:1550px;margin:auto;padding:20px 3.5vw}header,.row,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.row{justify-content:space-between}header{padding:4px 0 20px;border-bottom:1px solid #2a303d;font-weight:800;letter-spacing:1.9px;font-size:13px}header b{color:var(--g)}small,p,header span{color:var(--m);letter-spacing:0;font-weight:400}h1{font-size:clamp(28px,3vw,44px);letter-spacing:-1.6px;margin:12px 0}h2{font-size:18px;margin:0}section{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,26%);gap:24px}button,a,input,select{font:inherit}button,.btn,select{cursor:pointer;background:#202733;color:white;border:1px solid #343c4b;border-radius:10px;padding:10px 14px;text-decoration:none;font-weight:600}button:hover,.btn:hover{border-color:var(--g)}a{color:var(--g)}.primary{color:#11200a;background:var(--g)}.screen{aspect-ratio:16/9;min-height:210px;background:#050609;border-radius:14px;overflow:hidden}iframe,video{width:100%;height:100%;border:0;display:block}.list{display:grid;gap:6px;max-height:70vh;overflow:auto;padding-right:4px}.list button{display:flex;align-items:center;gap:12px;padding:7px;text-align:left;background:#171c26}.list button.active{border-color:var(--g);background:#212e24}.list img{width:30%;max-width:100px;border-radius:6px;aspect-ratio:16/9;object-fit:cover}.list small{display:block;font-size:12px}aside .row{margin-bottom:14px}.tools{margin:15px 0}#parts button{font-size:13px;padding:8px}#parts button.active{color:var(--g);border-color:var(--g)}#caption{margin-top:12px;color:#c5cfdf}details{margin-top:16px;border-top:1px solid #343c4b;padding:16px 0}summary{cursor:pointer}#viewer.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}#right{display:none}.pair #right{display:block}input{max-width:100%}#state{color:#ffce90;font-size:14px}#chapters a{font-size:13px;margin:4px 9px 4px 0;display:inline-block}footer{margin:16px 0;color:var(--m);font-size:13px}
+@media(max-width:900px){section{display:block}.list{max-height:none;grid-template-columns:repeat(auto-fit,minmax(265px,1fr))}#viewer.pair{display:block}aside{margin-top:18px}main{padding:15px}.tools{gap:7px}button,.btn{font-size:14px}}
+</style></head><body><main>
+<header><b>▶　GAME FACTORY</b><span>10 giochi　/　23 video</span></header>
+<div class="row"><h1 id="title">Gameplay originali</h1><a class="btn primary" target="_blank" rel="noopener" id="external">Guarda su YouTube ↗</a></div>
+<section><article>
+<div id="viewer"><div><div class="screen" id="original"></div><div id="caption"></div></div><div id="right"><div class="screen"><video controls playsinline muted id="candidate"></video></div><p>Versione locale · <span id="filename"></span></p></div></div>
+<div class="tools" id="parts"></div><div id="chapters"></div><div id="state" role="status"></div>
+<div class="tools"><button id="prev">← Precedente</button><button id="next">Video successivo →</button><label><input id="auto" type="checkbox" checked> Passa al video successivo</label></div>
+<details><summary>Confronta con una registrazione della nostra versione</summary>
+<p>Seleziona un video locale dello stesso gioco. Resta nel dispositivo. I lettori sono indipendenti e puoi mettere in pausa ciascuno sul momento desiderato.</p>
+<input id="file" type="file" accept="video/*"><div class="tools"><button id="both">Avvia entrambi</button><button id="stop">Pausa</button><button id="clear">Solo originale</button></div></details>
+</article><aside><div class="row"><h2>Partite originali</h2><select id="group" aria-label="Categoria"><option>Tutti</option><option>Arcade</option><option>.io</option></select></div><div class="list" id="list"></div></aside></section>
+<footer>Filmati dei rispettivi autori. Titoli e durate dichiarate derivano dalle descrizioni. Alcune registrazioni sono montate o provengono da versioni mobili. La durata del lettore compare quando disponibile. Nessun accesso richiesto dalla pagina.</footer>
+</main><script>
+const games=[["paper", "Paper.io 2", ".io", ["HNvL65L79HM", "Conquista del 100% della mappa", "Tifo"], ["zUgWpsMPehc", "Partita mobile · episodio 102", "Zrueger Gameplay"], ["UJE5tVyCgXU", "Partita mobile · episodio 177", "Zrueger Gameplay"]], ["tap", "Tap-Tap Shots", "Arcade", ["92rAV58cMJA", "Oltre 100 punti su CrazyGames", "ZeemsTeam"], ["qG0znJ6LFLM", "Sfida al record personale", "FireGaming"], ["OsPMzcfZAKk", "Sessione su CrazyGames", "AuraTime CEO"]], ["smash", "Smash Karts", ".io", ["T9LoT_beG28", "Quattro mappe · 1 h 49 min dichiarati", "Lucas Smash Karts"], ["JqegYp9E9zQ", "13 round · 42 min", "Lucas Smash Karts"]], ["slice", "Slice Master", "Arcade", ["SM-cchZnt24", "Livelli 1–24 · raccolta", "MarbleVibes"], ["Ghw1rO9WYSg", "Partita su CrazyGames", "LIM THENG SHEN"]], ["royale", "Cubes 2048 Royale", ".io", ["hMXXT-0Q8pE", "Partita in modalità Royale", "LastHeroesGameplays"], ["Cmo3mBSyDEk", "Estratto ufficiale", "CrazyGames"]], ["cubes", "Cubes 2048.io", ".io", ["PhfAc8BoWs4", "Oltre un milione di punti", "NeoRandom"], ["qBDqYd2nEBw", "Crescita e fusione dei cubi", "Takobond"]], ["holey", "Holey.io Battle Royale", ".io", ["v7ZiWV3qqus", "Vittoria su CrazyGames", "Darren Smith"], ["tnIh_Db52wA", "Partita su CrazyGames", "Leon D. Kendy"]], ["tile", "Tile Jumper 3D", "Arcade", ["INarVdY-ndI", "Bounce · Super Fast", "MatthewZero"], ["yjMEhQ0LkHo", "Crazy Mood · Super Fast", "MatthewZero"], ["jVhBOU5jndQ", "Let’s Dance · Super Fast", "MatthewZero"]], ["helix", "Helix Jump", "Arcade", ["mBuJhbjYbJk", "Percorso mobile · parte 1", "Game Boy"], ["EILqIvGMzAk", "Sessione di gioco · Voodoo", "MoGa"]], ["hole", "Hole.io", ".io", ["8gi6iRUfEQM", "Partita in città · mobile", "Pocket GameplayZ"], ["QE-_jDTyuKA", "Tutorial e crescita in città", "Adarsh Toons"]]];
+const el=id=>document.getElementById(id),flat=games.flatMap(([id,title,group,...videos])=>videos.map(([key,label,author],i)=>({id,title,group,key,label,author,i})))
+const link=v=>'https://www.youtube.com/watch?v='+v.key
+let advance=false,current,player,ready=false,api=false,localURL,seq=0
+function button(parent,text,action,active){let b=document.createElement('button');b.textContent=text;b.onclick=action;b.className=active?'active':'';el(parent).append(b);return b}
+function nav(v){let h='#'+v.id+'-'+(v.i+1);if(location.hash===h)show();else location.hash=h}
+function jump(step){let all=flat.filter(x=>el('group').value==='Tutti'||x.group===el('group').value);let j=all.indexOf(current);nav(all[(j+step+all.length)%all.length])}
+function list(){
+ el('list').replaceChildren()
+ for(let [id,title,group,...videos] of games){
+ if(el('group').value!=='Tutti'&&el('group').value!==group)continue
+ let b=button('list','',()=>nav(flat.find(x=>x.id===id)),id===current.id)
+ let img=document.createElement('img');img.alt='';img.src='https://i.ytimg.com/vi/'+videos[0][0]+'/mqdefault.jpg'
+ let s=document.createElement('span');s.textContent=title;let sub=document.createElement('small');sub.textContent=group+' · '+videos.length+' video';s.append(sub);b.append(img,s)
+ }}
+function clearLocal(){el('candidate').pause();el('candidate').removeAttribute('src');el('candidate').load();if(localURL)URL.revokeObjectURL(localURL);localURL=null;el('viewer').className='';el('file').value=''}
+function connect(){
+ if(!api)return
+ let n=seq
+ player=new YT.Player('yt',{events:{onReady:e=>{if(n!==seq)return;ready=true;if(advance){advance=false;e.target.playVideo()}el('state').textContent='';let t=Math.round(e.target.getDuration());if(t>0)el('caption').textContent+=' · '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')},
+ onError:()=>{if(n===seq)el('state').textContent='Video non riproducibile qui. Usa Guarda su YouTube o scegli un altro filmato.'},
+ onStateChange:e=>{if(n===seq&&e.data===0&&el('auto').checked&&!localURL){advance=true;jump(1)}}}})
+}
+function show(){
+ let v=flat.find(x=>location.hash==='#'+x.id+'-'+(x.i+1))||flat[0];if(current?.id!==v.id)clearLocal()
+ if(el('group').value!=='Tutti'&&el('group').value!==v.group)el('group').value='Tutti'
+ current=v;list();seq++;ready=false;if(player?.destroy)player.destroy();player=null
+ el('external').href=link(v);el('title').textContent=v.title;el('caption').textContent=v.author+' · '+v.label;el('state').textContent=''
+ let f=document.createElement('iframe');f.id='yt';f.title=v.title+' · '+v.label;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin'
+ f.src='https://www.youtube-nocookie.com/embed/'+v.key+'?enablejsapi=1&playsinline=1&rel=0'+(location.protocol==='https:'?'&origin='+encodeURIComponent(location.origin):'')
+ el('original').replaceChildren(f);connect();el('parts').replaceChildren();el('chapters').replaceChildren()
+ flat.filter(x=>x.id===v.id).forEach(x=>button('parts',x.label,()=>nav(x),x===v))
+ if(v.key==='JqegYp9E9zQ')[0,160,358,557,755,954,1152,1350,1550,1748,1946,2145,2343].forEach((t,i)=>{let a=document.createElement('a');a.textContent='Round '+(i+1);a.href=link(v)+'&t='+t+'s';a.target='_blank';a.rel='noopener';el('chapters').append(a)})
+ window.scrollTo(0,0)
+}
+el('prev').onclick=()=>jump(-1);el('next').onclick=()=>jump(1);el('group').onchange=()=>{let x=el('group').value;if(x!=='Tutti'&&current.group!==x)nav(flat.find(v=>v.group===x));else list()}
+el('file').onchange=e=>{let f=e.target.files[0];if(!f)return;clearLocal();localURL=URL.createObjectURL(f);el('candidate').src=localURL;el('viewer').className='pair';el('filename').textContent=f.name}
+el('clear').onclick=clearLocal;el('stop').onclick=()=>{if(ready)player.pauseVideo();el('candidate').pause()}
+el('both').onclick=()=>{if(!localURL||!ready){el('state').textContent='Servono il video locale e il lettore YouTube attivo.';return}player.playVideo();el('candidate').play().catch(()=>{el('state').textContent='Controlla il formato del video locale.'})}
+window.onhashchange=show;window.onYouTubeIframeAPIReady=()=>{api=true;connect()};show()
+</script><script async src="https://www.youtube.com/iframe_api"></script></body></html>
