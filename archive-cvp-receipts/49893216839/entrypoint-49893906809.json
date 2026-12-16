@@ -1,0 +1,1935 @@
+{
+  "archives": [
+    {
+      "candidate_count": 3,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 8,
+          "missing_script_or_frame_refs": 0,
+          "path": "cdn.mergecakegame.com/html5/cg/game.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "cdn.mergecakegame.com/html5/cg/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/piece-of-cake-merge-and-bake/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "PieceOfCakeMerge.zip",
+      "sha256": "0391a5f4e8166c2a96c4fc5204e12bca4a057630895e1f4c3f0a9c30f12fe85d",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 3,
+      "candidates": [
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "block-puzzle-master.game-files.crazygames.com/unity/unity2020/block-puzzle-master.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/block-puzzle-master/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "servedby.flashtalking.com/imp/8/225407;11305504;208;xml;DV360;DV360FY24AcrobatDemandGenPSPAudExCOMUNITYMadeCustomerStory30USDSKVID1920x1080DTWA/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "block-puzzle-master.zip",
+      "sha256": "80a4b89d2bcf98bb160f6396fef9d15db6a10933b45ed851d39ef402b4641dcb",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 6,
+      "candidates": [
+        {
+          "inline_scripts": 4,
+          "matched_script_or_frame_refs": 4,
+          "missing_script_or_frame_refs": 0,
+          "path": "block-tour-kfz.game-files.crazygames.com/block-tour-kfz/32/index.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 4,
+          "missing_script_or_frame_refs": 0,
+          "path": "s0.2mdn.net/sadbundle/7343022572071550976/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "enduser.adsrvr.org/enduser/pie/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/block-tour-kfz/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "s0.2mdn.net/creatives/assets/5581857/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "servedby.flashtalking.com/imp/8/225407;10799287;208;xml;DV360;DV360FY24AcrobatDemandGenPSPInMarketHeroSizzle30sUSDSKVID1920x1080DTWA/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "blocks-and-that'it.zip",
+      "sha256": "9be3a85265ac90691af376c38027ebd8de8db051664a185440ee9a415a31e56b",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 4,
+      "candidates": [
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "d.agkn.com/pixel/10690/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "enduser.adsrvr.org/enduser/pie/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "enduser.adsrvr.org/enduser/vast/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/car-out-jam-parking-puzzle/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "carout.zip",
+      "sha256": "314df09d7131627cef28f5808e1eeec92d4d394023223ab2c92ed9adf17711aa",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 3,
+      "candidates": [
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 1,
+          "missing_script_or_frame_refs": 0,
+          "path": "color-water-sort-3d.game-files.crazygames.com/color-water-sort-3d/10/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "enduser.adsrvr.org/enduser/pie/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/color-water-sort-3d/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "color-water-sort-3d.zip",
+      "sha256": "20e483d0a01bdd19d2eb6a7331acf3a22f18ea20b4309633e06eff7bb719a9a2",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 8,
+      "candidates": [
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "bpi.rtactivate.com/tag/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "d.agkn.com/pixel/10690/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "d.agkn.com/pixel/2611/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/park-town/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "rtb-csync.smartadserver.com/redir/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "rtd-tm.everesttech.net/upi/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "servedby.flashtalking.com/imp/1/225407;11279336;201;gifimpid;AdobeAdCloud;AdcloudFY24AcrobatDemandGenPSPAudExEVClickView72Stylize30USDSKVID1920x1080DTWA/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "servedby.flashtalking.com/imp/8/225407;11279336;208;xml;AdobeAdCloud;AdcloudFY24AcrobatDemandGenPSPAudExEVClickView72Stylize30USDSKVID1920x1080DTWA/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "complex-merge-3-park-town.zip",
+      "sha256": "8fd45931e0a7e4ef46f00f4ea77fd35bc1faf2ad045f339ea240b8ffff192d82",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 5,
+      "candidates": [
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 1,
+          "missing_script_or_frame_refs": 0,
+          "path": "cut-the-rope-ebx.game-files.crazygames.com/cut-the-rope-ebx/7/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "enduser.adsrvr.org/enduser/pie/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/cut-the-rope-ebx/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "s.ad.smaato.net/c/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "servedby.flashtalking.com/imp/8/225407;11305504;208;xml;DV360;DV360FY24AcrobatDemandGenPSPAudExCOMUNITYMadeCustomerStory30USDSKVID1920x1080DTWA/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "cuttherope.zip",
+      "sha256": "0e9cfc590cd20d1e785a3cc0a0920252b05c3fe59ec9989a81d50664d75ab8a0",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 8,
+      "candidates": [
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 4,
+          "missing_script_or_frame_refs": 0,
+          "path": "s0.2mdn.net/sadbundle/5631162132461518848/index.html"
+        },
+        {
+          "inline_scripts": 13,
+          "matched_script_or_frame_refs": 1,
+          "missing_script_or_frame_refs": 0,
+          "path": "s0.2mdn.net/sadbundle/11818936981171372324/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "config.uca.cloud.unity3d.com/index.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "drop-merge-the-numbers.game-files.crazygames.com/gameframe/up-aps/aps-script-1.4.21.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "drop-merge-the-numbers.game-files.crazygames.com/unity/unity2020/drop-merge-the-numbers.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "enduser.adsrvr.org/enduser/pie/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/drop-merge-the-numbers/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "s0.2mdn.net/creatives/assets/5581857/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "drop-merge-numbers.zip",
+      "sha256": "7a92218c3040b0de1bd7600f94e2fadbf0a1ecf905d7f3e1aa3b6c74d51208ac",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 8,
+      "candidates": [
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 4,
+          "missing_script_or_frame_refs": 0,
+          "path": "s0.2mdn.net/sadbundle/5631162132461518848/index.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 4,
+          "missing_script_or_frame_refs": 0,
+          "path": "s0.2mdn.net/sadbundle/7343022572071550976/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "enduser.adsrvr.org/enduser/pie/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "enduser.adsrvr.org/enduser/vast/index.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "find-it---find-the-differences.game-files.crazygames.com/gameframe/up-aps/aps-script-1.4.21.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "find-it---find-the-differences.game-files.crazygames.com/unity/unity2020/find-it---find-the-differences.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/find-it---find-the-differences/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "s0.2mdn.net/creatives/assets/5581857/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "find-differences.zip",
+      "sha256": "dcd014661c8613a3d9cb36f2fbdd97f454f906c3bf4adc9fad0c5bcea8176155",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 3,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/nut-sort-build-the-city/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "s0.2mdn.net/sadbundle/17689663635418448520/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "servedby.flashtalking.com/imp/8/225291;7892207;201;jsappend;DV360;DV360FY24AcrobatCTXInMarketHighReachUSDSKBAN728x90/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "find-the-cow(cat).zip",
+      "sha256": "133ea6b99f0df7ebeee943c065363127384e5b6cf2a121af77128974149c5b57",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 5,
+      "candidates": [
+        {
+          "inline_scripts": 2,
+          "matched_script_or_frame_refs": 4,
+          "missing_script_or_frame_refs": 0,
+          "path": "goods-triple-match-3d.game-files.crazygames.com/goods-triple-match-3d/15/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "d.agkn.com/pixel/10690/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/goods-triple-match-3d/index.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "goods-triple-match-3d.game-files.crazygames.com/gameframe/up-aps/aps-script-1.4.21.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "servedby.flashtalking.com/imp/8/225407;11305503;208;xml;DV360;DV360FY24AcrobatDemandGenPSPInMarketCOMUNITYMadeCustomerStory30USDSKVID1920x1080DTWA/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "goodstriplematch.zip",
+      "sha256": "004b21ab05c792e36db1edc0176154a2ce47091208a365a55fc4437a83622bac",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 3,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/hexa-sort/index.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "hexa-sort.game-files.crazygames.com/unity/unity2020/hexa-sort.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "servedby.flashtalking.com/imp/8/225407;11338785;208;xml;DV360;DV360FY24AcrobatDemandGenPSPBroadIndustryCOMUNITYMadeCustomerStory30USDSKVID1920x1080DTWA/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "hexasort.zip",
+      "sha256": "51d96f23490cea7e5754874cacec7c32d83430f1f1dde66c82ca61a4e6028879",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 3,
+      "candidates": [
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 2,
+          "missing_script_or_frame_refs": 0,
+          "path": "hexa-stack.game-files.crazygames.com/hexa-stack/59/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "arttrk.com/pixel/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/hexa-stack/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "hexastack.zip",
+      "sha256": "8bfcddde942a06644548bfc4fb6091e846adeea39faec60e60370817511b1592",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/home-design---decorate-house/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "t1.richaudience.com/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "home-design-decorate.zip",
+      "sha256": "69635f9b9d519a3be4f298fadb16f72b8449040a030c280bd6cbd51fbe7f1003",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 4,
+      "candidates": [
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "enduser.adsrvr.org/enduser/pie/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/jewel-academy/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "s0.2mdn.net/sadbundle/18380005462574226845/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "s0.2mdn.net/sadbundle/3611548474887779904/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "jewel academy.zip",
+      "sha256": "a20dbf7065daa5de497835ecbfb64a195593edb896cc23eeafedecc821808ea5",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/jigpic-solitaire/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "jigpic-solitaire.zip",
+      "sha256": "ee39184eecf8bd8b5f50cc336520384149ad6eab23c34425a7023b9b19c4c940",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/lava-and-aqua/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "servedby.flashtalking.com/imp/8/225407;11279314;208;xml;DV360;DV360FY24AcrobatDemandGenPSPMarketing72Stylize30USDSKVID1920x1080DTWA/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "lavaoraqua.zip",
+      "sha256": "9e446f87b502866a78d1f2d31e068c14ed60325378233cb098c3bc83eab6ecd6",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/mahjongg-solitaire/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "mahjongg.zip",
+      "sha256": "8856f8f1028acbafedbd5be2bf18fd921985bb173b28d8372f9dfcf2ab5ba65b",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 3,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/nuts-puzzle-sort-by-color/index.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "nuts-puzzle-sort-by-color.game-files.crazygames.com/gameframe/up-aps/aps-script-1.4.21.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "servedby.flashtalking.com/imp/8/225407;11279312;208;xml;DV360;DV360FY24AcrobatDemandGenPSPDocTypeKeywords72Stylize30USDSKVID1920x1080DTWA/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "nuts-puzzle-sort-by-color.zip",
+      "sha256": "99464379c4d934463758097d504ba4cedfe6fc5a92141750768e4b9d6ec3748a",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 4,
+      "candidates": [
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "enduser.adsrvr.org/enduser/pie/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/pixel-blast/index.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "pixel-blast.game-files.crazygames.com/unity/unity2020/pixel-blast.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "servedby.flashtalking.com/imp/8/225407;11305503;208;xml;DV360;DV360FY24AcrobatDemandGenPSPInMarketCOMUNITYMadeCustomerStory30USDSKVID1920x1080DTWA/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "pixelblast.zip",
+      "sha256": "5c6daf60639ce9404bc8e69c801ca81f48a3b2897089c3eaf157becf7af265c8",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/sandtrix/index.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "sandtrix.game-files.crazygames.com/gameframe/up-aps/aps-script-1.4.21.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "sandtrix.zip",
+      "sha256": "f6365adbfb58e220356e7611e4d74996ea6c91f386036c344a2cf131007c62c3",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 8,
+      "candidates": [
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "azenduser.adsrvr.org/enduser/pie/index.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "azhtml5.adsrvr.org/thetradedesk-ads-html5/yr818qr/4mlo7id/1vl0pxqc/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "c1.adform.net/serving/cookie/match/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "enduser.adsrvr.org/enduser/pie/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/twisted-tangle-nmt/index.html"
+        },
+        {
+          "inline_scripts": 2,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "html5.adsrvr.org/rvqb0ju/g3c7i1k/cyqrt5r5nr/index.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "twisted-tangle-nmt.game-files.crazygames.com/gameframe/up-aps/aps-script-1.4.21.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "twisted-tangle-nmt.game-files.crazygames.com/unity/unity2020/twisted-tangle-nmt.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "twistedtangle.zip",
+      "sha256": "9ed54b7bf4a1476e4a06d3293dfbae38ec3dcb6d491d52d2e04c3fd26b49764a",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 9,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 2,
+          "missing_script_or_frame_refs": 0,
+          "path": "s0.2mdn.net/sadbundle/18039564377943953654/300x250/index.html"
+        },
+        {
+          "inline_scripts": 20,
+          "matched_script_or_frame_refs": 1,
+          "missing_script_or_frame_refs": 0,
+          "path": "s0.2mdn.net/sadbundle/5399491108276587579/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "csync.loopme.me/index.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "cups---water-sort-puzzle.game-files.crazygames.com/gameframe/up-aps/aps-script-1.4.21.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "cups---water-sort-puzzle.game-files.crazygames.com/unity/unity2020/cups---water-sort-puzzle.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "enduser.adsrvr.org/enduser/pie/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/cups---water-sort-puzzle/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "servedby.flashtalking.com/imp/8/225407;11259200;208;xml;DV360;DV360FY24AcrobatDemandGenPSPInMarketGenPod20USDSKVID1920x1080DTWA/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "watersort.zip",
+      "sha256": "991f4275341aaeaca54de03266c8ab8fa394e491cc3ff6b80ea41ac0e972fcf3",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/what-s-the-difference-online/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "what-s-the-difference-online.zip",
+      "sha256": "b2bd68ed28e8c14de6f73219d8dbc36f6e0b942edde0df2a8bf2f59b001470ea",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/crocword/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "Word games/crocwords.zip",
+      "sha256": "798335bc962b957950d639eff0820bce8e21f69544b7584a0f2fba299b362ac6",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "dsp-cookie.adfarm1.adition.com/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/death-note-type/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "Word games/deathnotetype.zip",
+      "sha256": "ba1a131e4123a3471942aa99605a72be3d90101562dbdcdc284cbbb6743a584a",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/hangman-cfc/index.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "hangman-cfc.game-files.crazygames.com/gameframe/up-aps/aps-script-1.4.21.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "Word games/hangman.zip",
+      "sha256": "55267c89f783245021f8199481117a1583943a2e2792d42bfbf8b34de581d25f",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/kitty-scramble/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "Word games/kittyscramble.zip",
+      "sha256": "e01c77d3a16bee16f50550b559d5657d820edeb91f772f377b9433c593dcceb6",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 10,
+      "candidates": [
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "c1.adform.net/serving/cookie/match/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "dmp.adform.net/serving/cookie/match/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "dsp.adfarm1.adition.com/cookie/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/word-wipe/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "server.seadform.net/serving/cookie/sync/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "track.adform.net/adfscript/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "track.adform.net/adfserve/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "track.adform.net/csimpr/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "Word games/word-wipe.zip",
+      "sha256": "0cefa6cdb54ec00db3b756ee0ac0dc6a8556304116c91f277ca2e4a0e98dedd1",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "enduser.adsrvr.org/enduser/pie/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/worldguessr/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "Word games/wordguesser.zip",
+      "sha256": "95d9c642433a6f5e1af2358b37dc4f0ce418869c0f157bfcad4b0a21bf314a52",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/wording/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "Word games/wording.zip",
+      "sha256": "bb3eaf00a2e8ed2e772f2dbb7d3fda693365ae76f64518b4e6d2d4f315da2082",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 6,
+      "candidates": [
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 1,
+          "missing_script_or_frame_refs": 0,
+          "path": "wordmeister.game-files.crazygames.com/wordmeister/6/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/wordmeister/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "track.adform.net/adfscript/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "track.adform.net/adfserve/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "track.adform.net/csimpr/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "track.adform.net/serving/unload/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "Word games/wordmeister.zip",
+      "sha256": "13eb50f90013d41e8fc11cbcdd17924cf3852c3aecb54e872a4fb94cb1b0a2d8",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 5,
+      "candidates": [
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 2,
+          "missing_script_or_frame_refs": 0,
+          "path": "eu.adventori.com/creatives/disneyland-paris/300x250/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "enduser.adsrvr.org/enduser/pie/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/words-of-wonders/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "rtb-csync.smartadserver.com/redir/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "sales.disneylandparis.com/v/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "Word games/wordofwonders.zip",
+      "sha256": "826c16c7e6b606461abdc4f0615cd1b50c15840f766077611aa5efc0027e8f98",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 5,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/word-search-lyg/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "track.adform.net/adfscript/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "track.adform.net/adfserve/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "track.adform.net/csimpr/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "track.adform.net/serving/unload/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "Word games/wordsearchlyg.zip",
+      "sha256": "52a39d39fff604c27cb71f2fb9fa5e5c51d00306ee4afa3c1c111580f69b40ff",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/classic-card-games-collection/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "cards/classic card games collection.zip",
+      "sha256": "daac7b43700620c5edabafaa44b8f7000468fedc87b9864468da516ec29470dd",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "inline_scripts": 2,
+          "matched_script_or_frame_refs": 2,
+          "missing_script_or_frame_refs": 0,
+          "path": "domino-duel-uit.game-files.crazygames.com/domino-duel-uit/239/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/domino-duel-uit/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "cards/dominoduel.zip",
+      "sha256": "6fc8191dc64695b512c0a262f18e481f3c55c95a6b476ae9ffaa2f59ac530ec6",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/duo-with-friends/index.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 3,
+          "path": "duowfriends.eu/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "cards/duowithfriends.zip",
+      "sha256": "b173b648a39453968ebd1adf1236244f02dcc762bfe982929e0f213f7e5c23ed",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/foono-online-multiplayer-card-game/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "cards/four-uno.zip",
+      "sha256": "2ca2728ad15430ef4ad052ed657818387ae9d46b2f0012d5be9c59b7a5449085",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 3,
+      "candidates": [
+        {
+          "inline_scripts": 2,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.cdn.famobi.com/html5games/g/gin-rummy-plus/v290/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/gin-rummy-online/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "pro.ip-api.com/json/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "cards/ginrummyonline.zip",
+      "sha256": "4f973c4cbb8cd73a3d1be5631cebaece647b45c7c1c2d150324d049853c20864",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 4,
+      "candidates": [
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 1,
+          "missing_script_or_frame_refs": 0,
+          "path": "hearts-classic.game-files.crazygames.com/hearts-classic/2/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/hearts-classic/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "servedby.flashtalking.com/imp/1/335759;11266281;201;jsappend;23680;11266281/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "servedby.flashtalking.com/state/11266281;6528645;0;271;DD8622E8-CEA9-BE62-B958-835F51E91C34/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "cards/hearts-classic.zip",
+      "sha256": "c52a8e0953b9c1453fff4c9661a88ef7a3beecbc3880381e313e09bf1904f42a",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/kings-and-queens-solitaire-tripeaks/index.html"
+        },
+        {
+          "inline_scripts": 2,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 3,
+          "path": "tripeaks.cleverappssg.com/publish/html5/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "cards/kingsqueensolitairetripeaks.zip",
+      "sha256": "a9723d79bfab33cd58e4353e8db01a3189b8f2df303f7a059d45851337a8df64",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 2,
+          "missing_script_or_frame_refs": 0,
+          "path": "las-vegas-poker.game-files.crazygames.com/las-vegas-poker/9/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/las-vegas-poker/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "cards/las vegas poker.zip",
+      "sha256": "9eb522882c206da25047d31017a56c6ee62c9beef6922be1ddfe1859991df679",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 3,
+      "candidates": [
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 2,
+          "missing_script_or_frame_refs": 0,
+          "path": "social-solitaire.game-files.crazygames.com/social-solitaire/8/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/social-solitaire/index.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "social-solitaire.game-files.crazygames.com/gameframe/up-aps/aps-script-1.4.21.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "cards/social solitaire.zip",
+      "sha256": "9f694fd7228d5f04c1e22191ff5f4ca21bedc19df511d5de8274887c7d78a0f5",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/spades/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "cards/spades.zip",
+      "sha256": "f536c2b80403d703a20071f888af19fc664cbed5653ae6d980a578f276dae650",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/spider-solitaire-fuw/index.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "spider-solitaire-fuw.game-files.crazygames.com/unity/unity2020/spider-solitaire-fuw.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "cards/spider solitaire.zip",
+      "sha256": "a1fbcab67b9e9bd4e50c91fccb14000258a8d656b6f058f5ae174276514ee668",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/agario/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "io games/agario.zip",
+      "sha256": "337922513cde6ba84f33780cbdddbde0dc24aeb878f4d3b93916c2a175235c91",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 3,
+      "candidates": [
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 1,
+          "missing_script_or_frame_refs": 0,
+          "path": "cubes-2048-io.game-files.crazygames.com/cubes-2048-io/19/index.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "cubes-2048-io.game-files.crazygames.com/gameframe/up-aps/aps-script-1.4.21.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/cubes-2048-io/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "io games/cubes2048.zip",
+      "sha256": "148eaad839f8e1061c9f00678da6c151b296d156ef3f15226277196492251896",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 4,
+      "candidates": [
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 2,
+          "missing_script_or_frame_refs": 0,
+          "path": "cubes-2048-royale.game-files.crazygames.com/cubes-2048-royale/57/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "connect.facebook.net/app_config/json/636849820705211/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/cubes-2048-royale/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 1,
+          "path": "connect.facebook.net/en_US/bundle/sdk.js/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "io games/cubes2048royale.zip",
+      "sha256": "76ddad2553c01335197df3458f741e447b11cea88adb727312b1b2b0884c06d1",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "inline_scripts": 5,
+          "matched_script_or_frame_refs": 2,
+          "missing_script_or_frame_refs": 1,
+          "path": "diep.io/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/diepio/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "io games/diepio.zip",
+      "sha256": "01f8783bc380a06abf73c8c4cf5b460c0d8c9878663ff7f2c3d18fefa320287a",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "enduser.adsrvr.org/enduser/pie/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/evowarsio/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "io games/evowarsio.zip",
+      "sha256": "de8643927d052f8aa23a2660414d42177b66a05d8a13e7a4ad0513971039f60a",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/gulper-io/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "io games/gulper.io.zip",
+      "sha256": "2503d287708c0393d2ce69d87837c32a545c61ad075f1aa542409dc2a6bf02ee",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/hexanaut-io/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "io games/hexanaut.io.zip",
+      "sha256": "5e39abbc0d1b1f2202791700f8995b04c80f812a6f62a9512e4777b60cdc36b3",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 3,
+      "candidates": [
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 2,
+          "missing_script_or_frame_refs": 0,
+          "path": "holey-io-battle-royale.game-files.crazygames.com/holey-io-battle-royale/7/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/holey-io-battle-royale/index.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "holey-io-battle-royale.game-files.crazygames.com/gameframe/up-aps/aps-script-1.4.21.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "io games/holey.zip",
+      "sha256": "b2acc02e35224f5b76975a2d89093b9a3f9caf30782b0f6b641fa3c9d50a3869",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/paper-io-2/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "io games/paperio.zip",
+      "sha256": "8f636e7968118c2c7c924006bcdfe1b37aa2037699feb25f21858ea395e4b6a4",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/snake-io/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "io games/snake.io.zip",
+      "sha256": "bdc309545da610b960f61c2e0496379f93c8d58deb8bcb9513e26301b4637091",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 2,
+          "missing_script_or_frame_refs": 0,
+          "path": "survev.io/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/survev/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "io games/survev.zip",
+      "sha256": "2922acc44fd76e39fb284a881c8d72f8545383c95cdbe920a60cc7505ac0d011",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "inline_scripts": 4,
+          "matched_script_or_frame_refs": 7,
+          "missing_script_or_frame_refs": 1,
+          "path": "crazygames.tileman.io/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/tileman-io/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "io games/tileman.zip",
+      "sha256": "918721b25e4a076fca8a5e863a92be6f99e1fdacd6053133f0999dc183deec4f",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/uno-online/index.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "uno-online.game-files.crazygames.com/gameframe/up-aps/aps-script-1.4.21.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "io games/uno-online.zip",
+      "sha256": "b14ef7ae6c6c3c7972e4d388aa53af7dc6729121b4f84098e44528e262330513",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 3,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/google-feud/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "onetag-sys.com/match/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "sync.richaudience.com/e231bbbe91d9e7e900144b910bfcc7d7/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "trivia/googlefeud.zip",
+      "sha256": "459df21b4580fb322f133068b5bc37ba7dc672a1bb348fd1d2437343df28dede",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 4,
+      "candidates": [
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 1,
+          "missing_script_or_frame_refs": 0,
+          "path": "guess-their-answer.game-files.crazygames.com/guess-their-answer/13/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/guess-their-answer/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "s.ad.smaato.net/c/index.html"
+        },
+        {
+          "inline_scripts": 0,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "sync.richaudience.com/e231bbbe91d9e7e900144b910bfcc7d7/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "trivia/guesstheiranswers.zip",
+      "sha256": "0af5c6412b9e7a67bc01a8ea9a67cce678d57c0250fcd378ba11928cb60d7c4c",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/logo-quiz-game-world-trivia/index.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "logo-quiz-game-world-trivia.game-files.crazygames.com/gameframe/up-aps/aps-script-1.4.21.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "trivia/logoquizgamewordtrivia.zip",
+      "sha256": "762bce5ccf8ee0b1c51b57a1e3d0d45ed6eebfe0a75155a11f979f78bda69c51",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 3,
+      "candidates": [
+        {
+          "inline_scripts": 17,
+          "matched_script_or_frame_refs": 3,
+          "missing_script_or_frame_refs": 0,
+          "path": "html.stackadapt.com/iubenda/iubenda_001_112024_Q1_Published/Animated+-+IT+Retargeting/Responsive/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/memebattle-what-s-that-meme/index.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "memebattle-what-s-that-meme.game-files.crazygames.com/unity/unity2020/memebattle-what-s-that-meme.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "trivia/memebattle.zip",
+      "sha256": "44811c8f2c258569638cf73bab249279ec0057ee4a0237490fe9d7e47a20df9f",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "inline_scripts": 16,
+          "matched_script_or_frame_refs": 3,
+          "missing_script_or_frame_refs": 0,
+          "path": "html.stackadapt.com/iubenda/Iubenda_002_022026_Q1_Published/Animated+-+IT+Retargeting/Responsive/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/millionaire-quiz/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "trivia/millionarequiz.zip",
+      "sha256": "cbfb5954803fd37c77755365bd8727a60d9739f35fb5f4502ffaf165f1f96ae6",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "inline_scripts": 5,
+          "matched_script_or_frame_refs": 1,
+          "missing_script_or_frame_refs": 2,
+          "path": "openguessr.com/index.html"
+        },
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/openguessr/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "trivia/openguesser.zip",
+      "sha256": "65d0aba692d853cb22846f601a33024a41bb00ada49c19bb19fff18b17303d1e",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/paint-the-flag/index.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "paint-the-flag.game-files.crazygames.com/gameframe/up-aps/aps-script-1.4.21.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "trivia/paint the flag.zip",
+      "sha256": "449fbe5c36d1f1b4b70f22ab0185494dfead8a58a5cfc6ce78bedd4b875d592f",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 3,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/soccer-europe-quiz/index.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "soccer-europe-quiz.game-files.crazygames.com/gameframe/up-aps/aps-script-1.4.21.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "soccer-europe-quiz.game-files.crazygames.com/unity/unity2020/soccer-europe-quiz.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "trivia/soccereuropequiz.zip",
+      "sha256": "798809d8e9cd147af0b7ff4ca90d44a200323e78852e55e7b6c406bc223d53f4",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/tot-or-trivia/index.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "tot-or-trivia.game-files.crazygames.com/gameframe/up-aps/aps-script-1.4.21.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "trivia/tot or trivia.zip",
+      "sha256": "a89e09e55dd84ef37ca802814dfc7e52cfc4467ef632353ca542340e199ce08d",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/trivia-crack/index.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "trivia/triviacrack.zip",
+      "sha256": "0db42486a879e59e33f1edbd3c5039e98dd67dc0da929f3a9f230f1dbfb41090",
+      "status": "STATIC_CANDIDATE_FOUND"
+    },
+    {
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "inline_scripts": 3,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "games.crazygames.com/en_US/world-geography-flags-and-capitals/index.html"
+        },
+        {
+          "inline_scripts": 1,
+          "matched_script_or_frame_refs": 0,
+          "missing_script_or_frame_refs": 0,
+          "path": "world-geography-flags-and-capitals.game-files.crazygames.com/gameframe/up-aps/aps-script-1.4.21.html"
+        }
+      ],
+      "certified": false,
+      "gameplay": "NOT_RUN",
+      "path": "trivia/www.crazygaword geo flags and capitals.com.zip",
+      "sha256": "8066bf577dc792ba908ce626e272d35749b9e237a79f629e16d84fbfae916d8f",
+      "status": "STATIC_CANDIDATE_FOUND"
+    }
+  ],
+  "counts": {
+    "audited": 69,
+    "candidate_found": 69,
+    "certified": 0,
+    "gameplay_verified": 0
+  },
+  "run_id": "49893906809",
+  "scope": "STATIC_ENTRYPOINT_AUDIT_ONLY",
+  "source_head": "707c015afd3ed0f0b080ab0893cf62c3631aff7e",
+  "source_receipt_blob": "597d599a367d03b914bed9468fe150de0b409231",
+  "source_run": "49893216839"
+}
