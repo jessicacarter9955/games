@@ -1,0 +1,140 @@
+{
+  "archives": [
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/cards/classic%20card%20games%20collection.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "dc19c62a9a34a9ab4ce7057f03932d048a0dba9a",
+      "listed_bytes": 4958721,
+      "path": "cards/classic card games collection.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.444,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/cards/dominoduel.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "342f880dc58c34eb4302459742aa47ea07b81f47",
+      "listed_bytes": 10930112,
+      "path": "cards/dominoduel.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.37,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/cards/duowithfriends.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "fed544f2496910c48c7b67115a16422f09ef2084",
+      "listed_bytes": 5024584,
+      "path": "cards/duowithfriends.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.393,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/cards/four-uno.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "29b5ba02cf6b7c223f85a9a6983cba4c218584f5",
+      "listed_bytes": 4993061,
+      "path": "cards/four-uno.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.294,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/cards/ginrummyonline.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "43d8c5c6e0fa75c08bda0fc3593feae6c9a457df",
+      "listed_bytes": 5141284,
+      "path": "cards/ginrummyonline.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.287,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/cards/hearts-classic.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "9ee9b98112ca32a7683e04b1de489f145ca9d859",
+      "listed_bytes": 7520887,
+      "path": "cards/hearts-classic.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.365,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/cards/kingsqueensolitairetripeaks.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "1924ac3b0bf48c7615af0511b8f61c8078e470d5",
+      "listed_bytes": 5135355,
+      "path": "cards/kingsqueensolitairetripeaks.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.321,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/cards/las%20vegas%20poker.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "02ccf9731c4c4a1de86212b9247d6ee8d5f59262",
+      "listed_bytes": 17731790,
+      "path": "cards/las vegas poker.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.414,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/cards/social%20solitaire.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "4d272df4c426c7392ac9204eeed6162cc6ee905b",
+      "listed_bytes": 5351901,
+      "path": "cards/social solitaire.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.371,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/cards/spades.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "a46a41b9154386af59eb4cc60746d789fa690900",
+      "listed_bytes": 4754425,
+      "path": "cards/spades.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.319,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/cards/spider%20solitaire.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "d84ccc59feb67f36838ef9f4291715f83f777adb",
+      "listed_bytes": 4844125,
+      "path": "cards/spider solitaire.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.335,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    }
+  ],
+  "group": "cards",
+  "head": "a91a66a4212e6449d8d8c18e39301be6e9c3d3b7",
+  "run_id": "49763940832",
+  "scope": "ZIP_INTEGRITY_ONLY"
+}
