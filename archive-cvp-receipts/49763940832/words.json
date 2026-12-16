@@ -1,0 +1,128 @@
+{
+  "archives": [
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/Word%20games/crocwords.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "6da0224cd029f1dce0ab0a34f3b204a4799eef20",
+      "listed_bytes": 5147775,
+      "path": "Word games/crocwords.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.359,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/Word%20games/deathnotetype.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "9c4f5138cd0f6039babd1a6bf616cb28d677820a",
+      "listed_bytes": 5863849,
+      "path": "Word games/deathnotetype.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.39,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/Word%20games/hangman.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "a2ab6b16a9e1ff6c527c7bd461093e47fe0c16ed",
+      "listed_bytes": 5171107,
+      "path": "Word games/hangman.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.375,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/Word%20games/kittyscramble.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "a7f3a7de956e7d87c50f3498b9e15c3b7cb73539",
+      "listed_bytes": 5096794,
+      "path": "Word games/kittyscramble.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.294,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/Word%20games/word-wipe.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "0c7aa1011a71a8437529fdb951edbd5d0a661b75",
+      "listed_bytes": 6968178,
+      "path": "Word games/word-wipe.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.322,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/Word%20games/wordguesser.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "ca10946ec460a5cc6ed61213825bb1531431b739",
+      "listed_bytes": 5740565,
+      "path": "Word games/wordguesser.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.252,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/Word%20games/wording.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "a85c923d7e2239728f99b96617e911ccde4b9601",
+      "listed_bytes": 5300873,
+      "path": "Word games/wording.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.26,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/Word%20games/wordmeister.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "541e50582550ebf1dcb10844e7e014725dfd49ca",
+      "listed_bytes": 7409199,
+      "path": "Word games/wordmeister.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.29,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/Word%20games/wordofwonders.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "a5d118a9ab3b092db94d8d8f00b4ab0156557bb6",
+      "listed_bytes": 18007182,
+      "path": "Word games/wordofwonders.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.278,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/Word%20games/wordsearchlyg.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "f9660b364d04bfd5a1a20f52fa034b12dae4074d",
+      "listed_bytes": 11002647,
+      "path": "Word games/wordsearchlyg.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.337,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    }
+  ],
+  "group": "words",
+  "head": "a91a66a4212e6449d8d8c18e39301be6e9c3d3b7",
+  "run_id": "49763940832",
+  "scope": "ZIP_INTEGRITY_ONLY"
+}
