@@ -1,0 +1,140 @@
+{
+  "archives": [
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/trivia/googlefeud.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "f0e1b6289dd9e77ed39acdc669e4dd01341ddaac",
+      "listed_bytes": 6042093,
+      "path": "trivia/googlefeud.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.416,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/trivia/guesstheiranswers.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "897c994f9aa049548c98392cc7250a021f6bca19",
+      "listed_bytes": 11168768,
+      "path": "trivia/guesstheiranswers.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.403,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/trivia/logoquizgamewordtrivia.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "0c29764a996b6c7ed80166729839cd99cb6c2b35",
+      "listed_bytes": 5087011,
+      "path": "trivia/logoquizgamewordtrivia.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.356,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/trivia/memebattle.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "2b74802c888b973dcaa6378155302be6d67bfc62",
+      "listed_bytes": 5150386,
+      "path": "trivia/memebattle.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.338,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/trivia/millionarequiz.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "a4c4426fd1bb8b302e4d72d90a754d655dbf1970",
+      "listed_bytes": 7369871,
+      "path": "trivia/millionarequiz.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.344,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/trivia/openguesser.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "06ccf691f2accffa82789514b432acf1023cde8f",
+      "listed_bytes": 8484525,
+      "path": "trivia/openguesser.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.363,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/trivia/paint%20the%20flag.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "dc3456120f9d64dbf90b50170c1b0a092a9a1140",
+      "listed_bytes": 5240715,
+      "path": "trivia/paint the flag.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.33,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/trivia/soccereuropequiz.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "6cbea6e059f3f602ade95228e86957fc450a21c9",
+      "listed_bytes": 6112547,
+      "path": "trivia/soccereuropequiz.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.348,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/trivia/tot%20or%20trivia.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "48f9c9a555b97b772ace868703d7fb7293a53e84",
+      "listed_bytes": 4829756,
+      "path": "trivia/tot or trivia.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.411,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/trivia/triviacrack.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "d5297b9c1ae467c7aebe74d2fd2aa15482a42e7f",
+      "listed_bytes": 6053622,
+      "path": "trivia/triviacrack.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.301,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    },
+    {
+      "certified": false,
+      "error": "Command '['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/jessicacarter9955/games/contents/trivia/www.crazygaword%20geo%20flags%20and%20capitals.com.zip?ref=a91a66a4212e6449d8d8c18e39301be6e9c3d3b7']' returned non-zero exit status 1.",
+      "gameplay": "NOT_RUN",
+      "git_blob": "1d1dd069788079e2037c1620ae9ea5daa85b3361",
+      "listed_bytes": 5326433,
+      "path": "trivia/www.crazygaword geo flags and capitals.com.zip",
+      "reference_identity": "UNVERIFIED",
+      "rights": "UNVERIFIED",
+      "seconds": 0.352,
+      "status": "ARCHIVE_QUALIFICATION_BLOCKED"
+    }
+  ],
+  "group": "trivia",
+  "head": "a91a66a4212e6449d8d8c18e39301be6e9c3d3b7",
+  "run_id": "49763940832",
+  "scope": "ZIP_INTEGRITY_ONLY"
+}
