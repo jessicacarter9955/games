@@ -1,0 +1,41 @@
+name: CVP static entrypoint audit successor
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cvp-entrypoint-audit.yml']
+  workflow_run:
+    workflows: ['CVP archive inventory']
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  audit:
+    if: >-
+      github.run_attempt == 1 && (github.event_name == 'push' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    concurrency:
+      group: cvp-entrypoint-audit
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /scripts/cvp_entrypoint_audit.py
+            /*.zip
+            /Word games/*.zip
+            /cards/*.zip
+            /io games/*.zip
+            /trivia/*.zip
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Validate source receipt, hash each archive and inspect static entrypoints
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CVP_SOURCE_RUN: ${{ github.event.workflow_run.id || '49893216839' }}
+          CVP_SOURCE_HEAD: ${{ github.event.workflow_run.head_sha || '707c015afd3ed0f0b080ab0893cf62c3631aff7e' }}
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/cvp_entrypoint_audit.py
+          python3 scripts/cvp_entrypoint_audit.py
