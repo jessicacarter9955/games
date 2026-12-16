@@ -26,7 +26,11 @@ def verify(f):
     t=time.monotonic();p=f["path"];d={"path":p,"git_blob":f["sha"],"listed_bytes":f["size"],"rights":"UNVERIFIED","reference_identity":"UNVERIFIED","gameplay":"NOT_RUN","certified":False}
     try:
         assert 0<f["size"]<=100*1024*1024,"SIZE_LIMIT"
-        b=gh("-H","Accept: application/vnd.github.raw+json",f"repos/{repo}/contents/{quote(p,safe='/')}?ref={head}")
+        # Same-repository authenticated sparse checkout hydrates the selected ZIP blobs.
+        # No private Contents API raw-media negotiation or cross-repository token is needed.
+        path=pathlib.Path(p)
+        assert not path.is_symlink() and path.is_file(),"CHECKOUT_BLOB_MISSING"
+        b=path.read_bytes()
         assert len(b)==f["size"],"SIZE_MISMATCH"
         assert hashlib.sha1(f"blob {len(b)}\0".encode()+b).hexdigest()==f["sha"],"GIT_BLOB_MISMATCH"
         d["sha256"]=hashlib.sha256(b).hexdigest()
@@ -57,7 +61,18 @@ if group=="aggregate":
     assert len({x["path"] for x in rows})==len(rows)
     doc={"scope":"ZIP_INTEGRITY_ONLY","run_id":rid,"head":head,"group":group,"archives":rows,"counts":{"listed":len(rows),"integrity_verified":sum(x["status"]=="ZIP_INTEGRITY_VERIFIED_NOT_GAMEPLAY" for x in rows),"certified":0},"bytes":sum(x["listed_bytes"] for x in rows)}
 else:
-    files=[f for f in meta(groups[group]) if f["type"]=="file" and f["name"].lower().endswith(".zip")]
+    # Enumerate exactly the pinned tree rather than asking the Contents API for bytes.
+    assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()==head,"CHECKOUT_HEAD_MISMATCH"
+    directory=groups[group]
+    tree=head+(":"+directory if directory else "")
+    files=[]
+    for row in subprocess.check_output(["git","ls-tree","-z","-l",tree]).split(b"\0"):
+        if not row:continue
+        info,name=row.split(b"\t",1);mode,kind,sha,size=info.decode().split()
+        name=name.decode("utf-8")
+        if kind=="blob" and name.lower().endswith(".zip"):
+            files.append({"path":directory+"/"+name if directory else name,"sha":sha,"size":int(size)})
+    assert files,"EMPTY_ARCHIVE_GROUP"
     rows=[verify(f) for f in files]
     doc={"scope":"ZIP_INTEGRITY_ONLY","run_id":rid,"head":head,"group":group,"archives":rows}
 print("RECEIPT",persist(f"archive-cvp-receipts/{rid}/{group}.json",doc))

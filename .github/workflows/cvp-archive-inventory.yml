@@ -18,13 +18,25 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [root, words, cards, io, trivia]
+        include:
+          - group: root
+            pattern: '/*.zip'
+          - group: words
+            pattern: '/Word games/*.zip'
+          - group: cards
+            pattern: '/cards/*.zip'
+          - group: io
+            pattern: '/io games/*.zip'
+          - group: trivia
+            pattern: '/trivia/*.zip'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: scripts/cvp_archive_inventory.py
+          sparse-checkout: |
+            /scripts/cvp_archive_inventory.py
+            ${{ matrix.pattern }}
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: Verify tracked ZIPs and save private Git receipt
