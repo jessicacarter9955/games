@@ -1,0 +1,49 @@
+name: CVP archive inventory
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '*.zip'
+      - '**/*.zip'
+      - 'scripts/cvp_archive_inventory.py'
+      - '.github/workflows/cvp-archive-inventory.yml'
+permissions:
+  contents: write
+concurrency:
+  group: cvp-archive-inventory
+  cancel-in-progress: false
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [root, words, cards, io, trivia]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/cvp_archive_inventory.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Verify tracked ZIPs and save private Git receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CVP_GROUP: ${{ matrix.group }}
+        run: python3 scripts/cvp_archive_inventory.py
+  aggregate:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/cvp_archive_inventory.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Validate and aggregate all group receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CVP_GROUP: aggregate
+        run: python3 scripts/cvp_archive_inventory.py
