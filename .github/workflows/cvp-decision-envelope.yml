@@ -1,0 +1,54 @@
+name: CVP decision envelope successor
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cvp-decision-envelope.yml']
+  workflow_run:
+    workflows: ['CVP bounded runtime diagnostics']
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cvp-decision-envelope-${{ github.event.workflow_run.id || '49954073375' }}
+  cancel-in-progress: false
+jobs:
+  envelope:
+    if: >-
+      github.run_attempt == 1 && (github.event_name == 'push' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    env:
+      SOURCE: ${{ github.event.workflow_run.id || '49954073375' }}
+    steps:
+      - name: Confirm verified causal source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE" > "$RUNNER_TEMP/source.json"
+          python3 -c 'import json,os; r=json.load(open(os.environ["RUNNER_TEMP"]+"/source.json")); assert r["conclusion"]=="success" and r["head_branch"]=="main" and r["path"]==".github/workflows/cvp-runtime-diagnostics.yml"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE/jobs" --jq '.jobs[] | select(.name=="verify" and .conclusion=="success") | .id' | grep -Ex '[0-9]+'
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: /scripts/cvp_decision_envelope.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: runtime-diagnostics-aggregate
+          run-id: ${{ env.SOURCE }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/cvp-receipt
+      - name: Test fail-closed GLM adapter and produce live-source envelope
+        run: |
+          set -euo pipefail
+          python3 scripts/cvp_decision_envelope.py -v
+          python3 scripts/cvp_decision_envelope.py --receipt "$RUNNER_TEMP/cvp-receipt/report.json" "$SOURCE" "$RUNNER_TEMP/cvp-envelope.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cvp-decision-envelope
+          path: ${{ runner.temp }}/cvp-envelope.json
+          retention-days: 7
+          if-no-files-found: error
