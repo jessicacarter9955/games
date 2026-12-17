@@ -1,0 +1,81 @@
+name: CVP bounded runtime diagnostics
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cvp-runtime-diagnostics.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  smoke:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    concurrency:
+      group: cvp-runtime-diagnostics
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /scripts/cvp_runtime_diagnostics.py
+            /*.zip
+            /Word games/*.zip
+            /cards/*.zip
+            /io games/*.zip
+            /trivia/*.zip
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Verify completed queue and authenticate bootstrap receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/cvp-results"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/49953779813" --jq .conclusion | grep -Fx success
+          gh api "repos/$GITHUB_REPOSITORY/contents/archive-cvp-receipts/49893216839/bootstrap-49951975011.json?ref=77da7b2c85965fae4825727bf4a07b69d52d2974" > "$RUNNER_TEMP/receipt.json"
+          python3 -c 'import json,base64,os,hashlib,pathlib; p=pathlib.Path(os.environ["RUNNER_TEMP"]); r=json.loads((p/"receipt.json").read_text()); b=base64.b64decode(r["content"]); assert hashlib.sha1(f"blob {len(b)}\0".encode()+b).hexdigest()=="454311803e347a77e891ade61851e7cc6c26eb71"; (p/"cvp-results/input.json").write_bytes(b)'
+      - name: Prepare bounded offline browser image
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/cvp-docker"
+          printf '%s\n' 'FROM mcr.microsoft.com/playwright/python:v1.66.0-noble' 'RUN pip install --no-cache-dir --only-binary=:all: playwright==1.66.0' > "$RUNNER_TEMP/cvp-docker/Dockerfile"
+          docker build --tag cvp-offline:1.66.0 "$RUNNER_TEMP/cvp-docker"
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,nosuid,nodev,size=256m -e HOME=/tmp cvp-offline:1.66.0 python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(headless=True); print("CVP_BROWSER_PREFLIGHT_PASS",b.version); b.close(); p.stop()'
+      - name: Run archive code isolated without network or secrets
+        run: |
+          set -euo pipefail
+          chmod 777 "$RUNNER_TEMP/cvp-results"
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 512 --memory 6g --cpus 3 --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,nosuid,nodev,size=2g --shm-size 1g -e HOME=/tmp -e CVP_RUN_ID="$GITHUB_RUN_ID" -v "$GITHUB_WORKSPACE:/archives:ro" -v "$RUNNER_TEMP/cvp-results:/results:rw" cvp-offline:1.66.0 python /archives/scripts/cvp_runtime_diagnostics.py
+          test -s "$RUNNER_TEMP/cvp-results/report.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runtime-diagnostics-aggregate
+          path: ${{ runner.temp }}/cvp-results/report.json
+          retention-days: 7
+          if-no-files-found: error
+  verify:
+    needs: smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: runtime-diagnostics-aggregate
+      - name: Validate aggregate and publish next bounded queue in job receipt
+        run: |
+          python3 - <<'PY'
+          import json,os
+          r=json.load(open("report.json"))
+          assert r["scope"]=="RUNTIME_DIAGNOSTIC_AGGREGATE_ONLY" and r["source_run"]=="49951975011" and r["predecessor"]=="49953779813" and r["run_id"]==os.environ["GITHUB_RUN_ID"]
+          assert r["tested"]==10 and r["gameplay_verified"]==r["certified"]==0 and sum(r["counts"].values())==10
+          assert sum(r["missing_classes"].values())==r["request_classes"].get("missing",0)
+          assert sum(r["error_classes"].values())<=r["page_errors"]
+          assert r["diagnostic_failures"]==0
+          queue=[]
+          if r["missing_classes"].get("UNIQUE_CASE_MISMATCH",0):queue.append("VERIFY_CASE_PATH_MAPPING")
+          if r["missing_classes"].get("UNIQUE_BASENAME_CANDIDATE",0):queue.append("AUDIT_CANDIDATE_PATHS_NO_AUTO_ALIAS")
+          if r["missing_classes"].get("NOT_FOUND_IN_HOST_ARCHIVE",0):queue.append("AUTHORIZED_SOURCE_INVENTORY")
+          if r["error_classes"]:queue.append("ENGINE_DIAGNOSTIC_REVIEW")
+          print("CVP_DIAGNOSTICS_VERIFIED",json.dumps({"report":r,"next_candidates":queue,"glm_dispatch_authorized":False,"certified":False}),flush=True)
+          PY
