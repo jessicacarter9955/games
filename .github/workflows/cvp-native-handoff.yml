@@ -1,0 +1,86 @@
+name: CVP native completion handoff
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cvp-native-handoff.yml']
+  workflow_run:
+    workflows: ['CVP isolated interaction successor']
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cvp-native-handoff-${{ github.event.workflow_run.id || '49957241545' }}
+  cancel-in-progress: false
+jobs:
+  state:
+    if: >-
+      github.run_attempt == 1 && (github.event_name == 'push' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    env:
+      SOURCE: ${{ github.event.workflow_run.id || '49957241545' }}
+    steps:
+      - name: Confirm independent predecessor QA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE" > "$RUNNER_TEMP/source.json"
+          python3 -c 'import json,os; r=json.load(open(os.environ["RUNNER_TEMP"]+"/source.json")); assert r["conclusion"]=="success" and r["head_branch"]=="main" and r["path"]==".github/workflows/cvp-interaction-probe.yml"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE/jobs" --jq '.jobs[] | select(.name=="verify" and .conclusion=="success") | .id' | grep -Ex '[0-9]+'
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: /scripts/cvp_terminal_state.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: interaction-probe-aggregate
+          run-id: ${{ env.SOURCE }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/receipt
+      - name: Verify and serialize immutable decision boundary
+        run: |
+          python3 scripts/cvp_terminal_state.py -v
+          python3 scripts/cvp_terminal_state.py --receipt "$RUNNER_TEMP/receipt/report.json" "$SOURCE" "$RUNNER_TEMP/handoff.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-handoff
+          path: ${{ runner.temp }}/handoff.json
+          retention-days: 7
+          if-no-files-found: error
+  persist:
+    needs: state
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    permissions:
+      contents: write
+      actions: read
+    env:
+      SOURCE: ${{ github.event.workflow_run.id || '49957241545' }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-handoff
+      - name: Persist aggregate exactly once, without private evidence
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,hashlib,base64,os,subprocess
+          b=open("handoff.json","rb").read();d=json.loads(b);s=d["data"];rid=os.environ["SOURCE"]
+          assert set(s)=={"schema","scope","source_run","source_digest","counts","input_observations","certified","route","hold_reasons","no_repeat_source","dispatch_gpu"}
+          assert s["scope"]=="PUBLIC_AGGREGATE_HANDOFF_ONLY" and s["source_run"]==rid and s["certified"]==0 and s["dispatch_gpu"] is False
+          assert hashlib.sha256(json.dumps(s,sort_keys=True,separators=(",",":"),allow_nan=False).encode()).hexdigest()==d["digest"]
+          path="repos/"+os.environ["GITHUB_REPOSITORY"]+"/contents/archive-cvp-receipts/49893216839/handoff-"+rid+".json"
+          q=subprocess.run(["gh","api",path+"?ref=cvp/archive-state"],capture_output=True,text=True)
+          if q.returncode==0:
+              old=json.loads(q.stdout);assert json.loads(base64.b64decode(old["content"]))==d
+              print("CVP_HANDOFF_ALREADY_PERSISTED",d["digest"]);raise SystemExit(0)
+          if "404" not in q.stderr:raise RuntimeError("STATE_READ_FAILED")
+          body=json.dumps({"branch":"cvp/archive-state","message":"CVP aggregate handoff "+rid,"content":base64.b64encode(b).decode()})
+          subprocess.run(["gh","api","--method","PUT",path,"--input","-"],input=body,text=True,stdout=subprocess.DEVNULL,check=True)
+          print("CVP_HANDOFF_PERSISTED",d["digest"],flush=True)
+          PY
