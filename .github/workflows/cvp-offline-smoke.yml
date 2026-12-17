@@ -1,0 +1,77 @@
+name: CVP isolated offline bootstrap pilot
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cvp-offline-smoke.yml']
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    concurrency:
+      group: cvp-offline-smoke
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /scripts/cvp_offline_smoke.py
+            /*.zip
+            /Word games/*.zip
+            /cards/*.zip
+            /io games/*.zip
+            /trivia/*.zip
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Fetch and authenticate completed readiness receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/cvp-results"
+          gh api "repos/$GITHUB_REPOSITORY/contents/archive-cvp-receipts/49893216839/readiness-49949671408.json?ref=b10d20a48618210b1047c38776b8cc9874097ead" > "$RUNNER_TEMP/receipt.json"
+          python3 -c 'import json,base64,os,hashlib,pathlib; p=pathlib.Path(os.environ["RUNNER_TEMP"]); r=json.loads((p/"receipt.json").read_text()); b=base64.b64decode(r["content"]); assert hashlib.sha1(f"blob {len(b)}\0".encode()+b).hexdigest()=="de0bcb975f4dc94e5b0503341b70711c1ea1b656"; (p/"cvp-results/input.json").write_bytes(b)'
+      - name: Prepare bounded offline browser image
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/cvp-docker"
+          printf '%s\n' 'FROM mcr.microsoft.com/playwright/python:v1.51.1-noble' 'RUN pip install --no-cache-dir playwright==1.51.1' > "$RUNNER_TEMP/cvp-docker/Dockerfile"
+          docker build --tag cvp-offline:1.51.1 "$RUNNER_TEMP/cvp-docker"
+      - name: Run archive code isolated without network or secrets
+        run: |
+          set -euo pipefail
+          chmod 777 "$RUNNER_TEMP/cvp-results"
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 512 --memory 6g --cpus 3 --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,nosuid,nodev,size=2g --shm-size 1g -e HOME=/tmp -e CVP_RUN_ID="$GITHUB_RUN_ID" -v "$GITHUB_WORKSPACE:/archives:ro" -v "$RUNNER_TEMP/cvp-results:/results:rw" cvp-offline:1.51.1 python /archives/scripts/cvp_offline_smoke.py
+          test -s "$RUNNER_TEMP/cvp-results/report.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-bootstrap-receipt
+          path: ${{ runner.temp }}/cvp-results/report.json
+          retention-days: 7
+          if-no-files-found: error
+  persist:
+    needs: smoke
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: offline-bootstrap-receipt
+      - name: Validate receipt boundaries and persist private evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,base64,subprocess,os
+          b=open("report.json","rb").read();r=json.loads(b);rid=os.environ["GITHUB_RUN_ID"]
+          assert r["scope"]=="OFFLINE_BOOTSTRAP_SMOKE_ONLY" and r["run_id"]==rid and r["tested"]==16 and r["gameplay_verified"]==r["certified"]==0
+          assert len(r["archives"])==16 and all(x["certified"] is False and x["gameplay"]=="NOT_RUN" for x in r["archives"])
+          body=json.dumps({"branch":"cvp/archive-state","message":"CVP offline bootstrap receipt "+rid,"content":base64.b64encode(b).decode()})
+          p="repos/"+os.environ["GITHUB_REPOSITORY"]+"/contents/archive-cvp-receipts/49893216839/bootstrap-"+rid+".json"
+          subprocess.run(["gh","api","--method","PUT",p,"--input","-"],input=body,text=True,stdout=subprocess.DEVNULL,check=True)
+          print("CVP_BOOTSTRAP_PERSISTED",json.dumps(r["counts"]),flush=True)
+          PY
