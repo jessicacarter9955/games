@@ -1,0 +1,132 @@
+{
+  "scope": "WATCHDOG_DIAGNOSTIC_ONLY",
+  "source_run": "49951975011",
+  "source_blob": "454311803e347a77e891ade61851e7cc6c26eb71",
+  "counts": {
+    "tested": 16,
+    "surface": 6,
+    "incomplete": 10,
+    "page_errors": 104,
+    "missing_requests": 465,
+    "blocked_requests": 61,
+    "gameplay": 0,
+    "certified": 0
+  },
+  "rows": [
+    {
+      "path": "PieceOfCakeMerge.zip",
+      "status": "HTML_LOADED_INCOMPLETE",
+      "page_errors": 1,
+      "missing_requests": 0,
+      "blocked_requests": 20
+    },
+    {
+      "path": "blocks-and-that'it.zip",
+      "status": "BOOTSTRAP_SURFACE_OBSERVED",
+      "page_errors": 0,
+      "missing_requests": 33,
+      "blocked_requests": 2
+    },
+    {
+      "path": "color-water-sort-3d.zip",
+      "status": "HTML_LOADED_INCOMPLETE",
+      "page_errors": 0,
+      "missing_requests": 0,
+      "blocked_requests": 1
+    },
+    {
+      "path": "cuttherope.zip",
+      "status": "HTML_LOADED_INCOMPLETE",
+      "page_errors": 1,
+      "missing_requests": 0,
+      "blocked_requests": 2
+    },
+    {
+      "path": "goodstriplematch.zip",
+      "status": "HTML_LOADED_INCOMPLETE",
+      "page_errors": 1,
+      "missing_requests": 0,
+      "blocked_requests": 1
+    },
+    {
+      "path": "hexastack.zip",
+      "status": "HTML_LOADED_INCOMPLETE",
+      "page_errors": 1,
+      "missing_requests": 0,
+      "blocked_requests": 3
+    },
+    {
+      "path": "Word games/wordmeister.zip",
+      "status": "BOOTSTRAP_SURFACE_OBSERVED",
+      "page_errors": 0,
+      "missing_requests": 0,
+      "blocked_requests": 3
+    },
+    {
+      "path": "cards/dominoduel.zip",
+      "status": "HTML_LOADED_INCOMPLETE",
+      "page_errors": 1,
+      "missing_requests": 2,
+      "blocked_requests": 6
+    },
+    {
+      "path": "cards/hearts-classic.zip",
+      "status": "BOOTSTRAP_SURFACE_OBSERVED",
+      "page_errors": 0,
+      "missing_requests": 0,
+      "blocked_requests": 3
+    },
+    {
+      "path": "cards/las vegas poker.zip",
+      "status": "HTML_LOADED_INCOMPLETE",
+      "page_errors": 1,
+      "missing_requests": 0,
+      "blocked_requests": 1
+    },
+    {
+      "path": "cards/social solitaire.zip",
+      "status": "BOOTSTRAP_SURFACE_OBSERVED",
+      "page_errors": 0,
+      "missing_requests": 41,
+      "blocked_requests": 1
+    },
+    {
+      "path": "io games/cubes2048.zip",
+      "status": "BOOTSTRAP_SURFACE_OBSERVED",
+      "page_errors": 0,
+      "missing_requests": 0,
+      "blocked_requests": 1
+    },
+    {
+      "path": "io games/cubes2048royale.zip",
+      "status": "HTML_LOADED_INCOMPLETE",
+      "page_errors": 91,
+      "missing_requests": 0,
+      "blocked_requests": 8
+    },
+    {
+      "path": "io games/holey.zip",
+      "status": "BOOTSTRAP_SURFACE_OBSERVED",
+      "page_errors": 0,
+      "missing_requests": 0,
+      "blocked_requests": 3
+    },
+    {
+      "path": "io games/survev.zip",
+      "status": "HTML_LOADED_INCOMPLETE",
+      "page_errors": 6,
+      "missing_requests": 389,
+      "blocked_requests": 4
+    },
+    {
+      "path": "trivia/guesstheiranswers.zip",
+      "status": "HTML_LOADED_INCOMPLETE",
+      "page_errors": 1,
+      "missing_requests": 0,
+      "blocked_requests": 2
+    }
+  ],
+  "next_decision": "GLM_REQUIRED",
+  "gpu_dispatch": "HOLD_HARD_BUDGET_NOT_VERIFIED",
+  "no_promotion": true
+}
