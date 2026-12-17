@@ -36,14 +36,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/cvp-docker"
-          printf '%s\n' 'FROM python:3.11-slim-bookworm' 'ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright' 'RUN pip install --no-cache-dir playwright==1.51.1 && python -m playwright install --with-deps chromium && chmod -R a+rX /ms-playwright' > "$RUNNER_TEMP/cvp-docker/Dockerfile"
-          docker build --tag cvp-offline:1.51.1 "$RUNNER_TEMP/cvp-docker"
-          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,nosuid,nodev,size=256m -e HOME=/tmp cvp-offline:1.51.1 python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(headless=True); print("CVP_BROWSER_PREFLIGHT_PASS",b.version); b.close(); p.stop()'
+          printf '%s\n' 'FROM mcr.microsoft.com/playwright/python:v1.66.0-noble' 'RUN pip install --no-cache-dir --only-binary=:all: playwright==1.66.0' > "$RUNNER_TEMP/cvp-docker/Dockerfile"
+          docker build --tag cvp-offline:1.66.0 "$RUNNER_TEMP/cvp-docker"
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,nosuid,nodev,size=256m -e HOME=/tmp cvp-offline:1.66.0 python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(headless=True); print("CVP_BROWSER_PREFLIGHT_PASS",b.version); b.close(); p.stop()'
       - name: Run archive code isolated without network or secrets
         run: |
           set -euo pipefail
           chmod 777 "$RUNNER_TEMP/cvp-results"
-          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 512 --memory 6g --cpus 3 --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,nosuid,nodev,size=2g --shm-size 1g -e HOME=/tmp -e CVP_RUN_ID="$GITHUB_RUN_ID" -v "$GITHUB_WORKSPACE:/archives:ro" -v "$RUNNER_TEMP/cvp-results:/results:rw" cvp-offline:1.51.1 python /archives/scripts/cvp_offline_smoke.py
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 512 --memory 6g --cpus 3 --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,nosuid,nodev,size=2g --shm-size 1g -e HOME=/tmp -e CVP_RUN_ID="$GITHUB_RUN_ID" -v "$GITHUB_WORKSPACE:/archives:ro" -v "$RUNNER_TEMP/cvp-results:/results:rw" cvp-offline:1.66.0 python /archives/scripts/cvp_offline_smoke.py
           test -s "$RUNNER_TEMP/cvp-results/report.json"
       - uses: actions/upload-artifact@v4
         with:
