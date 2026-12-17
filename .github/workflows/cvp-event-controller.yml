@@ -1,5 +1,5 @@
 name: CVP native event controller
-run-name: CVP event ${{ inputs.stage || 'TRIAGE_BOOTSTRAP' }} source 49951975011
+run-name: CVP event ${{ inputs.stage || 'CHECK_STATIC_DEPENDENCIES' }} source 49951975011
 on:
   push:
     branches: [main]
@@ -17,17 +17,18 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: cvp-native-event-${{ inputs.stage || 'TRIAGE_BOOTSTRAP' }}
+  group: cvp-native-event-${{ inputs.stage || 'CHECK_STATIC_DEPENDENCIES' }}
   cancel-in-progress: false
 jobs:
   execute:
-    if: github.run_attempt == 1
+    if: >-
+      github.run_attempt == 1 && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'cvp: resume native event successor once from verified predecessor')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
       GH_TOKEN: ${{ github.token }}
-      STAGE: ${{ inputs.stage || 'TRIAGE_BOOTSTRAP' }}
-      PREDECESSOR: ${{ inputs.predecessor || '49951975011' }}
+      STAGE: ${{ inputs.stage || 'CHECK_STATIC_DEPENDENCIES' }}
+      PREDECESSOR: ${{ inputs.predecessor || '49953065029' }}
     steps:
       - name: Validate causal predecessor
         run: |
@@ -40,8 +41,9 @@ jobs:
             python3 -c 'import json,os; r=json.load(open(os.environ["RUNNER_TEMP"]+"/pred.json")); assert r["head_branch"]=="main" and r["display_title"]=="CVP event TRIAGE_BOOTSTRAP source 49951975011" and r["path"]==".github/workflows/cvp-event-controller.yml" and r["event"] in ("push","workflow_dispatch")'
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREDECESSOR/jobs" --jq '.jobs[] | select(.name=="execute" and .conclusion=="success") | .id' > "$RUNNER_TEMP/predjob"
             test -s "$RUNNER_TEMP/predjob"
-            gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$(cat "$RUNNER_TEMP/predjob")/logs" > "$RUNNER_TEMP/predlog"
-            grep -qE '^.*Z CVP_EVENT_TASK_VERIFIED .*"stage": "TRIAGE_BOOTSTRAP"' "$RUNNER_TEMP/predlog"
+            gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$(cat "$RUNNER_TEMP/predjob")" > "$RUNNER_TEMP/predstep.json"
+            python3 -c 'import json,os; j=json.load(open(os.environ["RUNNER_TEMP"]+"/predstep.json")); assert j["conclusion"]=="success" and any(s["name"]=="Independently re-read source and verify outcome" and s["conclusion"]=="success" for s in j["steps"])'
+            echo CVP_CAUSAL_PREDECESSOR_VERIFIED
           fi
       - uses: actions/checkout@v4
         with:
@@ -60,7 +62,7 @@ jobs:
         run: python3 scripts/cvp_event_controller.py "$STAGE" --verify
   successor:
     needs: execute
-    if: github.run_attempt == 1 && (github.event_name == 'push' || inputs.stage == 'TRIAGE_BOOTSTRAP')
+    if: github.run_attempt == 1 && inputs.stage == 'TRIAGE_BOOTSTRAP'
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     permissions:
