@@ -1,0 +1,53 @@
+name: CVP historical repair reuse successor
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cvp-historical-repair-reuse.yml']
+  workflow_run:
+    workflows: ['CVP existing source inventory successor']
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cvp-historical-repair-reuse
+  cancel-in-progress: false
+jobs:
+  reconcile:
+    if: >-
+      github.run_attempt == 1 && (github.event_name == 'push' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PREDECESSOR: ${{ github.event.workflow_run.id || '49956079258' }}
+    steps:
+      - name: Authenticate predecessor and bootstrap
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREDECESSOR" > "$RUNNER_TEMP/pred.json"
+          python3 -c 'import json,os; r=json.load(open(os.environ["RUNNER_TEMP"]+"/pred.json")); assert r["conclusion"]=="success" and r["head_branch"]=="main" and r["path"]==".github/workflows/cvp-source-inventory.yml"'
+          gh api "repos/$GITHUB_REPOSITORY/contents/archive-cvp-receipts/49893216839/bootstrap-49951975011.json?ref=77da7b2c85965fae4825727bf4a07b69d52d2974" > "$RUNNER_TEMP/receipt.json"
+          python3 -c 'import json,base64,os,hashlib,pathlib; p=pathlib.Path(os.environ["RUNNER_TEMP"]); r=json.loads((p/"receipt.json").read_text()); b=base64.b64decode(r["content"]); assert hashlib.sha1(f"blob {len(b)}\0".encode()+b).hexdigest()=="454311803e347a77e891ade61851e7cc6c26eb71"; (p/"bootstrap.json").write_bytes(b)'
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /scripts/cvp_reuse_historical_repairs.py
+            /trivia/guesstheiranswers.zip
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 4af7a340a87e4c76d7fec304c059f688f27cb6e7
+          path: historical
+          sparse-checkout: |
+            /reskinner/gameplay-qa/*.json
+            /scripts/repair_known_local_game_errors.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Compare old evidence and test exact repair applicability
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/cvp_reuse_historical_repairs.py
+          python3 scripts/cvp_reuse_historical_repairs.py "$RUNNER_TEMP/bootstrap.json"
