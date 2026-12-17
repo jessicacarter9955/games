@@ -1,0 +1,58 @@
+name: CVP static runtime readiness successor
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cvp-runtime-readiness.yml']
+  workflow_run:
+    workflows: ['CVP static entrypoint audit successor']
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    if: >-
+      github.run_attempt == 1 && (github.event_name == 'push' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    concurrency:
+      group: cvp-runtime-readiness
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /scripts/cvp_runtime_readiness.py
+            /*.zip
+            /Word games/*.zip
+            /cards/*.zip
+            /io games/*.zip
+            /trivia/*.zip
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Resolve verified receipt lineage
+        id: lineage
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ENTRY: ${{ github.event.workflow_run.id || '49893906809' }}
+        run: |
+          set -euo pipefail
+          if [ "$ENTRY" = 49893906809 ]; then
+            echo "inventory=49893216839" >> "$GITHUB_OUTPUT"
+          else
+            # Find the exact receipt marker in the completed predecessor job logs.
+            job=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ENTRY/jobs" --jq '.jobs[] | select(.name=="audit" and .conclusion=="success") | .id')
+            test -n "$job"
+            gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$job/logs" > /tmp/entry.log
+            python3 -c 'import json,re,os; rows=re.findall(r"CVP_ENTRYPOINT_RECEIPT (\{[^\n]+\})",open("/tmp/entry.log").read()); assert len(rows)==1; x=json.loads(rows[0]); assert str(x["source_run"]).isdigit(); open(os.environ["GITHUB_OUTPUT"],"a").write("inventory="+str(x["source_run"])+"\n")'
+          fi
+      - name: Classify game-host entrypoints and explicit dependencies
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CVP_INVENTORY_RUN: ${{ steps.lineage.outputs.inventory }}
+          CVP_ENTRYPOINT_RUN: ${{ github.event.workflow_run.id || '49893906809' }}
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/cvp_runtime_readiness.py
+          python3 scripts/cvp_runtime_readiness.py
