@@ -1,0 +1,81 @@
+name: CVP native event controller
+run-name: CVP event ${{ inputs.stage || 'TRIAGE_BOOTSTRAP' }} source 49951975011
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cvp-event-controller.yml']
+  workflow_dispatch:
+    inputs:
+      stage:
+        type: choice
+        options: [TRIAGE_BOOTSTRAP, CHECK_STATIC_DEPENDENCIES]
+        required: true
+      predecessor:
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cvp-native-event-${{ inputs.stage || 'TRIAGE_BOOTSTRAP' }}
+  cancel-in-progress: false
+jobs:
+  execute:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      STAGE: ${{ inputs.stage || 'TRIAGE_BOOTSTRAP' }}
+      PREDECESSOR: ${{ inputs.predecessor || '49951975011' }}
+    steps:
+      - name: Validate causal predecessor
+        run: |
+          set -euo pipefail
+          if [ "$STAGE" = TRIAGE_BOOTSTRAP ]; then
+            test "$PREDECESSOR" = 49951975011
+          else
+            [[ "$PREDECESSOR" =~ ^[0-9]+$ ]]
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREDECESSOR" > "$RUNNER_TEMP/pred.json"
+            python3 -c 'import json,os; r=json.load(open(os.environ["RUNNER_TEMP"]+"/pred.json")); assert r["head_branch"]=="main" and r["display_title"]=="CVP event TRIAGE_BOOTSTRAP source 49951975011" and r["path"]==".github/workflows/cvp-event-controller.yml" and r["event"] in ("push","workflow_dispatch")'
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREDECESSOR/jobs" --jq '.jobs[] | select(.name=="execute" and .conclusion=="success") | .id' > "$RUNNER_TEMP/predjob"
+            test -s "$RUNNER_TEMP/predjob"
+            gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$(cat "$RUNNER_TEMP/predjob")/logs" > "$RUNNER_TEMP/predlog"
+            grep -qE '^.*Z CVP_EVENT_TASK_VERIFIED .*"stage": "TRIAGE_BOOTSTRAP"' "$RUNNER_TEMP/predlog"
+          fi
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /scripts/cvp_event_controller.py
+            /*.zip
+            /Word games/*.zip
+            /cards/*.zip
+            /io games/*.zip
+            /trivia/*.zip
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Execute deterministic task
+        run: python3 scripts/cvp_event_controller.py "$STAGE"
+      - name: Independently re-read source and verify outcome
+        run: python3 scripts/cvp_event_controller.py "$STAGE" --verify
+  successor:
+    needs: execute
+    if: github.run_attempt == 1 && (github.event_name == 'push' || inputs.stage == 'TRIAGE_BOOTSTRAP')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      actions: write
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Dispatch one allowlisted successor on verified completion
+        run: |
+          set -euo pipefail
+          existing=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/cvp-event-controller.yml/runs?per_page=100" --jq '[.workflow_runs[] | select(.display_title=="CVP event CHECK_STATIC_DEPENDENCIES source 49951975011")] | length')
+          if [ "$existing" -gt 0 ]; then
+            echo CVP_SUCCESSOR_ALREADY_EXISTS
+            exit 0
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/cvp-event-controller.yml/dispatches" -f ref=main -f 'inputs[stage]=CHECK_STATIC_DEPENDENCIES' -f "inputs[predecessor]=$GITHUB_RUN_ID"
+          echo "CVP_SUCCESSOR_DISPATCHED stage=CHECK_STATIC_DEPENDENCIES predecessor=$GITHUB_RUN_ID"
