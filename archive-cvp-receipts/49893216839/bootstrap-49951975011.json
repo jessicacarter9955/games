@@ -1,0 +1,404 @@
+{
+  "archives": [
+    {
+      "certified": false,
+      "dom": {
+        "body": true,
+        "canvas": 1,
+        "frames": 0,
+        "svg": 0,
+        "visibleCanvas": 1
+      },
+      "entry": "cdn.mergecakegame.com/html5/cg/game.html",
+      "error_types": [
+        "Error"
+      ],
+      "gameplay": "NOT_RUN",
+      "navigation": true,
+      "page_errors": 1,
+      "path": "PieceOfCakeMerge.zip",
+      "requests": {
+        "blocked": 20,
+        "scripts": 26,
+        "served": 58
+      },
+      "sha256": "0391a5f4e8166c2a96c4fc5204e12bca4a057630895e1f4c3f0a9c30f12fe85d",
+      "status": "HTML_LOADED_INCOMPLETE"
+    },
+    {
+      "certified": false,
+      "dom": {
+        "body": true,
+        "canvas": 1,
+        "frames": 0,
+        "svg": 0,
+        "visibleCanvas": 1
+      },
+      "entry": "block-tour-kfz.game-files.crazygames.com/block-tour-kfz/32/index.html",
+      "error_types": [],
+      "gameplay": "NOT_RUN",
+      "navigation": true,
+      "page_errors": 0,
+      "path": "blocks-and-that'it.zip",
+      "requests": {
+        "blocked": 2,
+        "missing": 33,
+        "scripts": 9,
+        "served": 20
+      },
+      "sha256": "9be3a85265ac90691af376c38027ebd8de8db051664a185440ee9a415a31e56b",
+      "status": "BOOTSTRAP_SURFACE_OBSERVED"
+    },
+    {
+      "certified": false,
+      "dom": {
+        "body": true,
+        "canvas": 0,
+        "frames": 0,
+        "svg": 0,
+        "visibleCanvas": 0
+      },
+      "entry": "color-water-sort-3d.game-files.crazygames.com/color-water-sort-3d/10/index.html",
+      "error_types": [],
+      "gameplay": "NOT_RUN",
+      "navigation": true,
+      "page_errors": 0,
+      "path": "color-water-sort-3d.zip",
+      "requests": {
+        "blocked": 1,
+        "scripts": 1,
+        "served": 4
+      },
+      "sha256": "20e483d0a01bdd19d2eb6a7331acf3a22f18ea20b4309633e06eff7bb719a9a2",
+      "status": "HTML_LOADED_INCOMPLETE"
+    },
+    {
+      "certified": false,
+      "dom": {
+        "body": true,
+        "canvas": 0,
+        "frames": 0,
+        "svg": 0,
+        "visibleCanvas": 0
+      },
+      "entry": "cut-the-rope-ebx.game-files.crazygames.com/cut-the-rope-ebx/7/index.html",
+      "error_types": [
+        "Error"
+      ],
+      "gameplay": "NOT_RUN",
+      "navigation": true,
+      "page_errors": 1,
+      "path": "cuttherope.zip",
+      "requests": {
+        "blocked": 2,
+        "scripts": 1,
+        "served": 3
+      },
+      "sha256": "0e9cfc590cd20d1e785a3cc0a0920252b05c3fe59ec9989a81d50664d75ab8a0",
+      "status": "HTML_LOADED_INCOMPLETE"
+    },
+    {
+      "certified": false,
+      "dom": {
+        "body": true,
+        "canvas": 1,
+        "frames": 0,
+        "svg": 0,
+        "visibleCanvas": 1
+      },
+      "entry": "goods-triple-match-3d.game-files.crazygames.com/goods-triple-match-3d/15/index.html",
+      "error_types": [
+        "Error"
+      ],
+      "gameplay": "NOT_RUN",
+      "navigation": true,
+      "page_errors": 1,
+      "path": "goodstriplematch.zip",
+      "requests": {
+        "blocked": 1,
+        "scripts": 3,
+        "served": 5
+      },
+      "sha256": "004b21ab05c792e36db1edc0176154a2ce47091208a365a55fc4437a83622bac",
+      "status": "HTML_LOADED_INCOMPLETE"
+    },
+    {
+      "certified": false,
+      "dom": {
+        "body": true,
+        "canvas": 0,
+        "frames": 0,
+        "svg": 0,
+        "visibleCanvas": 0
+      },
+      "entry": "hexa-stack.game-files.crazygames.com/hexa-stack/59/index.html",
+      "error_types": [
+        "Error"
+      ],
+      "gameplay": "NOT_RUN",
+      "navigation": true,
+      "page_errors": 1,
+      "path": "hexastack.zip",
+      "requests": {
+        "blocked": 3,
+        "scripts": 105,
+        "served": 106
+      },
+      "sha256": "8bfcddde942a06644548bfc4fb6091e846adeea39faec60e60370817511b1592",
+      "status": "HTML_LOADED_INCOMPLETE"
+    },
+    {
+      "certified": false,
+      "dom": {
+        "body": true,
+        "canvas": 1,
+        "frames": 0,
+        "svg": 0,
+        "visibleCanvas": 1
+      },
+      "entry": "wordmeister.game-files.crazygames.com/wordmeister/6/index.html",
+      "error_types": [],
+      "gameplay": "NOT_RUN",
+      "navigation": true,
+      "page_errors": 0,
+      "path": "Word games/wordmeister.zip",
+      "requests": {
+        "blocked": 3,
+        "scripts": 1,
+        "served": 62
+      },
+      "sha256": "13eb50f90013d41e8fc11cbcdd17924cf3852c3aecb54e872a4fb94cb1b0a2d8",
+      "status": "BOOTSTRAP_SURFACE_OBSERVED"
+    },
+    {
+      "certified": false,
+      "dom": {
+        "body": true,
+        "canvas": 0,
+        "frames": 0,
+        "svg": 11,
+        "visibleCanvas": 0
+      },
+      "entry": "domino-duel-uit.game-files.crazygames.com/domino-duel-uit/239/index.html",
+      "error_types": [
+        "Error"
+      ],
+      "gameplay": "NOT_RUN",
+      "navigation": true,
+      "page_errors": 1,
+      "path": "cards/dominoduel.zip",
+      "requests": {
+        "blocked": 6,
+        "missing": 2,
+        "scripts": 3,
+        "served": 9
+      },
+      "sha256": "6fc8191dc64695b512c0a262f18e481f3c55c95a6b476ae9ffaa2f59ac530ec6",
+      "status": "HTML_LOADED_INCOMPLETE"
+    },
+    {
+      "certified": false,
+      "dom": {
+        "body": true,
+        "canvas": 1,
+        "frames": 0,
+        "svg": 0,
+        "visibleCanvas": 1
+      },
+      "entry": "hearts-classic.game-files.crazygames.com/hearts-classic/2/index.html",
+      "error_types": [],
+      "gameplay": "NOT_RUN",
+      "navigation": true,
+      "page_errors": 0,
+      "path": "cards/hearts-classic.zip",
+      "requests": {
+        "blocked": 3,
+        "scripts": 1,
+        "served": 54
+      },
+      "sha256": "c52a8e0953b9c1453fff4c9661a88ef7a3beecbc3880381e313e09bf1904f42a",
+      "status": "BOOTSTRAP_SURFACE_OBSERVED"
+    },
+    {
+      "certified": false,
+      "dom": {
+        "body": true,
+        "canvas": 0,
+        "frames": 0,
+        "svg": 0,
+        "visibleCanvas": 0
+      },
+      "entry": "las-vegas-poker.game-files.crazygames.com/las-vegas-poker/9/index.html",
+      "error_types": [
+        "Error"
+      ],
+      "gameplay": "NOT_RUN",
+      "navigation": true,
+      "page_errors": 1,
+      "path": "cards/las vegas poker.zip",
+      "requests": {
+        "blocked": 1,
+        "scripts": 1,
+        "served": 6
+      },
+      "sha256": "9eb522882c206da25047d31017a56c6ee62c9beef6922be1ddfe1859991df679",
+      "status": "HTML_LOADED_INCOMPLETE"
+    },
+    {
+      "certified": false,
+      "dom": {
+        "body": true,
+        "canvas": 1,
+        "frames": 0,
+        "svg": 0,
+        "visibleCanvas": 1
+      },
+      "entry": "social-solitaire.game-files.crazygames.com/social-solitaire/8/index.html",
+      "error_types": [],
+      "gameplay": "NOT_RUN",
+      "navigation": true,
+      "page_errors": 0,
+      "path": "cards/social solitaire.zip",
+      "requests": {
+        "blocked": 1,
+        "missing": 41,
+        "scripts": 1,
+        "served": 4
+      },
+      "sha256": "9f694fd7228d5f04c1e22191ff5f4ca21bedc19df511d5de8274887c7d78a0f5",
+      "status": "BOOTSTRAP_SURFACE_OBSERVED"
+    },
+    {
+      "certified": false,
+      "dom": {
+        "body": true,
+        "canvas": 2,
+        "frames": 0,
+        "svg": 0,
+        "visibleCanvas": 2
+      },
+      "entry": "cubes-2048-io.game-files.crazygames.com/cubes-2048-io/19/index.html",
+      "error_types": [],
+      "gameplay": "NOT_RUN",
+      "navigation": true,
+      "page_errors": 0,
+      "path": "io games/cubes2048.zip",
+      "requests": {
+        "blocked": 1,
+        "scripts": 1,
+        "served": 2
+      },
+      "sha256": "148eaad839f8e1061c9f00678da6c151b296d156ef3f15226277196492251896",
+      "status": "BOOTSTRAP_SURFACE_OBSERVED"
+    },
+    {
+      "certified": false,
+      "dom": {
+        "body": true,
+        "canvas": 1,
+        "frames": 0,
+        "svg": 0,
+        "visibleCanvas": 1
+      },
+      "entry": "cubes-2048-royale.game-files.crazygames.com/cubes-2048-royale/57/index.html",
+      "error_types": [
+        "Error"
+      ],
+      "gameplay": "NOT_RUN",
+      "navigation": true,
+      "page_errors": 91,
+      "path": "io games/cubes2048royale.zip",
+      "requests": {
+        "blocked": 8,
+        "scripts": 1,
+        "served": 97
+      },
+      "sha256": "76ddad2553c01335197df3458f741e447b11cea88adb727312b1b2b0884c06d1",
+      "status": "HTML_LOADED_INCOMPLETE"
+    },
+    {
+      "certified": false,
+      "dom": {
+        "body": true,
+        "canvas": 2,
+        "frames": 0,
+        "svg": 0,
+        "visibleCanvas": 2
+      },
+      "entry": "holey-io-battle-royale.game-files.crazygames.com/holey-io-battle-royale/7/index.html",
+      "error_types": [],
+      "gameplay": "NOT_RUN",
+      "navigation": true,
+      "page_errors": 0,
+      "path": "io games/holey.zip",
+      "requests": {
+        "blocked": 3,
+        "scripts": 2,
+        "served": 3
+      },
+      "sha256": "b2acc02e35224f5b76975a2d89093b9a3f9caf30782b0f6b641fa3c9d50a3869",
+      "status": "BOOTSTRAP_SURFACE_OBSERVED"
+    },
+    {
+      "certified": false,
+      "dom": {
+        "body": true,
+        "canvas": 1,
+        "frames": 0,
+        "svg": 0,
+        "visibleCanvas": 1
+      },
+      "entry": "survev.io/index.html",
+      "error_types": [
+        "Error"
+      ],
+      "gameplay": "NOT_RUN",
+      "navigation": true,
+      "page_errors": 6,
+      "path": "io games/survev.zip",
+      "requests": {
+        "blocked": 4,
+        "missing": 389,
+        "scripts": 3,
+        "served": 5
+      },
+      "sha256": "2922acc44fd76e39fb284a881c8d72f8545383c95cdbe920a60cc7505ac0d011",
+      "status": "HTML_LOADED_INCOMPLETE"
+    },
+    {
+      "certified": false,
+      "dom": {
+        "body": true,
+        "canvas": 0,
+        "frames": 0,
+        "svg": 0,
+        "visibleCanvas": 0
+      },
+      "entry": "guess-their-answer.game-files.crazygames.com/guess-their-answer/13/index.html",
+      "error_types": [
+        "Error"
+      ],
+      "gameplay": "NOT_RUN",
+      "navigation": true,
+      "page_errors": 1,
+      "path": "trivia/guesstheiranswers.zip",
+      "requests": {
+        "blocked": 2,
+        "scripts": 1,
+        "served": 4
+      },
+      "sha256": "0af5c6412b9e7a67bc01a8ea9a67cce678d57c0250fcd378ba11928cb60d7c4c",
+      "status": "HTML_LOADED_INCOMPLETE"
+    }
+  ],
+  "certified": 0,
+  "counts": {
+    "BOOTSTRAP_SURFACE_OBSERVED": 6,
+    "HTML_LOADED_INCOMPLETE": 10
+  },
+  "gameplay_verified": 0,
+  "readiness_run": "49949671408",
+  "run_id": "49951975011",
+  "scope": "OFFLINE_BOOTSTRAP_SMOKE_ONLY",
+  "tested": 16
+}
