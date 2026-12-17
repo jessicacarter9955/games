@@ -1,5 +1,5 @@
 name: CVP native event controller
-run-name: CVP event ${{ inputs.stage || 'CHECK_STATIC_DEPENDENCIES' }} source 49951975011
+run-name: CVP event ${{ inputs.stage || 'CLASSIFY_RUNTIME_BLOCKERS' }} source 49951975011
 on:
   push:
     branches: [main]
@@ -8,7 +8,7 @@ on:
     inputs:
       stage:
         type: choice
-        options: [TRIAGE_BOOTSTRAP, CHECK_STATIC_DEPENDENCIES]
+        options: [TRIAGE_BOOTSTRAP, CHECK_STATIC_DEPENDENCIES, CLASSIFY_RUNTIME_BLOCKERS, BUILD_BOUNDED_WORK_QUEUE]
         required: true
       predecessor:
         type: string
@@ -17,18 +17,18 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: cvp-native-event-${{ inputs.stage || 'CHECK_STATIC_DEPENDENCIES' }}
+  group: cvp-native-event-${{ inputs.stage || 'CLASSIFY_RUNTIME_BLOCKERS' }}
   cancel-in-progress: false
 jobs:
   execute:
     if: >-
-      github.run_attempt == 1 && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'cvp: resume native event successor once from verified predecessor')
+      github.run_attempt == 1 && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'cvp: extend verified native event chain with runtime blocker classification')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
       GH_TOKEN: ${{ github.token }}
-      STAGE: ${{ inputs.stage || 'CHECK_STATIC_DEPENDENCIES' }}
-      PREDECESSOR: ${{ inputs.predecessor || '49953065029' }}
+      STAGE: ${{ inputs.stage || 'CLASSIFY_RUNTIME_BLOCKERS' }}
+      PREDECESSOR: ${{ inputs.predecessor || '49953238251' }}
     steps:
       - name: Validate causal predecessor
         run: |
@@ -37,8 +37,15 @@ jobs:
             test "$PREDECESSOR" = 49951975011
           else
             [[ "$PREDECESSOR" =~ ^[0-9]+$ ]]
+            case "$STAGE" in
+              CHECK_STATIC_DEPENDENCIES) EXPECTED=TRIAGE_BOOTSTRAP;;
+              CLASSIFY_RUNTIME_BLOCKERS) EXPECTED=CHECK_STATIC_DEPENDENCIES;;
+              BUILD_BOUNDED_WORK_QUEUE) EXPECTED=CLASSIFY_RUNTIME_BLOCKERS;;
+              *) exit 1;;
+            esac
+            export EXPECTED
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREDECESSOR" > "$RUNNER_TEMP/pred.json"
-            python3 -c 'import json,os; r=json.load(open(os.environ["RUNNER_TEMP"]+"/pred.json")); assert r["head_branch"]=="main" and r["display_title"]=="CVP event TRIAGE_BOOTSTRAP source 49951975011" and r["path"]==".github/workflows/cvp-event-controller.yml" and r["event"] in ("push","workflow_dispatch")'
+            python3 -c 'import json,os; r=json.load(open(os.environ["RUNNER_TEMP"]+"/pred.json")); assert r["head_branch"]=="main" and r["display_title"]=="CVP event "+os.environ["EXPECTED"]+" source 49951975011" and r["conclusion"]=="success" and r["path"]==".github/workflows/cvp-event-controller.yml" and r["event"] in ("push","workflow_dispatch")'
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREDECESSOR/jobs" --jq '.jobs[] | select(.name=="execute" and .conclusion=="success") | .id' > "$RUNNER_TEMP/predjob"
             test -s "$RUNNER_TEMP/predjob"
             gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$(cat "$RUNNER_TEMP/predjob")" > "$RUNNER_TEMP/predstep.json"
@@ -62,7 +69,8 @@ jobs:
         run: python3 scripts/cvp_event_controller.py "$STAGE" --verify
   successor:
     needs: execute
-    if: github.run_attempt == 1 && inputs.stage == 'TRIAGE_BOOTSTRAP'
+    if: >-
+      github.run_attempt == 1 && (inputs.stage == 'TRIAGE_BOOTSTRAP' || inputs.stage == 'CHECK_STATIC_DEPENDENCIES' || inputs.stage == 'CLASSIFY_RUNTIME_BLOCKERS' || github.event_name == 'push')
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     permissions:
@@ -70,14 +78,21 @@ jobs:
       contents: read
     env:
       GH_TOKEN: ${{ github.token }}
+      STAGE: ${{ inputs.stage || 'CLASSIFY_RUNTIME_BLOCKERS' }}
     steps:
       - name: Dispatch one allowlisted successor on verified completion
         run: |
           set -euo pipefail
-          existing=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/cvp-event-controller.yml/runs?per_page=100" --jq '[.workflow_runs[] | select(.display_title=="CVP event CHECK_STATIC_DEPENDENCIES source 49951975011")] | length')
+          case "$STAGE" in
+            TRIAGE_BOOTSTRAP) NEXT=CHECK_STATIC_DEPENDENCIES;;
+            CHECK_STATIC_DEPENDENCIES) NEXT=CLASSIFY_RUNTIME_BLOCKERS;;
+            CLASSIFY_RUNTIME_BLOCKERS) NEXT=BUILD_BOUNDED_WORK_QUEUE;;
+            *) exit 0;;
+          esac
+          existing=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/cvp-event-controller.yml/runs?per_page=100" --jq "[.workflow_runs[] | select(.display_title==\"CVP event $NEXT source 49951975011\")] | length")
           if [ "$existing" -gt 0 ]; then
             echo CVP_SUCCESSOR_ALREADY_EXISTS
             exit 0
           fi
-          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/cvp-event-controller.yml/dispatches" -f ref=main -f 'inputs[stage]=CHECK_STATIC_DEPENDENCIES' -f "inputs[predecessor]=$GITHUB_RUN_ID"
-          echo "CVP_SUCCESSOR_DISPATCHED stage=CHECK_STATIC_DEPENDENCIES predecessor=$GITHUB_RUN_ID"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/cvp-event-controller.yml/dispatches" -f ref=main -f "inputs[stage]=$NEXT" -f "inputs[predecessor]=$GITHUB_RUN_ID"
+          echo "CVP_SUCCESSOR_DISPATCHED stage=$NEXT predecessor=$GITHUB_RUN_ID"

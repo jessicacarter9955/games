@@ -4,7 +4,7 @@ from urllib.parse import urljoin,urlsplit,unquote
 from html.parser import HTMLParser
 ROOT="archive-cvp-receipts/49893216839"
 SOURCE="49951975011"
-TASKS=("TRIAGE_BOOTSTRAP","CHECK_STATIC_DEPENDENCIES")
+TASKS=("TRIAGE_BOOTSTRAP","CHECK_STATIC_DEPENDENCIES","CLASSIFY_RUNTIME_BLOCKERS","BUILD_BOUNDED_WORK_QUEUE")
 def api(path):
     return json.loads(subprocess.check_output(["gh","api",path],timeout=45))
 def load_source():
@@ -53,19 +53,56 @@ def inspect(d):
             counts["dynamic_or_engine_triage"]+=int(missing==0)
     assert counts["inspected"]==d["counts"].get("HTML_LOADED_INCOMPLETE",0)
     return dict(counts,gameplay_verified=0)
+def runtime_blockers(d):
+    validate(d)
+    result=[]
+    for row in d["archives"]:
+        if row["status"]!="HTML_LOADED_INCOMPLETE":continue
+        p=pathlib.Path(row["path"])
+        assert not p.is_absolute() and ".." not in p.parts and not p.is_symlink() and p.is_file()
+        assert hashlib.sha256(p.read_bytes()).hexdigest()==row["sha256"]
+        host=row["entry"].split("/",1)[0]
+        with zipfile.ZipFile(p) as z:
+            local=[i for i in z.infolist() if i.filename.startswith(host+"/") and not i.is_dir()]
+            names=[i.filename.lower() for i in local]
+            flags=set()
+            if any(n.endswith((".wasm",".wasm.br",".wasm.gz",".data",".data.br",".data.gz",".unityweb")) or "unityloader" in n for n in names):flags.add("ENGINE_BINARY")
+            if any(n.endswith((".arcd",".arci",".dmanifest",".projectc")) for n in names):flags.add("DEFOLD")
+            if any("cocos" in n or "cocos2d" in n for n in names):flags.add("COCOS")
+            if any("phaser" in n for n in names):flags.add("PHASER")
+            if not flags:flags.add("JS_OR_UNCLASSIFIED")
+            req=row.get("requests",{})
+            if req.get("missing",0)>0:action="INSPECT_MISSING_DYNAMIC_REQUESTS"
+            elif row.get("page_errors",0)>0:action="INSPECT_ENGINE_EXCEPTION"
+            elif not row.get("dom",{}).get("visibleCanvas",0):action="INSPECT_BOOTSTRAP_WAIT_OR_DOM"
+            else:action="REVIEW_BOOTSTRAP_EVIDENCE"
+            result.append({"action":action,"engine_signals":sorted(flags),"same_host_files":len(local),"missing_requests":req.get("missing",0),"blocked_requests":req.get("blocked",0),"page_errors":row.get("page_errors",0)})
+    assert len(result)==10
+    return result
+def classify(d):
+    rows=runtime_blockers(d)
+    return {"inspected":len(rows),"actions":dict(collections.Counter(x["action"] for x in rows)),"engine_signals":dict(collections.Counter(flag for x in rows for flag in x["engine_signals"])),"missing_requests":sum(x["missing_requests"] for x in rows),"page_errors":sum(x["page_errors"] for x in rows),"gameplay_verified":0}
+def build_queue(d):
+    rows=runtime_blockers(d)
+    counts=collections.Counter(x["action"] for x in rows)
+    # This is a bounded deterministic triage queue, not GLM inference or execution authorization.
+    order=("INSPECT_MISSING_DYNAMIC_REQUESTS","INSPECT_ENGINE_EXCEPTION","INSPECT_BOOTSTRAP_WAIT_OR_DOM","REVIEW_BOOTSTRAP_EVIDENCE")
+    return {"queue":[{"action":a,"count":counts[a],"requires_independent_executor":True} for a in order if counts[a]],"pending":sum(counts.values()),"dispatch_authorized":False,"gameplay_verified":0,"model_needed_for_strategy":True}
+def compute(stage,d):
+    return {"TRIAGE_BOOTSTRAP":triage,"CHECK_STATIC_DEPENDENCIES":inspect,"CLASSIFY_RUNTIME_BLOCKERS":classify,"BUILD_BOUNDED_WORK_QUEUE":build_queue}[stage](d)
 def marker(stage,source_blob,result):
     return {"scope":"DETERMINISTIC_CPU_TASK","stage":stage,"source_run":SOURCE,"source_blob":source_blob,"result":result,"gameplay_certified":False}
 def verify(stage):
     doc,blob=load_source()
     with open(os.environ["RUNNER_TEMP"]+"/cvp-result.json") as f:r=json.load(f)
-    expected=marker(stage,blob,triage(doc) if stage==TASKS[0] else inspect(doc))
+    expected=marker(stage,blob,compute(stage,doc))
     assert r==expected
     print("CVP_EVENT_TASK_VERIFIED",json.dumps(r,sort_keys=True),flush=True)
 def main():
     a=argparse.ArgumentParser();a.add_argument("stage",choices=TASKS);a.add_argument("--verify",action="store_true");args=a.parse_args()
     if args.verify:verify(args.stage);return
     doc,blob=load_source()
-    result=triage(doc) if args.stage==TASKS[0] else inspect(doc)
+    result=compute(args.stage,doc)
     r=marker(args.stage,blob,result)
     pathlib.Path(os.environ["RUNNER_TEMP"]+"/cvp-result.json").write_text(json.dumps(r))
     print("CVP_EVENT_TASK_EXECUTED",json.dumps(r,sort_keys=True),flush=True)
