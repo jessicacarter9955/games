@@ -56,10 +56,6 @@ def capture(exe,config,out):
             im=ImageGrab.grab(bbox=(0,0,w,h),xdisplay=os.environ['DISPLAY']).convert('RGB')
             im.save(out/(name+'.png'))
             frames[name]=np.asarray(im)
-        if project.name=='demo' and out.name=='run1':
-            import base64
-            data=base64.b64encode((out/'start.png').read_bytes()).decode()
-            for i in range(0,len(data),3000): print('PREVIEW',i,data[i:i+3000])
         for key in ['same','different']:
             for a,b in config[key]:
                 if np.array_equal(frames[a],frames[b])!=(key=='same'):
@@ -68,7 +64,6 @@ def capture(exe,config,out):
     finally:
         if proc.poll() is None:proc.terminate()
         proc.wait(timeout=10)
-        print([l for l in engine_log.read_text(errors='replace').splitlines() if 'INPUT' in l])
         errors=[line for line in engine_log.read_text(errors='replace').splitlines() if 'ERROR:SCRIPT:' in line or 'ERROR:GAMESYS:' in line]
         if errors: raise RuntimeError(errors[:4])
 if __name__=='__main__':
@@ -102,13 +97,7 @@ if __name__=='__main__':
         report.update(mode='regression',reference_verified=all(v['passed'] for v in comparisons.values()),comparisons=comparisons)
         print('REFERENCE_QA',json.dumps(dict(frames=len(comparisons),passed=report['reference_verified'],minimum=min(min([v['whole']]+v['regions']) for v in comparisons.values()))))
     (out/'report.json').write_text(json.dumps(report,indent=2))
-    print("NATIVE_QA",json.dumps(dict(frames=len(scores),min_ssim=min(v['whole'] for v in scores.values()),regions=sum(len(v['regions']) for v in scores.values()),assertions=2*(len(config['same'])+len(config['different'])),reference_verified=False)))
+    print("NATIVE_QA",json.dumps(dict(frames=len(scores),min_ssim=min(v['whole'] for v in scores.values()),regions=sum(len(v['regions']) for v in scores.values()),assertions=2*(len(config['same'])+len(config['different'])),reference_verified=report['reference_verified'])))
     if config.get('reference') and not report['reference_verified']: raise ValueError('reference regression')
     assert all(v['passed'] for v in scores.values())
 
-    if project.name=='demo':
-        import base64
-        for png in sorted((out/'run1').glob('*.png')):
-            data=base64.b64encode(png.read_bytes()).decode()
-            for i in range(0,len(data),3000): print('QA_PNG',png.stem,i,data[i:i+3000])
-            print('QA_HASH',png.stem,hashlib.sha256(png.read_bytes()).hexdigest())

@@ -41,7 +41,6 @@ function init(self)
     reset(self)
 end
 function on_input(self,id,a)
-    if a.pressed then print("INPUT",id,a.x,a.y,gui.pick_node(self.tiles[5],a.x,a.y)) end
     if id~=hash("tap") or not a.pressed then return end
     if gui.pick_node(self.reset,a.x,a.y) then reset(self) return true end
     if self.step==4 then return true end
