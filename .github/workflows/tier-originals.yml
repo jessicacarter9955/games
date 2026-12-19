@@ -1,0 +1,55 @@
+name: Tier S and A original gameplay
+on:
+  push:
+    branches: [qa/archive-census-20261219]
+    paths: ['.github/workflows/tier-originals.yml']
+permissions:
+  contents: read
+jobs:
+  playback:
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        include: [{"id":"block-blast","archive":"public"},{"id":"blockudoku","archive":"public"},{"id":"suika-game","archive":"public"},{"id":"collect-em-all","archive":"public"},{"id":"flow-free","archive":"public"},{"id":"ball-blast","archive":"public"},{"id":"snake-vs-block","archive":"public"},{"id":"happy-glass","archive":"public"},{"id":"wordle","archive":"public"},{"id":"block-puzzle-master","archive":"public"},{"id":"tomb-of-the-mask","archive":"public"},{"id":"royal-match","archive":"public"},{"id":"vampire-survivors","archive":"public"},{"id":"geometry-dash","archive":"public"},{"id":"drop-merge-the-numbers","archive":"public"},{"id":"paper-io-2","archive":"public"},{"id":"mr-bullet","archive":"public"},{"id":"adventure-capitalist","archive":"public"},{"id":"state-io","archive":"public"},{"id":"balatro","archive":"public"},{"id":"ludo-king","archive":"public"},{"id":"brain-test","archive":"public"},{"id":"magic-tiles-3","archive":"public"}]
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    env:
+      GAME: ${{ matrix.id }}
+      SOURCE: ${{ matrix.archive }}
+    steps:
+      - run: |
+          mkdir out site
+          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1 
+      - run: |
+          cat > play.cjs <<'EOF'
+          const {chromium}=require('playwright-core'),fs=require('fs'),id=process.env.GAME;
+          (async()=>{
+          const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:960,height:540}});
+          const wait=ms=>page.waitForTimeout(ms),tap=async(x,y,t=1100)=>{await page.mouse.move(x,y,{steps:10});await wait(150);await page.mouse.click(x,y,{delay:210});await wait(t)};
+          let errs=[];page.on('pageerror',e=>errs.push(e.message.slice(0,100)));page.on('response',r=>{if(r.status()>=400)errs.push([r.status(),r.url().split("?")[0].slice(-65)])});
+          const snap=async n=>{await page.screenshot({path:'out/'+n+'.jpg',quality:80});fs.writeFileSync('out/'+n+'.json',JSON.stringify([errs.slice(0,10),page.frames().map(f=>f.url().split('?')[0].slice(0,120)).slice(0,12),await page.locator('body').innerText({timeout:2000}).catch(()=>'')]).slice(0,2200))};
+          const crazy=['block-puzzle-master','drop-merge-the-numbers','paper-io-2'].includes(id);const portal=(crazy?'https://www.crazygames.com/game/':'https://www.miniplay.com/game/')+id,local='http://127.0.0.1:8153/';
+          async function open(url){await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000}).catch(e=>errs.push(e.message.slice(0,140)));await wait(7000)}
+          await open(portal);
+          for(let attempt=0;attempt<5;attempt++){
+          let clicked=false;
+          for(let f of page.frames().filter(f=>f===page.mainFrame()||f.url().includes('privacy-mgmt'))){
+          let btn=f.getByText(/^only essential$|^reject all$|^only necessary$|^reject all cookies$|^decline all$/i).first();
+          if(await btn.isVisible().catch(()=>false)){await btn.click({timeout:2600}).catch(()=>{});clicked=true;break}}
+          if(clicked)break;await wait(1000)}
+          await wait(2200);
+          let play=page.getByRole('button',{name:/^play now$|^play game$|^play$/i}).first();if(await play.isVisible())await play.click({timeout:3000}).catch(()=>{});
+          await wait(5300);
+          async function getbox(){let list=[];for(let f of page.frames().filter(f=>f!==page.mainFrame()).slice(0,12)){try{let b=await (await f.frameElement()).boundingBox();if(b&&b.width>280&&b.height>150)list.push([f.url().split('?')[0],b])}catch{}}return list}
+          const boxes=await getbox();fs.writeFileSync('out/box.json',JSON.stringify(boxes));
+          await snap('first');const data={title:await page.title(),url:page.url().split('?')[0],h1:await page.locator('h1').allTextContents(),boxes,links:await page.locator('a[href*="/game/"]').evaluateAll((els,id)=>els.filter(e=>e.href.includes(id)).slice(0,7).map(e=>[e.innerText.slice(0,60),e.href]),id)};console.log('IDENTITY',JSON.stringify(data).slice(0,450));fs.writeFileSync('out/info.json',JSON.stringify(data));await wait(7000);await snap('later');await browser.close()})().catch(e=>{console.error(e);process.exit(1)})
+          EOF
+          node play.cjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: original-${{ matrix.id }}
+          path: out/
+          retention-days: 7
