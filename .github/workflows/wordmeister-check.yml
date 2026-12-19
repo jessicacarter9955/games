@@ -1,0 +1,47 @@
+name: Wordmeister offline package verification
+on:
+  push:
+    branches: [qa/archive-census-20261219]
+    paths: ['.github/workflows/wordmeister-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /Word games/wordmeister.zip
+      - name: Static verification only
+        run: |
+          python3 -I - <<'PY'
+          import zipfile, re, subprocess, hashlib, urllib.parse as u
+          from html.parser import HTMLParser
+          class Scan(HTMLParser):
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if tag in ('script','link','img','audio','source'):
+                      url=a.get('src',a.get('href',''))
+                      if url:
+                          p=u.urlsplit(url)
+                          print('REF',tag,p.hostname or 'local',p.path.split('/')[-1][:60],any(n.endswith('/'+p.path.lstrip('./')) for n in names))
+          with zipfile.ZipFile('Word games/wordmeister.zip') as z:
+              assert z.testzip() is None
+              root='wordmeister.game-files.crazygames.com/wordmeister/6/'
+              names=[n for n in z.namelist() if root in n and not n.endswith('/')]
+              print('COUNT',len(names))
+              for f in ('index.html','game.js','game.css'):
+                  b=z.read(next(n for n in names if n.endswith('/'+f)))
+                  print('CHECK',f,len(b),hashlib.sha256(b).hexdigest())
+                  t=b.decode('utf-8-sig')
+                  if f=='index.html': Scan().feed(t)
+                  if f=='game.js':
+                      p=subprocess.run(['node','--check','-'],input=b,capture_output=True,timeout=30)
+                      print('PARSE',p.returncode,[x[:90] for x in p.stderr.decode(errors='replace').splitlines() if 'SyntaxError:' in x][:1])
+                      print('WEB APIs',[x for x in ['document','window','getContext','requestAnimationFrame','CrazyGames','localStorage'] if x in t])
+                      paths=set(re.findall(r"""['"](media/[a-zA-Z0-9_./-]+\.(?:png|jpg|gif|ttf|mp3|ogg|json))['"]""",t))
+                      print('MEDIA',len(paths),'unmatched',sum(not any(n.endswith('/'+path) for n in names) for path in paths))
+          PY
