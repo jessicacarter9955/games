@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       max-parallel: 16
       matrix:
-        include: [{"id":"wordle","archive":"public"},{"id":"flow-free","archive":"public"},{"id":"state-io","archive":"public"},{"id":"tomb-of-the-mask","archive":"public"}]
+        include: [{"id":"royal-match","archive":"public"},{"id":"balatro","archive":"public"}]
     runs-on: ubuntu-latest
     timeout-minutes: 7
     env:
@@ -23,38 +23,7 @@ jobs:
           npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1 @ffmpeg-installer/linux-x64@4.1.0 pngjs@7.0.0
       - run: |
           cat > play.cjs <<'EOF'
-          if(process.env.GAME==='wordle'){const {chromium}=require('playwright-core'),fs=require('fs'),id=process.env.GAME;
-          (async()=>{
-          const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']});
-          const page=await browser.newPage({viewport:{width:960,height:1100}});
-          const wait=ms=>page.waitForTimeout(ms),tap=async(x,y,t=1100)=>{await page.mouse.move(x,y,{steps:10});await wait(150);await page.mouse.click(x,y,{delay:210});await wait(t)};
-          let errs=[];page.on('pageerror',e=>errs.push(e.message.slice(0,100)));page.on('response',r=>{if(r.status()>=400)errs.push([r.status(),r.url().split("?")[0].slice(-65)])});
-          const snap=async n=>{await page.screenshot({path:'out/'+n+'.jpg',quality:80});fs.writeFileSync('out/'+n+'.json',JSON.stringify([errs.slice(0,10),page.frames().map(f=>f.url().split('?')[0].slice(0,120)).slice(0,12),await page.locator('body').innerText({timeout:2000}).catch(()=>'')]).slice(0,2200))};
-          const crazy=['block-puzzle-master','drop-merge-the-numbers','paper-io-2'].includes(id);const portal=(crazy?'https://www.crazygames.com/game/':'https://www.miniplay.com/game/')+id,local='http://127.0.0.1:8153/';
-          async function open(url){await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000}).catch(e=>errs.push(e.message.slice(0,140)));await wait(7000)}
-          await open('https://www.nytimes.com/games/wordle/index.html');await page.getByRole('button',{name:/^play$/i}).first().click({timeout:5000}).catch(()=>{});await wait(36500);let cont=page.getByText(/^Continue to Wordle$/i).first();if(await cont.isVisible())await cont.click({timeout:2700}).catch(()=>{});await wait(3500);await snap('tutorial');await page.keyboard.press('Escape');await wait(1000);let close=page.getByRole('button',{name:/^close( dialog| modal)?$/i}).first();if(await close.isVisible())await close.click({timeout:2000}).catch(()=>{});let boxes=[[null,{x:225,y:312,width:510,height:786}]];await wait(6500);await page.keyboard.press('Escape');await wait(1100);await snap('full');
-          let b=boxes[1]?.[1]||boxes[0]?.[1];if(b)b.height=Math.min(786,b.height);if(!b){await snap('noGame');throw Error('Missing game frame')}
-          const cdp=await page.context().newCDPSession(page);let stamps=[];fs.mkdirSync('frames');
-          cdp.on('Page.screencastFrame',({data,metadata,sessionId})=>{
-          cdp.send('Page.screencastFrameAck',{sessionId}).catch(()=>{});
-          if(stamps.length>1700||metadata.timestamp-stamps.at(-1)<0.038)return;
-          let jpeg=Buffer.from(data,'base64');let k=jpeg.indexOf(Buffer.from([255,192]));if(k>0&&(jpeg.readUInt16BE(k+7)!=960||jpeg.readUInt16BE(k+5)!=1100))return;fs.writeFileSync('frames/'+stamps.length+'.jpg',jpeg);stamps.push(metadata.timestamp)});
-          await cdp.send('Page.startScreencast',{format:'jpeg',quality:90,everyNthFrame:2});
-          const clip={x:Math.round(b.x),y:Math.round(b.y),width:Math.floor(b.width),height:Math.floor(b.height)};
-          let k=0;
-          const shot=async()=>{await page.screenshot({path:'out/view'+String(k++).padStart(2,'0')+'.jpg',clip,quality:92})};
-          const pos=(x,y)=>[b.x+x*b.width/660,b.y+y*b.height/324];
-          const hit=async(x,y,ms=950)=>{await tap(...pos(x,y),ms);await shot()};
-          const path=async(points,ms=900)=>{await page.mouse.move(...pos(...points[0]));await page.mouse.down();await wait(130);for(let pt of points.slice(1)){await page.mouse.move(...pos(...pt),{steps:14});await wait(180)}await page.mouse.up();await wait(ms);await shot()};
-          await wait(1200);await shot();
-          for(let i=0;i<5;i++){await wait(2500);await page.keyboard.press('Escape');let btn=page.getByRole('button',{name:/^close( dialog| modal)?$/i}).first();if(await btn.isVisible())await btn.click({timeout:1500}).catch(()=>{});if((await page.locator('body').innerText()).includes('Continue to Wordle')){let ct=page.getByText(/^Continue to Wordle$/i).first();if(await ct.isVisible())await ct.click({timeout:2000}).catch(()=>{})}}await shot();for(let w of ['stare','cloud','pinky']){await page.keyboard.type(w,{delay:195});await page.keyboard.press('Enter');await wait(2550);await shot()}await wait(2600);await shot();await cdp.send('Page.stopScreencast');
-          if(stamps.length>3){
-          let lines=stamps.map((v,i)=>'file '+i+'.jpg\nduration '+Math.max(.01,(stamps[i+1]||v+1)-v)).join('\n');fs.writeFileSync('frames/list.txt',lines+'\nfile '+(stamps.length-1)+'.jpg\n');
-          let bin=process.cwd()+'/node_modules/@ffmpeg-installer/linux-x64/ffmpeg';
-          fs.chmodSync(bin,0o755);
-          require('child_process').execFileSync(bin,['-loglevel','error','-f','concat','-safe','0','-i','frames/list.txt','-vf','scale=960:1100,crop='+[clip.width&~1,clip.height&~1,clip.x,clip.y].join(':')+',fps=30','-an','-vcodec','libx264','-preset','veryfast','-crf','16','-pix_fmt','yuv420p','-movflags','+faststart','out/'+id+'.mp4']);
-          }
-          await browser.close()})().catch(e=>{console.error(e);process.exit(1)})}else{const {chromium}=require('playwright-core'),fs=require('fs'),id=process.env.GAME;
+          const {chromium}=require('playwright-core'),fs=require('fs'),id=process.env.GAME;
           (async()=>{
           const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']});
           const page=await browser.newPage({viewport:{width:960,height:540}});
@@ -71,11 +40,12 @@ jobs:
           await snap('start');
           let btns=page.getByText(/^(play|play now|play game|play online|play free|start game|play [a-z0-9 .:-]+ now)!?$/i);
           for(let bt of (await btns.all()).slice(0,8)){let p=await bt.boundingBox().catch(()=>null);if(p&&p.width>40&&p.y>50&&p.y<775){await bt.click({timeout:2400}).catch(()=>{});break}}
-          await wait(49000);
+          await wait(68000);
           async function getbox(){let list=[];for(let f of page.frames().filter(f=>f!==page.mainFrame()&&!f.url().includes('discord.com')).slice(0,18)){try{let b=await (await f.frameElement()).boundingBox();if(b&&b.width>280&&b.height>150&&b.y<790)list.push([f.url().split('?')[0],b])}catch{}}return list}
           let boxes=await getbox();for(let i=0;i<10&&!boxes.some(x=>x[0].includes('/embed/'));i++){await wait(3000);boxes=await getbox()}
           for(let f of page.frames().filter(f=>f.url().includes('miniplay.com/'))){let close=f.getByText(/^close$/i).first();if(await close.isVisible().catch(()=>false))await close.click({timeout:1400}).catch(()=>{})}
-          fs.writeFileSync('out/box.json',JSON.stringify(boxes));if(id==='flow-free'){await wait(10600);await snap('full');
+          fs.writeFileSync('out/box.json',JSON.stringify(boxes));
+          if([].includes(id)){await snap('first');const data={title:await page.title(),url:page.url().split('?')[0],h1:await page.locator('h1').allTextContents(),boxes,links:await page.locator('a[href*="/game/"]').evaluateAll((els,id)=>els.filter(e=>e.href.includes(id)).slice(0,7).map(e=>[e.innerText.slice(0,60),e.href]),id)};console.log('IDENTITY',JSON.stringify(data).slice(0,450));fs.writeFileSync('out/info.json',JSON.stringify(data));await wait(7000);await snap('later');}else{await wait(10600);await snap('full');
           let b=boxes.find(([u,b])=>u.includes('/embed/')&&b.width>=300&&b.height>=250&&b.y>=0&&b.y+b.height<=851&&b.x>=0&&b.x+b.width<=1367)?.[1];if(!b){await snap('noGame');throw Error('Missing game frame')}
           const cdp=await page.context().newCDPSession(page);let stamps=[];fs.mkdirSync('frames');
           cdp.on('Page.screencastFrame',({data,metadata,sessionId})=>{
@@ -90,14 +60,16 @@ jobs:
           const hit=async(x,y,ms=950)=>{await tap(...pos(x,y),ms);await shot()};
           const path=async(points,ms=900)=>{await page.mouse.move(...pos(...points[0]));await page.mouse.down();await wait(130);for(let pt of points.slice(1)){await page.mouse.move(...pos(...pt),{steps:14});await wait(180)}await page.mouse.up();await wait(ms);await shot()};
           await wait(1200);await shot();
-          const rgb=async(x,y)=>{let png=require('pngjs').PNG.sync.read(await page.screenshot({clip}));let i=4*(Math.floor(y*png.height/324)*png.width+Math.floor(x*png.width/660));return png.data.slice(i,i+3)};let [r,g,blue]=await rgb(330,200);if(blue>175&&r<160){await hit(335,198,1500);for(let i=0;i<3;i++)await hit(330,310,1400);await hit(330,84,1350);await hit(123,60,2300);}await wait(2600);await shot();await cdp.send('Page.stopScreencast');
+          if(id==="royal-match"){await hit(330,161,8700);await hit(330,185,2400);await hit(330,253,3300);await hit(330,245,4700);await path([[331,164],[331,198]],1900);await path([[330,166],[365,166]],1800);}
+          if(id==="balatro"){await hit(229,274,2400);await hit(330,263,3900);await hit(599,264,1650);await hit(245,116,4300);await hit(275,219,800);await hit(317,220,900);await hit(259,281,3000);}
+          await wait(2600);await shot();await cdp.send('Page.stopScreencast');
           if(stamps.length>3){
           let lines=stamps.map((v,i)=>'file '+i+'.jpg\nduration '+Math.max(.01,(stamps[i+1]||v+1)-v)).join('\n');fs.writeFileSync('frames/list.txt',lines+'\nfile '+(stamps.length-1)+'.jpg\n');
           let bin=process.cwd()+'/node_modules/@ffmpeg-installer/linux-x64/ffmpeg';
           fs.chmodSync(bin,0o755);
           require('child_process').execFileSync(bin,['-loglevel','error','-f','concat','-safe','0','-i','frames/list.txt','-vf','scale=1366:850,crop='+[clip.width&~1,clip.height&~1,clip.x,clip.y].join(':')+',fps=30','-an','-vcodec','libx264','-preset','veryfast','-crf','16','-pix_fmt','yuv420p','-movflags','+faststart','out/'+id+'.mp4']);
           }
-          }else{await wait(54000);await snap('first');const data={title:await page.title(),url:page.url().split('?')[0],h1:await page.locator('h1').allTextContents(),boxes,links:await page.locator('a[href*="/game/"]').evaluateAll((els,id)=>els.filter(e=>e.href.includes(id)).slice(0,7).map(e=>[e.innerText.slice(0,60),e.href]),id)};console.log('IDENTITY',JSON.stringify(data).slice(0,450));fs.writeFileSync('out/info.json',JSON.stringify(data));await wait(7000);await snap('later');}await browser.close()})().catch(e=>{console.error(e);process.exit(1)})}
+          }await browser.close()})().catch(e=>{console.error(e);process.exit(1)})
           EOF
           node play.cjs
       - if: always()
