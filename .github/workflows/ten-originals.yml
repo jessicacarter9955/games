@@ -1,0 +1,71 @@
+name: Test ten original web games
+on:
+  push:
+    branches: [qa/archive-census-20261219]
+    paths: ['.github/workflows/ten-originals.yml']
+permissions:
+  contents: read
+jobs:
+  playback:
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        include: [{"id":"wordmeister","archive":"Word games/wordmeister.zip"},{"id":"mahjongg-solitaire","archive":"mahjongg.zip"},{"id":"word-search-lyg","archive":"Word games/wordsearchlyg.zip"},{"id":"block-tour-kfz","archive":"blocks-and-that'it.zip"},{"id":"words-of-wonders","archive":"Word games/wordofwonders.zip"},{"id":"hearts-classic","archive":"cards/hearts-classic.zip"},{"id":"word-wipe","archive":"Word games/word-wipe.zip"},{"id":"spider-solitaire-fuw","archive":"cards/spider solitaire.zip"},{"id":"hangman-cfc","archive":"Word games/hangman.zip"},{"id":"spades","archive":"cards/spades.zip"}]
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    env:
+      GAME: ${{ matrix.id }}
+      SOURCE: ${{ matrix.archive }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /${{ matrix.archive }}
+      - run: |
+          mkdir out site
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          import os,json
+          slug=os.environ['GAME']
+          with ZipFile(os.environ['SOURCE']) as z:
+              assert z.testzip() is None
+              a=[n for n in z.namelist() if '.game-files.crazygames.com/' in n and not n.endswith('/') and '/gameframe/' not in n]
+              print('FILES',len(a),a[:4])
+              entries=[n for n in a if n.endswith('/index.html')]
+              Path('out/files.json').write_text(json.dumps(a))
+              if entries:
+                  root=entries[0].rsplit('/',1)[0]+'/'
+                  for n in a:
+                      if not n.startswith(root):continue
+                      f=Path('site')/n[len(root):]
+                      assert f.resolve().is_relative_to(Path('site').resolve())
+                      f.parent.mkdir(parents=True,exist_ok=True)
+                      f.write_bytes(z.read(n))
+          PY
+          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1 
+      - run: |
+          python3 -m http.server 8153 -b 127.0.0.1 -d site >/tmp/requests 2>&1 &
+          cat > play.cjs <<'EOF'
+          const {chromium}=require('playwright-core'),fs=require('fs'),id=process.env.GAME;
+          (async()=>{
+          const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:960,height:540}});
+          const wait=ms=>page.waitForTimeout(ms),tap=async(x,y,t=1100)=>{await page.mouse.click(x,y,{delay:150});await wait(t)};
+          let errs=[];page.on('pageerror',e=>errs.push(e.message.slice(0,100)));page.on('response',r=>{if(r.status()>=400)errs.push([r.status(),new URL(r.url).pathname.slice(-65)])});
+          const snap=async n=>{await page.screenshot({path:'out/'+n+'.jpg',quality:80});fs.writeFileSync('out/'+n+'.json',JSON.stringify([errs.slice(0,10),page.frames().map(f=>f.url().split('?')[0].slice(0,120)).slice(0,12),await page.locator('body').innerText({timeout:2000}).catch(()=>'')]).slice(0,2200))};
+          const portal='https://www.crazygames.com/game/'+id,local='http://127.0.0.1:8153/';
+          async function open(url){await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000}).catch(e=>errs.push(e.message.slice(0,140)));await wait(7000)}
+          if(fs.existsSync('site/index.html')){await open(local);await snap('local')}
+          else {await open(portal);await snap('web');let b=page.getByRole('button',{name:/^play now$|^play game$|^play$/i}).first();if(await b.isVisible())await b.click({timeout:4000}).catch(()=>{});await wait(12000);await snap('web2')}
+          await browser.close()})().catch(e=>{console.error(e);process.exit(1)})
+          EOF
+          node play.cjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: original-${{ matrix.id }}
+          path: out/
+          retention-days: 7
