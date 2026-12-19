@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       max-parallel: 16
       matrix:
-        include: [{"id":"block-blast","archive":"public"},{"id":"blockudoku","archive":"public"},{"id":"suika-game","archive":"public"},{"id":"collect-em-all","archive":"public"},{"id":"flow-free","archive":"public"},{"id":"ball-blast","archive":"public"},{"id":"snake-vs-block","archive":"public"},{"id":"happy-glass","archive":"public"},{"id":"wordle","archive":"public"},{"id":"block-puzzle-master","archive":"public"},{"id":"tomb-of-the-mask","archive":"public"},{"id":"royal-match","archive":"public"},{"id":"vampire-survivors","archive":"public"},{"id":"geometry-dash","archive":"public"},{"id":"drop-merge-the-numbers","archive":"public"},{"id":"paper-io-2","archive":"public"},{"id":"mr-bullet","archive":"public"},{"id":"adventure-capitalist","archive":"public"},{"id":"state-io","archive":"public"},{"id":"balatro","archive":"public"},{"id":"ludo-king","archive":"public"},{"id":"brain-test","archive":"public"},{"id":"magic-tiles-3","archive":"public"}]
+        include: [{"id":"block-blast","archive":"public"},{"id":"blockudoku","archive":"public"},{"id":"suika-game","archive":"public"},{"id":"collect-em-all","archive":"public"},{"id":"flow-free","archive":"public"},{"id":"ball-blast","archive":"public"},{"id":"snake-vs-block","archive":"public"},{"id":"happy-glass","archive":"public"},{"id":"wordle","archive":"public"},{"id":"tomb-of-the-mask","archive":"public"},{"id":"royal-match","archive":"public"},{"id":"vampire-survivors","archive":"public"},{"id":"geometry-dash","archive":"public"},{"id":"mr-bullet","archive":"public"},{"id":"adventure-capitalist","archive":"public"},{"id":"state-io","archive":"public"},{"id":"balatro","archive":"public"},{"id":"ludo-king","archive":"public"},{"id":"brain-test","archive":"public"},{"id":"magic-tiles-3","archive":"public"}]
     runs-on: ubuntu-latest
     timeout-minutes: 7
     env:
@@ -32,19 +32,16 @@ jobs:
           const snap=async n=>{await page.screenshot({path:'out/'+n+'.jpg',quality:80});fs.writeFileSync('out/'+n+'.json',JSON.stringify([errs.slice(0,10),page.frames().map(f=>f.url().split('?')[0].slice(0,120)).slice(0,12),await page.locator('body').innerText({timeout:2000}).catch(()=>'')]).slice(0,2200))};
           const crazy=['block-puzzle-master','drop-merge-the-numbers','paper-io-2'].includes(id);const portal=(crazy?'https://www.crazygames.com/game/':'https://www.miniplay.com/game/')+id,local='http://127.0.0.1:8153/';
           async function open(url){await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000}).catch(e=>errs.push(e.message.slice(0,140)));await wait(7000)}
-          await open(portal);
-          for(let attempt=0;attempt<5;attempt++){
-          let clicked=false;
-          for(let f of page.frames().filter(f=>f===page.mainFrame()||f.url().includes('privacy-mgmt'))){
-          let btn=f.getByText(/^only essential$|^reject all$|^only necessary$|^reject all cookies$|^decline all$/i).first();
-          if(await btn.isVisible().catch(()=>false)){await btn.click({timeout:2600}).catch(()=>{});clicked=true;break}}
-          if(clicked)break;await wait(1000)}
-          await wait(2200);
-          let play=page.getByRole('button',{name:/^play now$|^play game$|^play$/i}).first();if(await play.isVisible())await play.click({timeout:3000}).catch(()=>{});
-          await wait(5300);
-          async function getbox(){let list=[];for(let f of page.frames().filter(f=>f!==page.mainFrame()).slice(0,12)){try{let b=await (await f.frameElement()).boundingBox();if(b&&b.width>280&&b.height>150)list.push([f.url().split('?')[0],b])}catch{}}return list}
-          const boxes=await getbox();fs.writeFileSync('out/box.json',JSON.stringify(boxes));
-          await snap('first');const data={title:await page.title(),url:page.url().split('?')[0],h1:await page.locator('h1').allTextContents(),boxes,links:await page.locator('a[href*="/game/"]').evaluateAll((els,id)=>els.filter(e=>e.href.includes(id)).slice(0,7).map(e=>[e.innerText.slice(0,60),e.href]),id)};console.log('IDENTITY',JSON.stringify(data).slice(0,450));fs.writeFileSync('out/info.json',JSON.stringify(data));await wait(7000);await snap('later');await browser.close()})().catch(e=>{console.error(e);process.exit(1)})
+          await open(portal);async function dismiss(){
+          if((await page.locator('body').innerText()).includes('Personal Data Processing Opt Outs')){await tap(818,15,1000)}
+          for(let f of [page.mainFrame()]){let btn=f.getByText(/^only essential$|^reject all$|^only necessary$|^reject all cookies$|^decline all$/i).first();if(await btn.isVisible().catch(()=>false))await btn.click({timeout:2600}).catch(()=>{})}
+          }
+          await dismiss();await wait(1900);await dismiss();await snap('start');
+          let btns=page.getByText(/^(play|play now|play game|play online|play free|start game|play [a-z0-9 .:-]+ now)!?$/i);
+          for(let bt of (await btns.all()).slice(0,8)){let p=await bt.boundingBox().catch(()=>null);if(p&&p.width>40&&p.y>50&&p.y<480){await bt.click({timeout:2400}).catch(()=>{});break}}
+          await wait(9000);await dismiss();
+          async function getbox(){let list=[];for(let f of page.frames().filter(f=>f!==page.mainFrame()&&!f.url().includes('discord.com')).slice(0,18)){try{let b=await (await f.frameElement()).boundingBox();if(b&&b.width>280&&b.height>150&&b.y<540)list.push([f.url().split('?')[0],b])}catch{}}return list}
+          const boxes=await getbox();fs.writeFileSync('out/box.json',JSON.stringify(boxes));await snap('first');const data={title:await page.title(),url:page.url().split('?')[0],h1:await page.locator('h1').allTextContents(),boxes,links:await page.locator('a[href*="/game/"]').evaluateAll((els,id)=>els.filter(e=>e.href.includes(id)).slice(0,7).map(e=>[e.innerText.slice(0,60),e.href]),id)};console.log('IDENTITY',JSON.stringify(data).slice(0,450));fs.writeFileSync('out/info.json',JSON.stringify(data));await wait(7000);await snap('later');await browser.close()})().catch(e=>{console.error(e);process.exit(1)})
           EOF
           node play.cjs
       - if: always()
