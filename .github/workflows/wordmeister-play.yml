@@ -44,7 +44,27 @@ jobs:
           const snap=async n=>{await page.screenshot({path:'out/'+n+'.jpg',quality:75});console.log('VIEW',n,await page.evaluate(()=>{let g=window.ig?.game;return JSON.stringify([Object.keys(g||{}).slice(0,45),g?.entities?.map(e=>[e.name,Math.round(e.pos.x),Math.round(e.pos.y),e.size.x,e.size.y]).slice(-15)])}))};
           await page.goto('http://127.0.0.1:8153/',{waitUntil:'domcontentloaded'});
           
-          await page.waitForFunction(()=>window.ig?.game?.entities?.some(e=>e.size.x==103&&e.pos.y>350));await wait(1200);await click(480,382);await click(580,263,720);await click(480,343,1700);const state=async()=>console.log("STATE",await page.evaluate(()=>{let g=ig.game.entities.find(e=>e.lettersAI);if(!g)return 'no game';let data=e=>Object.fromEntries(Object.entries(e).filter(([k,v])=>['number','string','boolean'].includes(typeof v)||k=='pos'));return JSON.stringify([data(g),data(g.player),data(g.AI),g.letters.map(data),ig.game.entities.filter(e=>e.size.x>80).map(e=>[e.pos.x,e.pos.y])]).slice(0,4800)}));await click(480,304,1500);await snap('h');await state();await click(480,270,3500);await snap('i');await state();await wait(3000);await snap('j');await state();
+          const move=async(x,y,ms=380)=>{const a=last;let count=Math.round(ms/30);for(let n=1;n<=count;n++){let t=(1-Math.cos(n/count*Math.PI))/2;await page.mouse.move(a[0]+(x-a[0])*t,a[1]+(y-a[1])*t);await wait(25)}last=[x,y]};let last=[0,0];const tap=async(x,y,t=1100)=>{await move(x,y);await click(x,y,t)};const drag=async(x,y,xx,yy)=>{await move(x,y);await wait(120);await page.mouse.down();await wait(175);await move(xx,yy,600);await wait(180);await page.mouse.up();await wait(420)};const words=('STONE HOUSE WATER TRAIN MOUSE PLANE LIGHT POINT PLACE TABLE CHAIR GREAT RIVER BEACH PHONE NIGHT WORLD SOUND MONEY HEART EARTH GREEN HORSE APPLE SMILE BRAIN DREAM CLOUD BREAD STAND PLANT WORDS GAMES SWEET TODAY WHITE HAPPY SPACE BLACK RIGHT STORM STARS TEARS YEARS TREES RAIN ROAD RING SONG GAME TOWN LOVE TIME COME SOME NAME TILE ROAD FOOD CARD LAND SAND WIND RISE STAR EYES FEEL LOOK READ PLAY TREE MEET LIFE HAND SIDE BALL BOAT SOFT COLD HOME PAIN GLOW GLAD DUST NEAR ROOM EAST WEST BLUE SHIP BIRD MOON LAKE FIRE DOOR RACE GOLD RED BED AIR AGE TEA EAT ATE TEN ONE TWO SIX SUN MAP ART RAT CAT SAT DOG SIT CAR HAT DAY SAY SEE EYE SEA LET GET RUN HOT BAR TOP YOU MAN MEN NOW NOT OUT AND END OIL ICE SET OLD PEN ASK USE TIN BAT POT ANT BEE PIE EAR ARE BIT HIM FOR TOE WIN WAR WAS LOW ROW RAN WHO HER ACE BIG NEW BOY TOY KEY BOX INK BOX TOO ITS YES HAD SHE HIM HAS THE FIT FAT ZIP ZOO SAD FUN DRY CUT CUP FLY WAY TRY ANY WHY OWN PAY PEA LEG NET LOG EGG OAK BUS ROW TAP JAR CAP GAP WET LIP KIT CAN BAD MAD POD PUT GOD BAG BIN PAT PAD LIT HIT VAN LAW CAB TAG LAP PIG SUN BUG MAT ROD DIG RUB PET SIT FOX NAP JAM IN IT IS AS AT TO ON OF AN OR SO IF BY HE HI ME MY GO NO UP US DO AM WE BE OH OK OX AX').split(' ');
+          function choose(rack){for(let w of words){let chosen=[],r=rack.slice();for(const c of w){let i=r.indexOf(c);if(i<0)break;chosen.push(i);r[i]='_'}if(chosen.length===w.length)return [w,chosen]}}
+          await page.waitForFunction(()=>window.ig?.game?.entities?.some(e=>e.size.x==103&&e.pos.y>350));const cdp=await page.context().newCDPSession(page);
+          fs.mkdirSync('out/frames');let frame=0;let stamps=[];
+          cdp.on('Page.screencastFrame',async({data,metadata,sessionId})=>{
+          cdp.send('Page.screencastFrameAck',{sessionId}).catch(()=>{});
+          if(frame>=2400)return;
+          fs.writeFileSync('out/frames/'+(frame++)+'.jpg',Buffer.from(data,'base64'));stamps.push(metadata.timestamp);
+          });
+          await cdp.send('Page.startScreencast',{format:'jpeg',quality:94,maxWidth:960,maxHeight:540,everyNthFrame:1});
+          await wait(1500);await tap(480,382);await tap(580,263,720);await tap(480,343,1700);await tap(480,304,1450);await wait(1250);await snap('turn');await tap(642,184,1000);await snap('ready');
+          const read=async()=>await page.evaluate(()=>{let g=ig.game.entities.find(e=>e.lettersAI);return {pause:g.npaused,ai:!!g.AI.withArrow,player:!!g.player.withArrow,rack:g.letters.map(e=>e.letter),tiles:g.tilesOnBoard?.length,group:g.lettersGroup}});
+          let status=await read();console.log('STEP',status);
+          let choice=choose(status.rack);
+          if(!status.ai&&choice){
+          let [word,idx]=choice;console.log('STEP',word,idx);
+          for(let [n,i] of idx.entries())await drag(198+45*i,494,355+(n-Math.floor(idx.length/2))*28,235);
+          await snap('move');await tap(645,503,1650);await snap('score');console.log('STEP',await read());
+          await wait(5700);await snap('after');console.log('STEP',await read());
+          }else{await wait(5800);await snap('after');console.log('STEP',await read());}
+          await wait(1800);await cdp.send('Page.stopScreencast');fs.writeFileSync('out/stamps.json',JSON.stringify(stamps));console.log('RESULT',frame,stamps.at(-1)-stamps[0]);
           await browser.close()})().catch(e=>{console.error(e);process.exit(1)})
           EOF
           node play.cjs
