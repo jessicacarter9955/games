@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       max-parallel: 16
       matrix:
-        include: [{"id":"state-io","archive":"public"}]
+        include: [{"id":"royal-match","archive":"public"},{"id":"balatro","archive":"public"}]
     runs-on: ubuntu-latest
     timeout-minutes: 7
     env:
@@ -40,7 +40,7 @@ jobs:
           await snap('start');
           let btns=page.getByText(/^(play|play now|play game|play online|play free|start game|play [a-z0-9 .:-]+ now)!?$/i);
           for(let bt of (await btns.all()).slice(0,8)){let p=await bt.boundingBox().catch(()=>null);if(p&&p.width>40&&p.y>50&&p.y<775){await bt.click({timeout:2400}).catch(()=>{});break}}
-          await wait(96500);
+          await wait(68500);
           async function getbox(){let list=[];for(let f of page.frames().filter(f=>f!==page.mainFrame()&&!f.url().includes('discord.com')).slice(0,18)){try{let b=await (await f.frameElement()).boundingBox();if(b&&b.width>280&&b.height>150&&b.y<790)list.push([f.url().split('?')[0],b])}catch{}}return list}
           let boxes=await getbox();for(let i=0;i<10&&!boxes.some(x=>x[0].includes('/embed/'));i++){await wait(3000);boxes=await getbox()}
           for(let f of page.frames().filter(f=>f.url().includes('miniplay.com/'))){let close=f.getByText(/^close$/i).first();if(await close.isVisible().catch(()=>false))await close.click({timeout:1400}).catch(()=>{})}
@@ -52,7 +52,7 @@ jobs:
           cdp.send('Page.screencastFrameAck',{sessionId}).catch(()=>{});
           if(stamps.length>1700||metadata.timestamp-stamps.at(-1)<0.038)return;
           let jpeg=Buffer.from(data,'base64');let k=jpeg.indexOf(Buffer.from([255,192]));if(k>0&&(jpeg.readUInt16BE(k+7)!=1366||jpeg.readUInt16BE(k+5)!=850))return;fs.writeFileSync('frames/'+stamps.length+'.jpg',jpeg);stamps.push(metadata.timestamp)});
-          await cdp.send('Page.startScreencast',{format:'jpeg',quality:90,everyNthFrame:2});
+          await cdp.send('Page.startScreencast',{format:'jpeg',quality:90,everyNthFrame:5});
           const clip={x:Math.round(b.x),y:Math.round(b.y),width:Math.floor(b.width),height:Math.floor(b.height)};
           let k=0;
           const shot=async()=>{await page.screenshot({path:'out/view'+String(k++).padStart(2,'0')+'.jpg',clip,quality:92})};
@@ -60,7 +60,8 @@ jobs:
           const hit=async(x,y,ms=950)=>{await tap(...pos(x,y),ms);await shot()};
           const path=async(points,ms=900)=>{await page.mouse.move(...pos(...points[0]));await page.mouse.down();await wait(130);for(let pt of points.slice(1)){await page.mouse.move(...pos(...pt),{steps:14});await wait(180)}await page.mouse.up();await wait(ms);await shot()};
           await wait(1200);await shot();
-          if(id==="state-io"){const rgb=async(x,y)=>{let png=require('pngjs').PNG.sync.read(await page.screenshot({clip}));let i=4*(Math.floor(y*png.height/324)*png.width+Math.floor(x*png.width/660));return png.data.slice(i,i+3)};let [r,g,blue]=await rgb(232,94);if(blue>r+22&&blue>175){await hit(330,136,2500);for(let pts of [[[240,92],[240,60]],[[240,193],[289,151]],[[240,205],[225,150]],[[240,191],[187,163]]])await path(pts,1700)}}
+          if(id==="royal-match"){await hit(330,161,9900);await hit(330,185,4700);await hit(330,253,6400);await hit(330,253,4800);await hit(330,249,4400);await hit(330,241,3400);for(let p of [[[330,166],[365,166]],[[330,163],[330,195]],[[289,168],[330,168]]])await path(p,1600);}
+          if(id==="balatro"){await hit(229,274,2400);await hit(330,263,3900);await hit(599,264,1650);await hit(245,116,7200);await hit(599,264,2000);for(let x of [239,278,318,357,398])await hit(x,219,470);await hit(289,281,6400);await shot();}
           await wait(2600);await shot();await cdp.send('Page.stopScreencast');
           if(stamps.length>3){
           let lines=stamps.map((v,i)=>'file '+i+'.jpg\nduration '+Math.max(.01,(stamps[i+1]||v+1)-v)).join('\n');fs.writeFileSync('frames/list.txt',lines+'\nfile '+(stamps.length-1)+'.jpg\n');
