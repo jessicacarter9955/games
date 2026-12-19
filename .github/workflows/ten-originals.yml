@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       max-parallel: 10
       matrix:
-        include: [{"id":"wordmeister","archive":"Word games/wordmeister.zip"},{"id":"mahjongg-solitaire","archive":"mahjongg.zip"},{"id":"word-search-lyg","archive":"Word games/wordsearchlyg.zip"},{"id":"block-tour-kfz","archive":"blocks-and-that'it.zip"},{"id":"words-of-wonders","archive":"Word games/wordofwonders.zip"},{"id":"hearts-classic","archive":"cards/hearts-classic.zip"},{"id":"word-wipe","archive":"Word games/word-wipe.zip"},{"id":"spider-solitaire-fuw","archive":"cards/spider solitaire.zip"},{"id":"hangman-cfc","archive":"Word games/hangman.zip"},{"id":"spades","archive":"cards/spades.zip"}]
+        include: [{"id":"mahjongg-solitaire","archive":"mahjongg.zip"},{"id":"word-search-lyg","archive":"Word games/wordsearchlyg.zip"},{"id":"block-tour-kfz","archive":"blocks-and-that'it.zip"},{"id":"words-of-wonders","archive":"Word games/wordofwonders.zip"},{"id":"hearts-classic","archive":"cards/hearts-classic.zip"},{"id":"word-wipe","archive":"Word games/word-wipe.zip"},{"id":"spider-solitaire-fuw","archive":"cards/spider solitaire.zip"},{"id":"hangman-cfc","archive":"Word games/hangman.zip"},{"id":"spades","archive":"cards/spades.zip"}]
     runs-on: ubuntu-latest
     timeout-minutes: 7
     env:
@@ -54,13 +54,23 @@ jobs:
           const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']});
           const page=await browser.newPage({viewport:{width:960,height:540}});
           const wait=ms=>page.waitForTimeout(ms),tap=async(x,y,t=1100)=>{await page.mouse.click(x,y,{delay:150});await wait(t)};
-          let errs=[];page.on('pageerror',e=>errs.push(e.message.slice(0,100)));page.on('response',r=>{if(r.status()>=400)errs.push([r.status(),new URL(r.url).pathname.slice(-65)])});
+          let errs=[];page.on('pageerror',e=>errs.push(e.message.slice(0,100)));page.on('response',r=>{if(r.status()>=400)errs.push([r.status(),r.url().split("?")[0].slice(-65)])});
           const snap=async n=>{await page.screenshot({path:'out/'+n+'.jpg',quality:80});fs.writeFileSync('out/'+n+'.json',JSON.stringify([errs.slice(0,10),page.frames().map(f=>f.url().split('?')[0].slice(0,120)).slice(0,12),await page.locator('body').innerText({timeout:2000}).catch(()=>'')]).slice(0,2200))};
           const portal='https://www.crazygames.com/game/'+id,local='http://127.0.0.1:8153/';
           async function open(url){await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000}).catch(e=>errs.push(e.message.slice(0,140)));await wait(7000)}
-          if(fs.existsSync('site/index.html')){await open(local);await snap('local')}
-          else {await open(portal);await snap('web');let b=page.getByRole('button',{name:/^play now$|^play game$|^play$/i}).first();if(await b.isVisible())await b.click({timeout:4000}).catch(()=>{});await wait(12000);await snap('web2')}
-          await browser.close()})().catch(e=>{console.error(e);process.exit(1)})
+          await open(portal);
+          for(let attempt=0;attempt<5;attempt++){
+          let clicked=false;
+          for(let f of page.frames().filter(f=>f===page.mainFrame()||f.url().includes('privacy-mgmt'))){
+          let btn=f.getByText(/^only essential$|^reject all$|^only necessary$/i).first();
+          if(await btn.isVisible().catch(()=>false)){await btn.click({timeout:2600}).catch(()=>{});clicked=true;break}}
+          if(clicked)break;await wait(1000)}
+          await wait(2200);
+          let play=page.getByRole('button',{name:/^play now$|^play game$|^play$/i}).first();if(await play.isVisible())await play.click({timeout:3000}).catch(()=>{});
+          await wait(7000);
+          async function getbox(){let list=[];for(let f of page.frames().filter(f=>f.url().includes('crazygames.com/')&&f!==page.mainFrame()).slice(0,12)){try{let b=await (await f.frameElement()).boundingBox();if(b&&b.width>280&&b.height>150)list.push([f.url().split('?')[0],b])}catch{}}return list}
+          const boxes=await getbox();fs.writeFileSync('out/box.json',JSON.stringify(boxes));
+          await snap('first');await wait(12500);await snap('later');await browser.close()})().catch(e=>{console.error(e);process.exit(1)})
           EOF
           node play.cjs
       - if: always()
