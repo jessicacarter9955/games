@@ -1,0 +1,60 @@
+local function color(hex)
+    return vmath.vector4(tonumber(hex:sub(1,2),16)/255,tonumber(hex:sub(3,4),16)/255,tonumber(hex:sub(5,6),16)/255,1)
+end
+local function box(x,y,w,h,tint)
+    local n=gui.new_box_node(vmath.vector3(x,y,0),vmath.vector3(w,h,0))
+    gui.set_color(n,color(tint))
+    return n
+end
+local function label(x,y,t,k,tint)
+    local n=gui.new_text_node(vmath.vector3(x,y,0),t)
+    gui.set_font(n,"ui")
+    gui.set_scale(n,vmath.vector3(k,k,1))
+    gui.set_color(n,color(tint))
+    return n
+end
+local function reset(self)
+    self.step=0
+    for _,n in ipairs(self.tiles) do
+        gui.cancel_animation(n,"color")
+        gui.set_color(n,color("253654"))
+    end
+    gui.set_text(self.status,"0 / 4")
+end
+function init(self)
+    msg.post(".","acquire_input_focus")
+    box(240,320,480,640,"101B33")
+    box(240,622,416,3,"72E4D2")
+    label(109,577,"ORBIT  /  01",1.3,"72E4D2")
+    self.status=label(388,577,"0 / 4",1.3,"F4D788")
+    label(240,502,"L U N A",2.4,"F5F7FF")
+    self.tiles={}
+    local grid="TRSELOIMUPLANAVO"
+    for i=1,16 do
+        local x=90+100*((i-1)%4)
+        local y=396-100*math.floor((i-1)/4)
+        self.tiles[i]=box(x,y,92,92,"253654")
+        label(x,y,grid:sub(i,i),2,"F5F7FF")
+    end
+    self.reset=box(240,23,200,34,"253654")
+    label(240,23,"RESET",1,"72E4D2")
+end
+function on_input(self,id,a)
+    if id~=hash("tap") or not a.pressed then return end
+    if gui.pick_node(self.reset,a.x,a.y) then reset(self) return true end
+    if self.step==4 then return true end
+    local path={5,9,13,14}
+    for i,n in ipairs(self.tiles) do
+        if gui.pick_node(n,a.x,a.y) then
+            if i==path[self.step+1] then
+                self.step=self.step+1
+                gui.animate(n,"color",color("13786F"),gui.EASING_OUTQUAD,0.18)
+                gui.set_text(self.status,self.step==4 and "DONE" or self.step.." / 4")
+            else
+                gui.set_color(n,color("963D57"))
+                gui.animate(n,"color",color("253654"),gui.EASING_OUTQUAD,0.24)
+            end
+            return true
+        end
+    end
+end

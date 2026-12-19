@@ -1,0 +1,16 @@
+[project]
+title = OrbitQA
+version = 1.0
+
+[bootstrap]
+main_collection = /main.collectionc
+
+[display]
+width = 480
+height = 640
+high_dpi = 0
+vsync = 0
+update_frequency = 60
+
+[input]
+game_binding = /controls.input_bindingc

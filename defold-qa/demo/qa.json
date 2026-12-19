@@ -1,0 +1,83 @@
+{
+  "name": "OrbitQA",
+  "size": [
+    480,
+    640
+  ],
+  "grid": [
+    4,
+    4
+  ],
+  "steps": [
+    [
+      "start"
+    ],
+    [
+      "miss",
+      190,
+      244
+    ],
+    [
+      "first",
+      90,
+      244
+    ],
+    [
+      "second",
+      90,
+      344
+    ],
+    [
+      "third",
+      90,
+      444
+    ],
+    [
+      "win",
+      190,
+      544
+    ],
+    [
+      "locked",
+      190,
+      244
+    ],
+    [
+      "reset",
+      240,
+      617
+    ]
+  ],
+  "same": [
+    [
+      "start",
+      "miss"
+    ],
+    [
+      "win",
+      "locked"
+    ],
+    [
+      "start",
+      "reset"
+    ]
+  ],
+  "different": [
+    [
+      "start",
+      "first"
+    ],
+    [
+      "first",
+      "second"
+    ],
+    [
+      "second",
+      "third"
+    ],
+    [
+      "third",
+      "win"
+    ]
+  ]
+}
