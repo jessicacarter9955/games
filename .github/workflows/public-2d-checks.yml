@@ -1,0 +1,121 @@
+name: Public 2D logic and catalog QA
+on:
+  push:
+    branches: ['qa/independent-2d-checks-20261219']
+    paths: ['.github/workflows/public-2d-checks.yml']
+permissions:
+  contents: read
+jobs:
+  checks:
+    if: github.repository == 'jessicacarter9955/games' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - repo: jessicacarter9955/block-rush
+            revision: 3dc2918232ef2a72bdf504f4d6a388a54671dabf
+            check: replay
+          - repo: jessicacarter9955/games
+            revision: 4af7a340a87e4c76d7fec304c059f688f27cb6e7
+            check: catalog
+    steps:
+      - name: Read pinned public data
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ${{ matrix.repo }}
+          ref: ${{ matrix.revision }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/lib/game.ts
+            /src/lib/assets-data.ts
+            /reskinner/catalog.json
+      - name: Check catalogue metadata
+        if: matrix.check == 'catalog'
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD:reskinner/catalog.json)" = c2f243b2f8b27f37ec6e9c748b168308f2b7f031
+          node <<'NODE'
+          const games = require('./reskinner/catalog.json').games
+          const assert = require('node:assert/strict')
+          assert.equal(games.length,69)
+          assert.equal(new Set(games.map(g => g.id)).size,69)
+          assert.equal(new Set(games.map(g => g.sourceZip)).size,69)
+          const status={}
+          for(const g of games){
+            assert.ok(g.id && g.sourceZip)
+            status[g.status]=(status[g.status]||0)+1
+            if(g.status==='experimental') assert.ok(g.entry)
+          }
+          console.log('CATALOG_QA',JSON.stringify(status))
+          NODE
+      - name: Replay public board rules against independent checks
+        if: matrix.check == 'replay'
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD:src/lib/game.ts)" = 829703f6bd6db7124d10607e5dbd88ef43eae576
+          test "$(git rev-parse HEAD:src/lib/assets-data.ts)" = c538569bda4fe163df5034e84742cce11cfd65e9
+          node <<'NODE'
+          const fs=require('node:fs')
+          const read=p=>fs.readFileSync('src/lib/'+p,'utf8')
+          function loadRules(src,assets){
+           const shapes=JSON.parse(assets.split('export const SHAPES')[1].split(';')[0].split('=')[1])
+           const js=src.split('/** Curated board')[0].replace(/^import .*$/gm,'').replace(/export interface [^{]*\{[^}]*\}/g,'').replace(/^export type .*$/gm,'').replace(/\bexport /g,'').replace(/ as (?:\[number, number\](?:\[\])?|Piece\[\])/g,'').replace(/:\s*\{(?:pieces:\(Piece\|null\)\[\];solution:SolutionMove\[\]| rows: number\[\]; cols: number\[\] | board: Board; cleared: Set<number> )\}/g,'').replace(/:\s*(?:\(\)\s*=>\s*number|\(Piece\s*\|\s*null\)\[\]|\[number, number\]\[\]|SolutionMove(?:\[\])?(?:\|undefined|\|null)?|number(?:\[\])?|Board|Piece(?:\[\])?|boolean)/g,'').replace(/new Set<number>/g,'new Set')
+           return Function('SHAPES','"use strict";\n'+js+'\nreturn {makePiece,canPlace,fairDeal,applySolution,findFullLines,clearCells,hasAnyMove,previewLines,ensureFairTray,count:SHAPES.length}')(shapes)
+          }
+          function verify(G){
+           const assert=(v,k)=>{if(!v)throw Error(k)}
+           const eq=(x,y)=>JSON.stringify(x)===JSON.stringify(y)
+           const stats={shapeIds:G.count,placements:0,crossClears:0,trays:0,moves:0,repeatShapeTrays:0,emptyBoardRepeats:0,emptyBoardTrays:0,solverMisses:0}
+           const shapes=new Set()
+           for(let n=0;n<G.count;n++){
+            const p=G.makePiece(n,0)
+            shapes.add(p.cells.map(([r,c])=>r*8+c).sort((a,b)=>a-b).join(','))
+            for(let r=-1;r<=8;r++)for(let c=-1;c<=8;c++){
+             const board=Array(64).fill(null),legal=r>=0&&c>=0&&r+p.h<=8&&c+p.w<=8
+             assert(G.canPlace(board,p,r,c)===legal,'boundary')
+             if(legal){const [y,x]=p.cells[0];board[(r+y)*8+c+x]=0;assert(!G.canPlace(board,p,r,c),'occupied zero')}
+             stats.placements++
+            }
+           }
+           stats.uniqueGeometries=shapes.size
+           for(let k=0;k<64;k++){
+            const b=Array.from({length:64},(_,i)=>i!==k&&((i>>3)===(k>>3)||i%8===k%8)?0:null)
+            const p=G.makePiece(0,0),r=k>>3,c=k%8
+            assert(eq(G.previewLines(b,p,r,c),{rows:[r],cols:[c]}),'cross preview')
+            assert(G.applySolution(b,{piece:p,r,c,slot:0}).every(x=>x===null),'cross clear')
+            assert(b[k]===null,'mutated cross')
+            stats.crossClears++
+           }
+           function rng(x){return ()=>((x=(Math.imul(x,1664525)+1013904223)>>>0)/4294967296)}
+           for(let i=1;i<=2000;i++){
+            const rand=rng(i),b=Array.from({length:64},(_,k)=>i%4===0||k%8===(k>>3)?null:rand()<(i%4)*0.31?0:null)
+            const before=JSON.stringify(b),deal=G.fairDeal(b,[0,1,2],rand)
+            assert(before===JSON.stringify(b)&&deal.solution.length===3&&new Set(deal.solution.map(m=>m.slot)).size===3,'board or slots')
+            const repeats=new Set(deal.pieces.map(p=>p.id)).size!==3
+            if(repeats)stats.repeatShapeTrays++
+            if(i%4===0){stats.emptyBoardTrays++;if(repeats)stats.emptyBoardRepeats++}
+            let state=b
+            for(const m of deal.solution){
+             const next=state.slice()
+             assert(eq(deal.pieces[m.slot],m.piece),'piece mismatch')
+             for(const [dr,dc] of m.piece.cells){
+              const y=m.r+dr,x=m.c+dc,k=y*8+x
+              assert(y>=0&&y<8&&x>=0&&x<8&&next[k]===null,'collision')
+              next[k]=m.piece.color
+             }
+             const expected=next.map((v,k)=>next.slice(k&~7,(k&~7)+8).includes(null)&&next.some((w,j)=>j%8===k%8&&w===null)?v:null)
+             state=G.applySolution(state,m)
+             assert(eq(state,expected),'reference replay')
+             stats.moves++
+            }
+            if(i<=120){const t=G.ensureFairTray(b,deal.pieces,rng(i));assert(!t.lost&&eq(t.pieces,deal.pieces),'incorrect loss');if(t.solution.length!==3)stats.solverMisses++}
+            stats.trays++
+           }
+           return stats
+          }
+          console.log('BOARD_QA',JSON.stringify(verify(loadRules(read('game.ts'),read('assets-data.ts')))))
+          NODE
