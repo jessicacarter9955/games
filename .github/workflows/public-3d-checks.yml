@@ -1,0 +1,70 @@
+name: Public 3D container QA
+on:
+  push:
+    branches: ['qa/independent-3d-checks-20261219']
+    paths: ['.github/workflows/public-3d-checks.yml']
+permissions:
+  contents: read
+jobs:
+  inventory:
+    if: github.repository == 'jessicacarter9955/games' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        group: [colorwatersort3d, iogamescubes2048royale, triviaguesstheiranswers]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 4af7a340a87e4c76d7fec304c059f688f27cb6e7
+          persist-credentials: false
+          sparse-checkout: |
+            reskinner
+            extracted/color-water-sort-3d
+            extracted/io games/cubes2048royale
+            extracted/trivia/guesstheiranswers
+      - name: Validate container metadata without loading game scripts
+        env:
+          GROUP: ${{ matrix.group }}
+        run: |
+          python3 -I - <<'PY'
+          import json, struct, os, hashlib
+          from pathlib import Path
+          from collections import Counter
+          catalog=json.loads(Path('reskinner/catalog.json').read_text())
+          game=next(g for g in catalog['games'] if g['id']==os.environ['GROUP'])
+          base=Path(game['base']).resolve()
+          assert base.is_relative_to(Path('extracted').resolve()) and base.is_dir()
+          paths=sorted(p for p in base.rglob('*') if p.suffix.lower()=='.glb' and p.is_file())
+          result=Counter()
+          unique=set()
+          for path in paths:
+              assert path.resolve().is_relative_to(base)
+              data=path.read_bytes()
+              unique.add(hashlib.sha256(data).digest())
+              result['bytes']+=len(data)
+              try:
+                  magic,version,size,js,kind=struct.unpack_from('<4sIII4s',data)
+                  assert magic==b'glTF' and version==2 and size==len(data) and kind==b'JSON' and js%4==0 and 20+js<=size
+                  doc=json.loads(data[20:20+js])
+                  assert doc['asset']['version']=='2.0'
+                  pos=20+js
+                  while pos<size:
+                      length,tag=struct.unpack_from('<I4s',data,pos)
+                      assert length%4==0 and pos+8+length<=size
+                      pos+=8+length
+                  result['with_mesh']+=int(bool(doc.get('meshes')))
+                  result['with_animation']+=int(bool(doc.get('animations')))
+                  result['external_refs']+=sum('uri' in v and not v['uri'].startswith('data:') for k in ['images','buffers'] for v in doc.get(k,[]))
+                  result['valid_structure']+=1
+              except (AssertionError,ValueError,TypeError,KeyError,AttributeError,struct.error):
+                  result['unreadable']+=1
+          summary=dict(result,group=game['id'],catalog=game['modelCount'],glb=len(paths),unique=len(unique))
+          print('PUBLIC_3D_QA',json.dumps(summary,sort_keys=True))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
+              print('### Public 3D container inventory',file=out)
+              for k,v in summary.items():print('-',k,v,file=out)
+          if not paths or result['unreadable'] or len(paths)!=game['modelCount']:raise SystemExit(1)
+          PY
