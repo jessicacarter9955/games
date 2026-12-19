@@ -31,7 +31,11 @@ def capture(exe,config,out):
             try:
                 win=get('search','--onlyvisible','--pid',proc.pid).splitlines()[-1]
                 break
-            except (sp.CalledProcessError,IndexError):time.sleep(.2)
+            except (sp.CalledProcessError,IndexError):
+                try:
+                    win=get('search','--onlyvisible','--name',config['name']).splitlines()[-1]
+                    break
+                except (sp.CalledProcessError,IndexError): time.sleep(.2)
         else: raise RuntimeError('window missing')
         get('windowmove',win,0,0)
         get('windowfocus',win)
@@ -60,7 +64,13 @@ def capture(exe,config,out):
 if __name__=='__main__':
     project,bundle,out=map(Path,sys.argv[1:4])
     config=json.loads((project/'qa.json').read_text())
-    exe=next(p for p in bundle.rglob(config['name']) if p.is_file() and os.access(p,os.X_OK))
+    exe=next(p for p in bundle.rglob(config['name']+'.x86_64') if p.is_file() and os.access(p,os.X_OK))
+    control=np.full((256,256,3),64,dtype=np.uint8)
+    altered=control.copy()
+    altered[:64,:64]=164
+    negative=measure(control,altered,[4,4])
+    assert negative['whole']>0.95 and not negative['passed']
+    print('NEGATIVE_QA',json.dumps(dict(whole=negative['whole'],worst=min(negative['regions']),rejected=True)))
     a=capture(exe,config,out/'run1')
     b=capture(exe,config,out/'run2')
     scores={k:measure(a[k],b[k],config['grid']) for k in a}
