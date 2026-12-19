@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       max-parallel: 16
       matrix:
-        include: [{"id":"royal-match","archive":"public"},{"id":"balatro","archive":"public"}]
+        include: [{"id":"flow-free","archive":"public"}]
     runs-on: ubuntu-latest
     timeout-minutes: 7
     env:
@@ -60,8 +60,7 @@ jobs:
           const hit=async(x,y,ms=950)=>{await tap(...pos(x,y),ms);await shot()};
           const path=async(points,ms=900)=>{await page.mouse.move(...pos(...points[0]));await page.mouse.down();await wait(130);for(let pt of points.slice(1)){await page.mouse.move(...pos(...pt),{steps:14});await wait(180)}await page.mouse.up();await wait(ms);await shot()};
           await wait(1200);await shot();
-          if(id==="royal-match"){await hit(330,161,9900);await hit(330,185,4700);await hit(330,253,6400);await hit(330,253,4800);await hit(330,249,4400);await hit(330,241,3400);for(let p of [[[330,166],[365,166]],[[330,163],[330,195]],[[289,168],[330,168]]])await path(p,1600);}
-          if(id==="balatro"){await hit(229,274,2400);await hit(330,263,3900);await hit(599,264,1650);await hit(245,116,7200);await hit(599,264,2000);for(let x of [239,278,318,357,398])await hit(x,219,470);await hit(289,281,6400);await shot();}
+          if(id==="flow-free"){const rgb=async(x,y)=>{let png=require('pngjs').PNG.sync.read(await page.screenshot({clip}));let i=4*(Math.floor(y*png.height/324)*png.width+Math.floor(x*png.width/660));return png.data.slice(i,i+3)};let [r,g,blue]=await rgb(330,200);if(blue>175&&r<160){await hit(335,198,2350);for(let i=0;i<8;i++){let [r,g,b]=await rgb(45,305);if(r>170)break;if(Math.abs(r-b)>20||r>100)break;await hit(330,310,2200)}await shot();let [r,g,b]=await rgb(178,69);if(b>140&&b-r>45){await hit(330,69,2600);await hit(125,56,3400);await shot();let img=require("pngjs").PNG.sync.read(await page.screenshot({clip}));let seen=new Set(),dots=[];function color(i){return img.data.slice(i*4,i*4+3)}for(let i=340*80;i<340*515;i++){if(seen.has(i))continue;let c=color(i);if(Math.max(...c)-Math.min(...c)<70)continue;let q=[i],x=[],y=[];seen.add(i);for(let pt of q){x.push(pt%340);y.push(Math.floor(pt/340));for(let j of [pt-1,pt+1,pt-340,pt+340])if(!seen.has(j)&&j>=0&&j<340*600&&[...c].every((v,k)=>Math.abs(v-color(j)[k])<32)){seen.add(j);q.push(j)}}if(q.length<230||q.length>2700)continue;let w=Math.max(...x)-Math.min(...x),h=Math.max(...y)-Math.min(...y);if(Math.abs(w-h)>6||w>58||w<17)continue;let cx=Math.min(...x)+w/2,cy=Math.min(...y)+h/2;dots.push({c:color(Math.round(cy)*340+Math.round(cx)),x:cx*660/340,y:cy*324/600})}if(dots.length>=6&&dots.length<=20)for(let [i,d] of dots.entries()){let e=dots.slice(i+1).find(o=>[...o.c].every((v,k)=>Math.abs(v-d.c[k])<28));if(e)await path([[d.x,d.y],[e.x,d.y],[e.x,e.y]],1100)}}}}
           await wait(2600);await shot();await cdp.send('Page.stopScreencast');
           if(stamps.length>3){
           let lines=stamps.map((v,i)=>'file '+i+'.jpg\nduration '+Math.max(.01,(stamps[i+1]||v+1)-v)).join('\n');fs.writeFileSync('frames/list.txt',lines+'\nfile '+(stamps.length-1)+'.jpg\n');
