@@ -22,8 +22,10 @@ def get(*args):
     return sp.check_output(['xdotool',*map(str,args)],text=True).strip()
 def capture(exe,config,out):
     out.mkdir(exist_ok=True,parents=True)
-    env=dict(os.environ, HOME=str(out.resolve()), LIBGL_ALWAYS_SOFTWARE='1')
-    proc=sp.Popen([str(exe.resolve())],cwd=exe.parent,env=env)
+    env=dict(os.environ, HOME=str(out.resolve()), LIBGL_ALWAYS_SOFTWARE='1', ALSOFT_DRIVERS='null')
+    engine_log=out/'engine.log'
+    with engine_log.open('wb') as stream:
+        proc=sp.Popen([str(exe.resolve())],cwd=exe.parent,env=env,stdout=stream,stderr=sp.STDOUT)
     try:
         until=time.monotonic()+15
         while time.monotonic()<until:
@@ -45,14 +47,19 @@ def capture(exe,config,out):
         frames={}
         for name,*xy in config['steps']:
             if xy:
-                get('mousemove','--window',win,*xy)
+                get('mousemove',*xy)
+                time.sleep(.15)
                 get('mousedown',1)
-                time.sleep(.08)
+                time.sleep(.16)
                 get('mouseup',1)
             time.sleep(.45)
             im=ImageGrab.grab(bbox=(0,0,w,h),xdisplay=os.environ['DISPLAY']).convert('RGB')
             im.save(out/(name+'.png'))
             frames[name]=np.asarray(im)
+        if project.name=='demo' and out.name=='run1':
+            import base64
+            data=base64.b64encode((out/'start.png').read_bytes()).decode()
+            for i in range(0,len(data),3000): print('PREVIEW',i,data[i:i+3000])
         for key in ['same','different']:
             for a,b in config[key]:
                 if np.array_equal(frames[a],frames[b])!=(key=='same'):
@@ -61,9 +68,16 @@ def capture(exe,config,out):
     finally:
         if proc.poll() is None:proc.terminate()
         proc.wait(timeout=10)
+        print([l for l in engine_log.read_text(errors='replace').splitlines() if 'INPUT' in l])
+        errors=[line for line in engine_log.read_text(errors='replace').splitlines() if 'ERROR:SCRIPT:' in line or 'ERROR:GAMESYS:' in line]
+        if errors: raise RuntimeError(errors[:4])
 if __name__=='__main__':
     project,bundle,out=map(Path,sys.argv[1:4])
     config=json.loads((project/'qa.json').read_text())
+    import re
+    names=[s[0] for s in config['steps']]
+    if len(set(names))!=len(names) or not all(re.fullmatch(r'[A-Za-z0-9_-]+',n) for n in names): raise ValueError('invalid state names')
+    if not config['different'] or not config['same'] or min(config['grid'])<1: raise ValueError('missing assertions or invalid grid')
     exe=next(p for p in bundle.rglob(config['name']+'.x86_64') if p.is_file() and os.access(p,os.X_OK))
     control=np.full((256,256,3),64,dtype=np.uint8)
     altered=control.copy()
