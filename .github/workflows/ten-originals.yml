@@ -45,7 +45,7 @@ jobs:
                       f.parent.mkdir(parents=True,exist_ok=True)
                       f.write_bytes(z.read(n))
           PY
-          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1 
+          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1 @ffmpeg-installer/linux-x64@4.1.0
       - run: |
           python3 -m http.server 8153 -b 127.0.0.1 -d site >/tmp/requests 2>&1 &
           cat > play.cjs <<'EOF'
@@ -70,7 +70,38 @@ jobs:
           await wait(7000);
           async function getbox(){let list=[];for(let f of page.frames().filter(f=>f.url().includes('crazygames.com/')&&f!==page.mainFrame()).slice(0,12)){try{let b=await (await f.frameElement()).boundingBox();if(b&&b.width>280&&b.height>150)list.push([f.url().split('?')[0],b])}catch{}}return list}
           const boxes=await getbox();fs.writeFileSync('out/box.json',JSON.stringify(boxes));
-          await snap('first');await wait(12500);await snap('later');await browser.close()})().catch(e=>{console.error(e);process.exit(1)})
+          await wait(5500);
+          let b=boxes[1]?.[1]||boxes[0]?.[1];if(b)b.height=Math.min(327,b.height);if(!b){await snap('noGame');throw Error('Missing game frame')}
+          const cdp=await page.context().newCDPSession(page);let stamps=[];fs.mkdirSync('frames');
+          cdp.on('Page.screencastFrame',({data,metadata,sessionId})=>{
+          cdp.send('Page.screencastFrameAck',{sessionId}).catch(()=>{});
+          if(stamps.length>1700||metadata.timestamp-stamps.at(-1)<0.038)return;
+          fs.writeFileSync('frames/'+stamps.length+'.jpg',Buffer.from(data,'base64'));stamps.push(metadata.timestamp)});
+          await cdp.send('Page.startScreencast',{format:'jpeg',quality:90,everyNthFrame:2});
+          const clip={x:Math.round(b.x),y:Math.round(b.y),width:Math.floor(b.width),height:Math.floor(b.height)};
+          let k=0;
+          const shot=async()=>{await page.screenshot({path:'out/view'+String(k++).padStart(2,'0')+'.jpg',clip,quality:92})};
+          const pos=(x,y)=>[b.x+x*b.width/660,b.y+y*b.height/324];
+          const hit=async(x,y,ms=950)=>{await tap(...pos(x,y),ms);await shot()};
+          const path=async(points,ms=900)=>{await page.mouse.move(...pos(...points[0]));await page.mouse.down();await wait(130);for(let pt of points.slice(1)){await page.mouse.move(...pos(...pt),{steps:14});await wait(180)}await page.mouse.up();await wait(ms);await shot()};
+          await wait(1200);await shot();
+          if(id==="mahjongg-solitaire"){await hit(330,288,3500);await wait(2500);}
+          if(id==="word-search-lyg"){await path([[245,28],[418,28]]);await path([[440,318-12],[196,306]]);await hit(540,137,1700);await hit(540,219,1400);await hit(325,150);}
+          if(id==="block-tour-kfz"){await path([[565,77],[472,100],[290,170],[257,180]]);await path([[565,163],[451,180],[354,285],[379,302]]);await path([[565,248],[417,210],[352,152],[353,157]]);}
+          if(id==="words-of-wonders"){await hit(330,262,4400);await wait(1500);}
+          if(id==="hearts-classic"){await hit(334,250,1800);await hit(330,213,2200);}
+          if(id==="word-wipe"){await hit(330,267,4000);await wait(3000);}
+          if(id==="spider-solitaire-fuw"){await hit(340,278,3000);await wait(2200);}
+          if(id==="hangman-cfc"){for(let i=0;i<4;i++)await hit(327,302,1050);for(let x of [126,189,252,159])await hit(x,214,1050);}
+          if(id==="spades"){await hit(334,250,1900);await hit(330,212,2200);}
+          await wait(2600);await shot();await cdp.send('Page.stopScreencast');
+          if(stamps.length>3){
+          let lines=stamps.map((v,i)=>'file '+i+'.jpg\nduration '+Math.max(.01,(stamps[i+1]||v+1)-v)).join('\n');fs.writeFileSync('frames/list.txt',lines+'\nfile '+(stamps.length-1)+'.jpg\n');
+          let bin=require('@ffmpeg-installer/linux-x64').path;
+          fs.chmodSync(bin,0o755);
+          require('child_process').execFileSync(bin,['-loglevel','error','-f','concat','-safe','0','-i','frames/list.txt','-vf','crop='+[clip.width&~1,clip.height&~1,clip.x,clip.y].join(':')+',fps=30','-an','-vcodec','libx264','-preset','veryfast','-crf','16','-pix_fmt','yuv420p','-movflags','+faststart','out/'+id+'.mp4']);
+          }
+          await browser.close()})().catch(e=>{console.error(e);process.exit(1)})
           EOF
           node play.cjs
       - if: always()
