@@ -1,0 +1,45 @@
+name: Read-only archive census
+on:
+  push:
+    branches: [qa/archive-census-20261219]
+    paths: ['.github/workflows/archive-census.yml']
+permissions:
+  contents: read
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /block-puzzle-master.zip
+            /blocks-and-that'it.zip
+            /drop-merge-numbers.zip
+            /Word games/word-wipe.zip
+            /Word games/wordmeister.zip
+            /Word games/wordsearchlyg.zip
+      - name: Verify ZIP integrity and summarize metadata without executing games
+        run: |
+          python3 -I - <<'PY'
+          import hashlib,zipfile,re,pathlib,json
+          files = sorted(pathlib.Path('.').rglob('*.zip'))
+          assert len(files)==6, len(files)
+          for f in files:
+              with zipfile.ZipFile(f) as z:
+                  assert sum(x.file_size for x in z.infolist()) < 512*1024**2
+                  assert z.testzip() is None
+                  ns = [n for n in z.namelist() if not n.endswith('/')]
+                  game = [n for n in ns if re.search(r'(game-files\.crazygames\.com|/Build/)',n,re.I)]
+                  row = dict(zip=f.name,sha256=hashlib.sha256(f.read_bytes()).hexdigest(),entries=len(ns),game_paths=len(game),project_markers=sum(n.endswith(('ProjectVersion.txt','project.godot','game.project','project.json')) for n in ns))
+                  for key,pattern in [('wasm',r'\.wasm'),('data',r'\.data\b'),('scripts',r'\.js$'),('scenes',r'\.(unity|scene|fire|prefab)$')]:
+                      row[key]=sum(bool(re.search(pattern,n,re.I)) for n in ns)
+                  if f.stem=='wordmeister':
+                      for n in game:
+                          if n.endswith('/game.js'):
+                              js=z.read(n).decode('utf8','replace')
+                              row['ui_terms_only']=sorted(set(re.findall(r'\b(?:Entity|Level|Screen|Panel|Popup|Dialog)[A-Z][A-Za-z]{2,36}\b',js)))[:100]
+                  print("CENSUS",json.dumps(row))
+          PY
