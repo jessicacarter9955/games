@@ -16,7 +16,7 @@ end
 local function reset(self)
     self.step=0
     for _,n in ipairs(self.tiles) do
-        gui.cancel_animation(n,"color")
+        gui.cancel_animations(n,"color")
         gui.set_color(n,color("253654"))
     end
     gui.set_text(self.status,"0 / 4")
