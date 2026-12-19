@@ -38,6 +38,7 @@ function init(self)
     end
     self.reset=box(240,23,200,34,"253654")
     label(240,23,"RESET",1,"72E4D2")
+    reset(self)
 end
 function on_input(self,id,a)
     if id~=hash("tap") or not a.pressed then return end

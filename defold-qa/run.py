@@ -65,6 +65,26 @@ if __name__=='__main__':
     b=capture(exe,config,out/'run2')
     scores={k:measure(a[k],b[k],config['grid']) for k in a}
     report=dict(project=config['name'],binary_sha256=hashlib.sha256(exe.read_bytes()).hexdigest(),mode='repeatability',reference_verified=False,scores=scores)
+    if config.get('reference'):
+        manifest=json.loads((project/config['reference']).read_text())
+        if set(manifest['frames'])!=set(a): raise ValueError('incomplete reference')
+        comparisons={}
+        for name,digest in manifest['frames'].items():
+            png=project/'reference'/(name+'.png')
+            if hashlib.sha256(png.read_bytes()).hexdigest()!=digest: raise ValueError('reference digest mismatch')
+            ref=np.asarray(Image.open(png).convert('RGB'))
+            if ref.shape!=a[name].shape: raise ValueError('resolution mismatch')
+            comparisons[name]=measure(ref,a[name],config['grid'])
+        report.update(mode='regression',reference_verified=all(v['passed'] for v in comparisons.values()),comparisons=comparisons)
+        print('REFERENCE_QA',json.dumps(dict(frames=len(comparisons),passed=report['reference_verified'],minimum=min(min([v['whole']]+v['regions']) for v in comparisons.values()))))
     (out/'report.json').write_text(json.dumps(report,indent=2))
     print("NATIVE_QA",json.dumps(dict(frames=len(scores),min_ssim=min(v['whole'] for v in scores.values()),regions=sum(len(v['regions']) for v in scores.values()),assertions=2*(len(config['same'])+len(config['different'])),reference_verified=False)))
+    if config.get('reference') and not report['reference_verified']: raise ValueError('reference regression')
     assert all(v['passed'] for v in scores.values())
+
+    if project.name=='demo':
+        import base64
+        for png in sorted((out/'run1').glob('*.png')):
+            data=base64.b64encode(png.read_bytes()).decode()
+            for i in range(0,len(data),3000): print('QA_PNG',png.stem,i,data[i:i+3000])
+            print('QA_HASH',png.stem,hashlib.sha256(png.read_bytes()).hexdigest())
