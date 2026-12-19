@@ -44,7 +44,7 @@ jobs:
           const snap=async n=>{await page.screenshot({path:'out/'+n+'.jpg',quality:75});console.log('VIEW',n,await page.evaluate(()=>{let g=window.ig?.game;return JSON.stringify([Object.keys(g||{}).slice(0,45),g?.entities?.map(e=>[e.name,Math.round(e.pos.x),Math.round(e.pos.y),e.size.x,e.size.y]).slice(-15)])}))};
           await page.goto('http://127.0.0.1:8153/',{waitUntil:'domcontentloaded'});
           
-          await wait(6000);await snap('a');await click(480,382,2200);await snap('b');await click(480,430,2000);await snap('c');
+          await page.waitForFunction(()=>window.ig?.game?.entities?.some(e=>e.size.x==103&&e.pos.y>350));await wait(1200);await click(480,382);await click(580,263,720);await click(480,343,1700);const inspect=async()=>console.log('STATE',await page.evaluate(()=>JSON.stringify(ig.game.entities.filter(e=>e.size.x==16||e.size.x>60).map(e=>[e.pos.x,e.pos.y,Object.keys(e).filter(k=>!['pos','size','offset','anims','vel','accel','last','friction','maxVel'].includes(k)),Object.entries(e).filter(([k,v])=>typeof v=='string'&&v.length<30)] )).slice(0,3200)));await snap('d');await inspect();await click(480,338,1400);await snap('e');await click(480,268,3200);await snap('f');await inspect();await wait(4400);await snap('g');await inspect();
           await browser.close()})().catch(e=>{console.error(e);process.exit(1)})
           EOF
           node play.cjs
