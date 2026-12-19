@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       max-parallel: 10
       matrix:
-        include: [{"id":"hearts-classic","archive":"cards/hearts-classic.zip"},{"id":"spades","archive":"cards/spades.zip"}]
+        include: [{"id":"mahjongg-solitaire","archive":"mahjongg.zip"},{"id":"hangman-cfc","archive":"Word games/hangman.zip"},{"id":"words-of-wonders","archive":"Word games/wordofwonders.zip"}]
     runs-on: ubuntu-latest
     timeout-minutes: 7
     env:
@@ -85,8 +85,42 @@ jobs:
           const hit=async(x,y,ms=950)=>{await tap(...pos(x,y),ms);await shot()};
           const path=async(points,ms=900)=>{await page.mouse.move(...pos(...points[0]));await page.mouse.down();await wait(130);for(let pt of points.slice(1)){await page.mouse.move(...pos(...pt),{steps:14});await wait(180)}await page.mouse.up();await wait(ms);await shot()};
           await wait(1200);await shot();
-          if(id==="hearts-classic"){await hit(335,251,2600);await hit(332,210,3100);for(let x of [196,305,455])await hit(x,261,980);await hit(330,158,3100);await hit(330,208,2100);for(let x of [195,238,281,325,367,410,451])await hit(x,259,510);}
-          if(id==="spades"){await hit(334,250,2500);await hit(330,212,2200);await hit(334,133,1800);await hit(330,143,3600);for(let x of [193,217,238,260,281,303,325,346,367,389,411,432,455])await hit(x,259,390);await wait(1900);}
+          if(id==="mahjongg-solitaire"){await hit(330,288,4800);
+          let reader=await browser.newPage();
+          for(let iteration=0;iteration<4;iteration++){
+          let src=await page.screenshot({clip});
+          let matches=await reader.evaluate(async src=>{
+          let img=new Image();img.src=src;await img.decode();let c=document.createElement('canvas');c.width=660;c.height=327;let ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+          let P=[[136,172],[519,172],[304,157],[296,222],[351,222],[296,112],[351,112],[267,130],[380,130],[267,203],[380,203],[270,76],[380,76],[270,260],[380,260]];
+          for(let [x,y] of [[164,44],[219,77],[191,111],[164,295],[191,228],[219,261],[246,135],[246,210],[245,110],[245,225],[220,137],[220,210]])P.push([x,y],[628-x,y]);
+          P.push([164,301],[464,301],[464,44],[191,117],[436,117],[436,227],[409,260],[409,77]);
+          let D=ctx.getImageData(0,0,660,327).data;
+          function v(x,y){return (y*660+x)*4}
+          let pairs=[];
+          for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){
+          let [x,y]=P[i],[u,w]=P[j];if(Math.hypot(x-u,y-w)<25)continue;
+          let best=1e7;for(let dx=-2;dx<=2;dx++)for(let dy=-3;dy<=3;dy++){let d=0,n=0;
+          for(let a=-10;a<=10;a+=2)for(let b=-14;b<=14;b+=2){let i=v(x+a,y+b),j=v(u+a+dx,w+b+dy);if(D[i]<180||D[i+1]<180||D[i+2]<180)n++;for(let k=0;k<3;k++)d+=Math.abs(D[i+k]-D[j+k])}if(n>18&&n<122)best=Math.min(best,d)}
+          pairs.push([best,P[i],P[j]])}
+          return pairs.sort((a,b)=>a[0]-b[0]).slice(0,4)},'data:image/png;base64,'+src.toString('base64'));console.log('MATCH',JSON.stringify(matches));let [cost,p,q]=matches[0];if(cost>15600)break;await hit(...p,500);await hit(...q,900)}
+          await reader.close();const screen=await browser.newPage();
+          for(let round=0;round<3;round++){
+          await tap(...pos(629,309),430);
+          let dots=[];
+          for(let j=0;j<5;j++){
+          let png=await page.screenshot({clip});
+          let centers=await screen.evaluate(async src=>{
+          let img=new Image();img.src=src;await img.decode();let c=document.createElement('canvas');c.width=660;c.height=327;let ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+          let d=ctx.getImageData(0,0,660,327).data;let pts=[];
+          for(let y=21;y<325;y++)for(let x=85;x<558;x++){let i=4*(y*660+x);if(d[i]>182&&d[i+1]>169&&d[i+2]<115&&Math.abs(d[i]-d[i+1])<43)pts.push([x,y])}
+          let found=[];
+          while(pts.length>15&&found.length<3){let best=[],score=0;for(let i=0;i<pts.length;i+=9){let [x,y]=pts[i];let a=pts.filter(([u,v])=>Math.abs(x-u)<32&&Math.abs(y-v)<41);if(a.length>score){best=a;score=a.length}}
+          let x=best.reduce((s,p)=>s+p[0],0)/score,y=best.reduce((s,p)=>s+p[1],0)/score;found.push([x,y,score]);pts=pts.filter(([u,v])=>Math.abs(x-u)>23||Math.abs(y-v)>26)}
+          return found},'data:image/png;base64,'+png.toString('base64'));console.log('CENTERS',JSON.stringify(centers));for(let p of centers)if(p[2]>40&&!dots.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<21))dots.push(p);if(dots.length>=2)break;await wait(200)}
+          await shot();if(dots.length<2)break;for(let p of dots.slice(0,2))await hit(p[0],p[1],650);
+          }await screen.close();}
+          if(id==="hangman-cfc"){for(let i=0;i<9;i++)await hit(324,161,790);for(let pt of [[124,217],[78,250],[250,217],[222,217],[168,217],[110,250],[280,217],[207,250],[255,281],[98,219],[140,248],[159,282]])await hit(...pt,810);}
+          if(id==="words-of-wonders"){await hit(330,262,4400);await wait(1500);for(let w of ['cat','act','cat']){await page.keyboard.type(w,{delay:370});await page.keyboard.press('Enter');await wait(1900);await shot();await hit(372,114,500)}}
           await wait(2600);await shot();await cdp.send('Page.stopScreencast');
           if(stamps.length>3){
           let lines=stamps.map((v,i)=>'file '+i+'.jpg\nduration '+Math.max(.01,(stamps[i+1]||v+1)-v)).join('\n');fs.writeFileSync('frames/list.txt',lines+'\nfile '+(stamps.length-1)+'.jpg\n');
