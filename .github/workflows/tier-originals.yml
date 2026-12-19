@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       max-parallel: 16
       matrix:
-        include: [{"id":"block-blast","archive":"public"},{"id":"blockudoku","archive":"public"},{"id":"adventure-capitalist","archive":"public"},{"id":"suika-game","archive":"public"},{"id":"vampire-survivors","archive":"public"},{"id":"flow-free","archive":"public"},{"id":"brain-test","archive":"public"},{"id":"magic-tiles-3","archive":"public"},{"id":"happy-glass","archive":"public"},{"id":"balatro","archive":"public"},{"id":"tomb-of-the-mask","archive":"public"},{"id":"royal-match","archive":"public"},{"id":"state-io","archive":"public"}]
+        include: [{"id":"ludo-king","archive":"public"},{"id":"collect-em-all","archive":"public"},{"id":"ball-blast","archive":"public"},{"id":"wordle","archive":"public"}]
     runs-on: ubuntu-latest
     timeout-minutes: 7
     env:
@@ -30,28 +30,27 @@ jobs:
           const wait=ms=>page.waitForTimeout(ms),tap=async(x,y,t=1100)=>{await page.mouse.move(x,y,{steps:10});await wait(150);await page.mouse.click(x,y,{delay:210});await wait(t)};
           let errs=[];page.on('pageerror',e=>errs.push(e.message.slice(0,100)));page.on('response',r=>{if(r.status()>=400)errs.push([r.status(),r.url().split("?")[0].slice(-65)])});
           const snap=async n=>{await page.screenshot({path:'out/'+n+'.jpg',quality:80});fs.writeFileSync('out/'+n+'.json',JSON.stringify([errs.slice(0,10),page.frames().map(f=>f.url().split('?')[0].slice(0,120)).slice(0,12),await page.locator('body').innerText({timeout:2000}).catch(()=>'')]).slice(0,2200))};
-          const crazy=['block-puzzle-master','drop-merge-the-numbers','paper-io-2'].includes(id);const portal=(crazy?'https://www.crazygames.com/game/':'https://www.miniplay.com/game/')+id,local='http://127.0.0.1:8153/';
+          const crazy=["ball-blast","snake-vs-block","collect-em-all","ludo-king",'block-puzzle-master','drop-merge-the-numbers','paper-io-2'].includes(id);const portal=(crazy?'https://www.crazygames.com/game/':'https://www.miniplay.com/game/')+id,local='http://127.0.0.1:8153/';
           async function open(url){await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000}).catch(e=>errs.push(e.message.slice(0,140)));await wait(7000)}
-          await open(portal);async function dismiss(){
-          if((await page.locator('body').innerText()).includes('Personal Data Processing Opt Outs')){await tap(818,15,1000)}
-          for(let f of [page.mainFrame()]){let btn=f.getByText(/^only essential$|^reject all$|^only necessary$|^reject all cookies$|^decline all$/i).first();if(await btn.isVisible().catch(()=>false))await btn.click({timeout:2600}).catch(()=>{})}
-          }
-          await dismiss();await wait(1900);await dismiss();if((await page.locator('body').innerText()).includes('We have received your choices'))await page.getByText(/^OK$/i).first().click({timeout:3000}).catch(()=>{});await page.setViewportSize({width:1366,height:850});await wait(1150);for(let i=0;i<4;i++){let txt=await page.locator('body').innerText();if(txt.includes('We have received your choices'))await tap(683,458,1100);else if(txt.includes('Personal Data Processing Opt Outs'))await tap(1023,16,1300);else break;}
-          await snap('start');
-          let btns=page.getByText(/^(play|play now|play game|play online|play free|start game|play [a-z0-9 .:-]+ now)!?$/i);
-          for(let bt of (await btns.all()).slice(0,8)){let p=await bt.boundingBox().catch(()=>null);if(p&&p.width>40&&p.y>50&&p.y<775){await bt.click({timeout:2400}).catch(()=>{});break}}
-          await wait(26500);
-          async function getbox(){let list=[];for(let f of page.frames().filter(f=>f!==page.mainFrame()&&!f.url().includes('discord.com')).slice(0,18)){try{let b=await (await f.frameElement()).boundingBox();if(b&&b.width>280&&b.height>150&&b.y<790)list.push([f.url().split('?')[0],b])}catch{}}return list}
-          let boxes=await getbox();for(let i=0;i<10&&!boxes.some(x=>x[0].includes('/embed/'));i++){await wait(3000);boxes=await getbox()}
-          for(let f of page.frames().filter(f=>f.url().includes('miniplay.com/'))){let close=f.getByText(/^close$/i).first();if(await close.isVisible().catch(()=>false))await close.click({timeout:1400}).catch(()=>{})}
-          fs.writeFileSync('out/box.json',JSON.stringify(boxes));
-          if(["balatro","tomb-of-the-mask","royal-match","state-io"].includes(id)){await snap('first');const data={title:await page.title(),url:page.url().split('?')[0],h1:await page.locator('h1').allTextContents(),boxes,links:await page.locator('a[href*="/game/"]').evaluateAll((els,id)=>els.filter(e=>e.href.includes(id)).slice(0,7).map(e=>[e.innerText.slice(0,60),e.href]),id)};console.log('IDENTITY',JSON.stringify(data).slice(0,450));fs.writeFileSync('out/info.json',JSON.stringify(data));await wait(7000);await snap('later');}else{await wait(10600);await snap('full');
-          let b=boxes.find(([u,b])=>u.includes('/embed/')&&b.width>=300&&b.height>=250&&b.y>=0&&b.y+b.height<=851&&b.x>=0&&b.x+b.width<=1367)?.[1];if(!b){await snap('noGame');throw Error('Missing game frame')}
+          if(id==='wordle'){await open("https://www.nytimes.com/games/wordle/index.html");await snap('nyt');}else{await open(portal);
+          for(let attempt=0;attempt<5;attempt++){
+          let clicked=false;
+          for(let f of page.frames().filter(f=>f===page.mainFrame()||f.url().includes('privacy-mgmt'))){
+          let btn=f.getByText(/^only essential$|^reject all$|^only necessary$|^reject all cookies$|^decline all$/i).first();
+          if(await btn.isVisible().catch(()=>false)){await btn.click({timeout:2600}).catch(()=>{});clicked=true;break}}
+          if(clicked)break;await wait(1000)}
+          await wait(2200);
+          let play=page.getByRole('button',{name:/^play now$|^play game$|^play$/i}).first();if(await play.isVisible())await play.click({timeout:3000}).catch(()=>{});
+          await wait(5300);
+          async function getbox(){let list=[];for(let f of page.frames().filter(f=>f!==page.mainFrame()).slice(0,12)){try{let b=await (await f.frameElement()).boundingBox();if(b&&b.width>280&&b.height>150)list.push([f.url().split('?')[0],b])}catch{}}return list}
+          const boxes=await getbox();fs.writeFileSync('out/box.json',JSON.stringify(boxes));
+          await wait(10600);await snap('full');
+          let b=boxes[1]?.[1]||boxes[0]?.[1];if(b)b.height=Math.min(327,b.height);if(!b){await snap('noGame');throw Error('Missing game frame')}
           const cdp=await page.context().newCDPSession(page);let stamps=[];fs.mkdirSync('frames');
           cdp.on('Page.screencastFrame',({data,metadata,sessionId})=>{
           cdp.send('Page.screencastFrameAck',{sessionId}).catch(()=>{});
           if(stamps.length>1700||metadata.timestamp-stamps.at(-1)<0.038)return;
-          let jpeg=Buffer.from(data,'base64');let k=jpeg.indexOf(Buffer.from([255,192]));if(k>0&&(jpeg.readUInt16BE(k+7)!=1366||jpeg.readUInt16BE(k+5)!=850))return;fs.writeFileSync('frames/'+stamps.length+'.jpg',jpeg);stamps.push(metadata.timestamp)});
+          let jpeg=Buffer.from(data,'base64');let k=jpeg.indexOf(Buffer.from([255,192]));if(k>0&&(jpeg.readUInt16BE(k+7)!=960||jpeg.readUInt16BE(k+5)!=540))return;fs.writeFileSync('frames/'+stamps.length+'.jpg',jpeg);stamps.push(metadata.timestamp)});
           await cdp.send('Page.startScreencast',{format:'jpeg',quality:90,everyNthFrame:2});
           const clip={x:Math.round(b.x),y:Math.round(b.y),width:Math.floor(b.width),height:Math.floor(b.height)};
           let k=0;
@@ -60,21 +59,12 @@ jobs:
           const hit=async(x,y,ms=950)=>{await tap(...pos(x,y),ms);await shot()};
           const path=async(points,ms=900)=>{await page.mouse.move(...pos(...points[0]));await page.mouse.down();await wait(130);for(let pt of points.slice(1)){await page.mouse.move(...pos(...pt),{steps:14});await wait(180)}await page.mouse.up();await wait(ms);await shot()};
           await wait(1200);await shot();
-          if(id==="block-blast"){for(let y of [177,190,202,215,226,240,251,164,151])await path([[330,260],[330,248],[332,y]],850);}
-          if(id==="blockudoku"){for(let y of [180,195,206,214,220,171,162])await path([[257,262],[291,235],[333,y]],1000);}
-          if(id==="adventure-capitalist"){for(let i=0;i<8;i++)await hit(186,65,620);await hit(284,86,1200);await hit(186,64);}
-          if(id==="suika-game"){await wait(10500);await shot();await hit(329,216,1900);for(let x of [300,300,350,350,330,330,315])await hit(x,87,1350);}
-          if(id==="vampire-survivors"){await hit(330,241,2200);await hit(330,205,1700);await hit(192,91,1000);await hit(492,297,1400);await hit(492,297,2900);for(let key of ['ArrowRight','ArrowDown','ArrowLeft','ArrowUp']){await page.keyboard.down(key);await wait(1650);await page.keyboard.up(key);await shot()}}
-          if(id==="flow-free"){await hit(330,193,1400);await hit(330,95,1600);await hit(70,80,1500);}
-          if(id==="brain-test"){await hit(400,300,3500);await hit(330,232,2300);}
-          if(id==="magic-tiles-3"){await hit(433,131,3300);await hit(295,229,550);for(let key of ['f','h','j','g','f','h','g']){await page.keyboard.press(key);await wait(400);await shot()}}
-          if(id==="happy-glass"){await hit(100,82,2300);await path([[352,176],[410,175],[490,171],[556,168],[606,163]],4800);}
-          await wait(2600);await shot();await cdp.send('Page.stopScreencast');
+          if(id==='ludo-king'){await hit(405,107,1100);await hit(330,260,2100);await hit(329,230,1900);await hit(330,219,4200);await hit(267,260,3000);await hit(273,270,4400);}if(id==='collect-em-all'){await hit(378,196,1600);for(let p of [[[316,194],[348,194]],[[316,130],[316,163]],[[252,99],[252,130]],[[380,226],[380,258]],[[252,194],[284,194]]])await path(p,1050);}if(id==='ball-blast'){await page.mouse.move(...pos(330,249));await page.mouse.down();for(let x of [390,278,360,287,389,295,390,320]){await page.mouse.move(...pos(x,245),{steps:20});await wait(340)}await page.mouse.up();await shot();}await wait(2600);await shot();await cdp.send('Page.stopScreencast');
           if(stamps.length>3){
           let lines=stamps.map((v,i)=>'file '+i+'.jpg\nduration '+Math.max(.01,(stamps[i+1]||v+1)-v)).join('\n');fs.writeFileSync('frames/list.txt',lines+'\nfile '+(stamps.length-1)+'.jpg\n');
           let bin=process.cwd()+'/node_modules/@ffmpeg-installer/linux-x64/ffmpeg';
           fs.chmodSync(bin,0o755);
-          require('child_process').execFileSync(bin,['-loglevel','error','-f','concat','-safe','0','-i','frames/list.txt','-vf','scale=1366:850,crop='+[clip.width&~1,clip.height&~1,clip.x,clip.y].join(':')+',fps=30','-an','-vcodec','libx264','-preset','veryfast','-crf','16','-pix_fmt','yuv420p','-movflags','+faststart','out/'+id+'.mp4']);
+          require('child_process').execFileSync(bin,['-loglevel','error','-f','concat','-safe','0','-i','frames/list.txt','-vf','scale=960:540,crop='+[clip.width&~1,clip.height&~1,clip.x,clip.y].join(':')+',fps=30','-an','-vcodec','libx264','-preset','veryfast','-crf','16','-pix_fmt','yuv420p','-movflags','+faststart','out/'+id+'.mp4']);
           }
           }await browser.close()})().catch(e=>{console.error(e);process.exit(1)})
           EOF
