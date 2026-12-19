@@ -1,0 +1,64 @@
+name: Public Defold CPU validation
+on:
+  push:
+    branches: ['qa/defold-public-matrix-20261219']
+    paths: ['defold-qa/**','.github/workflows/defold-public.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        project: [demo]
+        platform: [x86_64-linux, wasm-web]
+    env:
+      PLATFORM: ${{ matrix.platform }}
+      PROJECT: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: defold-qa
+      - name: Fetch and verify compiler
+        run: |
+          set -eu
+          curl -fsSL --retry 2 --max-time 150 https://github.com/defold/defold/releases/download/1.14.1/bob.jar -o "$RUNNER_TEMP/bob.jar"
+          echo "f47e0d21fee84c3c1f56adfe5feb1c328f83df9e4fe26f2616a5392b9b710b45  $RUNNER_TEMP/bob.jar" | sha256sum -c -
+      - name: Compile
+        run: |
+          set -eu
+          cd "defold-qa/$PROJECT"
+          "${JAVA_HOME_25_X64}/bin/java" -jar "$RUNNER_TEMP/bob.jar" --platform "$PLATFORM" --variant debug --archive --bundle-output "$RUNNER_TEMP/build" build bundle
+          find "$RUNNER_TEMP/build" -type f -printf '%f %s\n'
+      - name: Verify WebAssembly output
+        if: matrix.platform == 'wasm-web'
+        run: |
+          python3 - <<'PY'
+          import os,pathlib
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])/'build'
+          assert list(p.rglob('*.html')) and any(x.read_bytes()[:4]==b'\0asm' for x in p.rglob('*.wasm'))
+          PY
+      - name: Replay native Linux build
+        if: matrix.platform == 'x86_64-linux'
+        run: |
+          set -eu
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth xdotool libopenal1 libgl1-mesa-dri
+          python3 -m venv "$RUNNER_TEMP/venv"
+          source "$RUNNER_TEMP/venv/bin/activate"
+          pip -q install --only-binary=:all: pillow==11.3.0 numpy==2.2.6 scikit-image==0.25.2
+          xvfb-run -a -s '-screen 0 1024x768x24 +extension GLX' python defold-qa/run.py "defold-qa/$PROJECT" "$RUNNER_TEMP/build" evidence
+      - name: Retain diagnostic images
+        if: always() && matrix.platform == 'x86_64-linux'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-${{ matrix.project }}-${{ github.run_id }}
+          path: |
+            evidence/*/*.png
+            evidence/report.json
+          retention-days: 1
+          if-no-files-found: warn
