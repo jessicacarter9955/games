@@ -71,3 +71,50 @@ Le esecuzioni GitHub Actions conservano gli artefatti per sette giorni. Usare il
 - [Hangman e Words of Wonders dopo la correzione dell’esportazione](https://github.com/jessicacarter9955/games/actions/runs/50550921057)
 
 I tempi nella tabella sono gli inizi dei capitoli di `Gameplay-Originali.mp4`, arrotondati al secondo. L’archivio `Giochi-2D.zip` contiene i dieci MP4 separati. Entrambi sono stati consegnati nella conversazione.
+
+
+## Tier S+, S e A · 20 dicembre 2026
+
+23 giochi su 30 con una sequenza giocata. 16 nuove registrazioni e 7 già verificate (7, 8, 9, 11, 19, 21, 24). I tempi indicano gli inizi dei capitoli di `Gameplay-Tier30.mp4`. Nel pacchetto `Tier30-Video.zip` la cartella Extra tiene separato Block Blaster.
+
+Le fonti sono le edizioni web effettivamente aperte, salvo lo ZIP locale di Wordmeister. La corrispondenza con la versione mobile o con una specifica build del produttore resta da verificare. I filmati mostrano singole azioni, anche nei tutorial. Nessuna verifica di copertura completa o SSIM.
+
+| # | Gioco | Fonte provata | Inizio | Evidenza o blocco | Actions |
+|---:|---|---|---|---|---|
+| 1 | Block Blast | [Miniplay](https://www.miniplay.com/game/block-blast) | 0:00 | Eliminazioni nel tutorial fino a 550 punti. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50552995909) |
+| 2 | Blockudoku | [Miniplay](https://www.miniplay.com/game/blockudoku) | 0:50 | Riga completata e passaggio alla colonna. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50552698738) |
+| 3 | Suika Game | [Miniplay](https://www.miniplay.com/game/suika-game) | 1:05 | Caduta e fusione di frutti fino a 15 punti. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50552995909) |
+| 4 | Collect Em All | [CrazyGames](https://www.crazygames.com/game/collect-em-all) · [link iniziale](https://www.miniplay.com/game/collect-em-all) | 1:41 | Cinque catene, da 20 a 15 mosse. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50553056391) |
+| 5 | Flow Free | [Miniplay](https://www.miniplay.com/game/flow-free) | Escluso | Tutorial e menu, poi errore del portale in una prova successiva. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50554091794) |
+| 6 | Ball Blast | [CrazyGames](https://www.crazygames.com/game/ball-blast) · [link iniziale](https://www.miniplay.com/game/ball-blast) | 2:18 | Spari e primo punto. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50553056391) |
+| 7 | Mahjongg Solitaire | [CrazyGames](https://www.crazygames.com/game/mahjongg-solitaire) | 2:28 | Da 144 a 140 tessere. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50550750347) |
+| 8 | Blocks And That’s It | [CrazyGames](https://www.crazygames.com/game/block-tour-kfz) | 2:55 | Riga eliminata, 21 punti. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50550287561) |
+| 9 | Words of Wonders | [CrazyGames](https://www.crazygames.com/game/words-of-wonders) | 3:13 | CAT e ACT, livello completato. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50550921057) |
+| 10 | Snake VS Block | [CrazyGames](https://www.crazygames.com/game/snake-vs-block) · [link iniziale](https://www.miniplay.com/game/snake-vs-block) | 3:37 | Collisioni e 8 punti. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50552626677) |
+| 11 | Word Search | [CrazyGames](https://www.crazygames.com/game/word-search-lyg) | 3:55 | Quattro parole trovate. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50550287561) |
+| 12 | Happy Glass | [Miniplay](https://www.miniplay.com/game/happy-glass) | 4:10 | Linea, acqua nel bicchiere e nuovo tentativo. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50552453365) |
+| 13 | Wordle | [NYT](https://www.nytimes.com/games/wordle/index.html) · [link iniziale](https://www.miniplay.com/game/wordle) | 4:43 | FLAME, RIGHT e BOOKS con valutazione delle lettere. Riquadro Miniplay non funzionante. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50553678802) |
+| 14 | Block Puzzle Master | [CrazyGames](https://www.crazygames.com/game/block-puzzle-master) | Extra | Il link dello ZIP apre Block Blaster. Video extra con 33 punti. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50552626677) |
+| 15 | Tomb of the Mask | [Miniplay](https://www.miniplay.com/game/tomb-of-the-mask) | Escluso | Riquadro nero anche dopo la prova estesa. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50553481513) |
+| 16 | Royal Match | [Miniplay](https://www.miniplay.com/game/royal-match) | Escluso | Tabellone del livello 1, 30 mosse. Nessuno scambio confermato. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50553944934) |
+| 17 | Vampire Survivors | [Miniplay](https://www.miniplay.com/game/vampire-survivors) | 4:58 | Scelta del personaggio, movimento e danni ai nemici. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50552698738) |
+| 18 | Geometry Dash | [Miniplay](https://www.miniplay.com/game/geometry-dash) | Escluso | Si apre Geometry Jump. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50552453365) |
+| 19 | Spider Solitaire | [CrazyGames](https://www.crazygames.com/game/spider-solitaire-fuw) | 5:28 | Prima mossa, 499 punti. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50550287561) |
+| 20 | Drop & Merge | [CrazyGames](https://www.crazygames.com/game/drop-merge-the-numbers) | 5:42 | Fusioni fino a 56 punti. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50552207378) |
+| 21 | Wordmeister | ZIP locale | 6:04 | TEARS 10 punti, risposta ALATES 8. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50549222570) |
+| 22 | Paper.io 2 | [CrazyGames](https://www.crazygames.com/game/paper-io-2) | 6:39 | Movimento e variazione dell’area nel tutorial. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50552626677) |
+| 23 | Mr Bullet | [Miniplay](https://www.miniplay.com/game/mr-bullet) | Escluso | Si apre Bullet Time. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50552453365) |
+| 24 | Word Wipe | [CrazyGames](https://www.crazygames.com/game/word-wipe) | 7:00 | Parole selezionate, 292 punti. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50550526067) |
+| 25 | AdVenture Capitalist | [Miniplay](https://www.miniplay.com/game/adventure-capitalist) | 7:41 | Vendite di limonate e saldo di 8 dollari. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50552698738) |
+| 26 | State.io | [Miniplay](https://www.miniplay.com/game/state-io) | Escluso | Mappa e ingresso sul campo. Nessuna conquista verificata. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50553782933) |
+| 27 | Balatro | [Miniplay](https://www.miniplay.com/game/balatro) | 8:05 | Buio piccolo, carte selezionate e mano da 60 punti. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50553944934) |
+| 28 | Ludo King | [CrazyGames](https://www.crazygames.com/game/ludo-king) · [link iniziale](https://www.miniplay.com/game/ludo-king) | 9:01 | Partita contro il computer e primo lancio del dado. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50552810910) |
+| 29 | Brain Test | [Miniplay](https://www.miniplay.com/game/brain-test) | 9:26 | Risposta al quesito dell’autobus e spiegazione. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50553217176) |
+| 30 | Magic Tiles 3 | [Miniplay](https://www.miniplay.com/game/magic-tiles-3) | 9:40 | Dance Monkey, avvio e interruzione per errore. | [Run](https://github.com/jessicacarter9955/games/actions/runs/50552698738) |
+
+### Esecuzione e controlli
+
+- Chrome su GitHub Actions Ubuntu, fino a 16 job in parallelo. Ogni Run identifica il commit con lo script usato per il test. Il workflow sul ramo cambia tra le prove. Gli artefatti dei nuovi job sono configurati per sette giorni.
+- [Primo controllo dei link](https://github.com/jessicacarter9955/games/actions/runs/50551844423) e [controllo delle pagine alternative](https://github.com/jessicacarter9955/games/actions/runs/50553331932). Il completamento del job da solo non certifica una partita.
+- H.264 senza audio a 30 fps. Il montaggio a 960 × 540 conserva le proporzioni. Sono stati tagliati tempi morti e ritagliati alcuni banner. I rallentamenti del runner possono restare visibili.
+- Controlli finali di decodifica, integrità dello ZIP e corrispondenza tra capitoli e file.
