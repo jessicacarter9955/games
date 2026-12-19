@@ -38,3 +38,23 @@ Gli audit [dei primi 24](https://github.com/jessicacarter9955/games/blob/main/RE
 
 - Block Puzzle Master e Drop & Merge. Gli audit storici riportano rispettivamente circa 57 e 55,5 MB recuperati su PC. Il [controllo degli ZIP GitHub](https://github.com/jessicacarter9955/games/actions/runs/50496931020) non ha trovato i file Unity .wasm e .data in questi due archivi.
 - Word Wipe, Word Search e Blocks And That’s It. Il repository degli audit elenca [tre pacchetti di riferimento](https://github.com/jessicacarter9955/2night-replica-audits/releases/tag/reference-builds-20261130-v1). La verifica separata del loro contenuto è rimasta incompleta.
+
+
+## Verifica parallela dei dieci originali
+
+[Controllo dei dieci ZIP](https://github.com/jessicacarter9955/games/actions/runs/50549802188) e [verifica delle nove pagine ufficiali](https://github.com/jessicacarter9955/games/actions/runs/50549906504). Il primo controllo ha avuto errori nel registro HTTP. Nella verifica successiva il registro è stato corretto. Per Wordmeister valgono le due prove locali documentate sopra. Le altre nove pagine sono state eseguite su CrazyGames con Chromium nei runner GitHub, quindi non dimostrano che gli ZIP funzionino offline.
+
+| Gioco e link ufficiale | ZIP nel catalogo | Evidenza |
+|---|---|---|
+| [Wordmeister](https://www.crazygames.com/game/wordmeister) | `Word games/wordmeister.zip` | Partita con punteggio da ZIP |
+| [Mahjongg Solitaire](https://www.crazygames.com/game/mahjongg-solitaire) | `mahjongg.zip` | Menu Play |
+| [Word Search](https://www.crazygames.com/game/word-search-lyg) | `Word games/wordsearchlyg.zip` | Griglia con timer |
+| [Blocks And That’s It](https://www.crazygames.com/game/block-tour-kfz) | `blocks-and-that'it.zip` | Griglia con pezzi |
+| [Words of Wonders](https://www.crazygames.com/game/words-of-wonders) | `Word games/wordofwonders.zip` | Selezione lingua |
+| [Hearts Classic](https://www.crazygames.com/game/hearts-classic) | `cards/hearts-classic.zip` | Menu Play online. Errore locale data is not defined |
+| [Word Wipe](https://www.crazygames.com/game/word-wipe) | `Word games/word-wipe.zip` | Menu Play |
+| [Spider Solitaire](https://www.crazygames.com/game/spider-solitaire-fuw) | `cards/spider solitaire.zip` | Istruzioni |
+| [Hangman](https://www.crazygames.com/game/hangman-cfc) | `Word games/hangman.zip` | Tutorial |
+| [Spades](https://www.crazygames.com/game/spades) | `cards/spades.zip` | Menu Play |
+
+
