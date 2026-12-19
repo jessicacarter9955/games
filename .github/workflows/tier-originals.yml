@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       max-parallel: 16
       matrix:
-        include: [{"id":"flow-free","archive":"public"}]
+        include: [{"id":"state-io","archive":"public"}]
     runs-on: ubuntu-latest
     timeout-minutes: 7
     env:
@@ -40,7 +40,7 @@ jobs:
           await snap('start');
           let btns=page.getByText(/^(play|play now|play game|play online|play free|start game|play [a-z0-9 .:-]+ now)!?$/i);
           for(let bt of (await btns.all()).slice(0,8)){let p=await bt.boundingBox().catch(()=>null);if(p&&p.width>40&&p.y>50&&p.y<775){await bt.click({timeout:2400}).catch(()=>{});break}}
-          await wait(68500);
+          await wait(96500);
           async function getbox(){let list=[];for(let f of page.frames().filter(f=>f!==page.mainFrame()&&!f.url().includes('discord.com')).slice(0,18)){try{let b=await (await f.frameElement()).boundingBox();if(b&&b.width>280&&b.height>150&&b.y<790)list.push([f.url().split('?')[0],b])}catch{}}return list}
           let boxes=await getbox();for(let i=0;i<10&&!boxes.some(x=>x[0].includes('/embed/'));i++){await wait(3000);boxes=await getbox()}
           for(let f of page.frames().filter(f=>f.url().includes('miniplay.com/'))){let close=f.getByText(/^close$/i).first();if(await close.isVisible().catch(()=>false))await close.click({timeout:1400}).catch(()=>{})}
@@ -60,7 +60,7 @@ jobs:
           const hit=async(x,y,ms=950)=>{await tap(...pos(x,y),ms);await shot()};
           const path=async(points,ms=900)=>{await page.mouse.move(...pos(...points[0]));await page.mouse.down();await wait(130);for(let pt of points.slice(1)){await page.mouse.move(...pos(...pt),{steps:14});await wait(180)}await page.mouse.up();await wait(ms);await shot()};
           await wait(1200);await shot();
-          if(id==="flow-free"){const rgb=async(x,y)=>{let png=require('pngjs').PNG.sync.read(await page.screenshot({clip}));let i=4*(Math.floor(y*png.height/324)*png.width+Math.floor(x*png.width/660));return png.data.slice(i,i+3)};let [r,g,blue]=await rgb(330,200);if(blue>175&&r<160){await hit(335,198,2350);for(let i=0;i<8;i++){let [r,g,b]=await rgb(45,305);if(r>170)break;if(Math.abs(r-b)>20||r>100)break;await hit(330,310,2200)}await shot();let [r,g,b]=await rgb(178,69);if(b>140&&b-r>45){await hit(330,69,2600);await hit(125,56,3400);await shot();let img=require("pngjs").PNG.sync.read(await page.screenshot({clip}));let seen=new Set(),dots=[];function color(i){return img.data.slice(i*4,i*4+3)}for(let i=340*80;i<340*515;i++){if(seen.has(i))continue;let c=color(i);if(Math.max(...c)-Math.min(...c)<70)continue;let q=[i],x=[],y=[];seen.add(i);for(let pt of q){x.push(pt%340);y.push(Math.floor(pt/340));for(let j of [pt-1,pt+1,pt-340,pt+340])if(!seen.has(j)&&j>=0&&j<340*600&&[...c].every((v,k)=>Math.abs(v-color(j)[k])<32)){seen.add(j);q.push(j)}}if(q.length<230||q.length>2700)continue;let w=Math.max(...x)-Math.min(...x),h=Math.max(...y)-Math.min(...y);if(Math.abs(w-h)>6||w>58||w<17)continue;let cx=Math.min(...x)+w/2,cy=Math.min(...y)+h/2;dots.push({c:color(Math.round(cy)*340+Math.round(cx)),x:cx*660/340,y:cy*324/600})}if(dots.length>=6&&dots.length<=20)for(let [i,d] of dots.entries()){let e=dots.slice(i+1).find(o=>[...o.c].every((v,k)=>Math.abs(v-d.c[k])<28));if(e)await path([[d.x,d.y],[e.x,d.y],[e.x,e.y]],1100)}}}}
+          if(id==="state-io"){const rgb=async(x,y)=>{let png=require('pngjs').PNG.sync.read(await page.screenshot({clip}));let i=4*(Math.floor(y*png.height/324)*png.width+Math.floor(x*png.width/660));return png.data.slice(i,i+3)};let [r,g,blue]=await rgb(232,94);if(blue>r+22&&blue>175){await hit(330,136,2500);for(let pts of [[[386,261],[397,192]],[[386,261],[318,180]],[[397,192],[368,125]],[[386,261],[262,215]],[[318,180],[277,116]],[[368,125],[295,66]]])await path(pts,1700)}}
           await wait(2600);await shot();await cdp.send('Page.stopScreencast');
           if(stamps.length>3){
           let lines=stamps.map((v,i)=>'file '+i+'.jpg\nduration '+Math.max(.01,(stamps[i+1]||v+1)-v)).join('\n');fs.writeFileSync('frames/list.txt',lines+'\nfile '+(stamps.length-1)+'.jpg\n');
