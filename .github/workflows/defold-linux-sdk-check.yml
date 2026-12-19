@@ -1,0 +1,30 @@
+name: Verify public Defold Linux SDK
+on:
+  push:
+    branches: ['qa/defold-linux-sdk-check-20261219']
+    paths: ['.github/workflows/defold-linux-sdk-check.yml']
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Validate official SDK for offline native QA
+        run: |
+          set -eu
+          curl -fsSL --retry 2 https://github.com/defold/defold/releases/download/1.14.2/bob.jar -o bob.jar
+          echo "360254ced485cd1ed35c56143acefc3954ee3753745e110699643c9fc9cdf7c9  bob.jar" | sha256sum -c -
+          "${JAVA_HOME_25_X64}/bin/java" -jar bob.jar --version
+          ls -l bob.jar
+          if ! "${JAVA_HOME_21_X64}/bin/java" -jar bob.jar --version; then
+            "${JAVA_HOME_25_X64}/bin/jlink" --add-modules java.se,jdk.unsupported,jdk.crypto.ec,jdk.zipfs,jdk.charsets,jdk.localedata --no-header-files --no-man-pages --strip-debug --output runtime
+            tar czf runtime.tgz runtime
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: verified-linux-sdk
+          retention-days: 1
+          compression-level: 0
+          path: |
+            bob.jar
+            runtime.tgz
