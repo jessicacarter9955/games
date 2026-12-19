@@ -85,19 +85,19 @@ jobs:
           const hit=async(x,y,ms=950)=>{await tap(...pos(x,y),ms);await shot()};
           const path=async(points,ms=900)=>{await page.mouse.move(...pos(...points[0]));await page.mouse.down();await wait(130);for(let pt of points.slice(1)){await page.mouse.move(...pos(...pt),{steps:14});await wait(180)}await page.mouse.up();await wait(ms);await shot()};
           await wait(1200);await shot();
-          if(id==="mahjongg-solitaire"){await hit(330,288,3500);await wait(2500);}
-          if(id==="word-search-lyg"){await path([[245,28],[418,28]]);await path([[440,318-12],[196,306]]);await hit(540,137,1700);await hit(540,219,1400);await hit(325,150);}
+          if(id==="mahjongg-solitaire"){await hit(330,288,3500);await wait(2500);await hit(632,307,1800);await wait(1800);}
+          if(id==="word-search-lyg"){await path([[244,28],[366,28]],1100);await path([[391,305],[195,305]],1100);await path([[294,150],[416,150]],1000);await path([[464,77],[464,295]],1250);await hit(540,137,1500);}
           if(id==="block-tour-kfz"){await path([[565,77],[472,100],[290,170],[257,180]]);await path([[565,163],[451,180],[354,285],[379,302]]);await path([[565,248],[417,210],[352,152],[353,157]]);}
-          if(id==="words-of-wonders"){await hit(330,262,4400);await wait(1500);}
-          if(id==="hearts-classic"){await hit(334,250,1800);await hit(330,213,2200);}
-          if(id==="word-wipe"){await hit(330,267,4000);await wait(3000);}
-          if(id==="spider-solitaire-fuw"){await hit(340,278,3000);await wait(2200);}
-          if(id==="hangman-cfc"){for(let i=0;i<4;i++)await hit(327,302,1050);for(let x of [126,189,252,159])await hit(x,214,1050);}
-          if(id==="spades"){await hit(334,250,1900);await hit(330,212,2200);}
+          if(id==="words-of-wonders"){await hit(330,262,4400);await wait(1500);await path([[476,192],[524,106],[429,192]],1600);await path([[524,106],[429,192],[476,192]],2000);await path([[429,192],[476,192]],1500);}
+          if(id==="hearts-classic"){await hit(334,250,1800);await hit(330,213,2200);for(let x of [198,218,240])await hit(x,261,570);await hit(330,162,2100);}
+          if(id==="word-wipe"){await hit(330,267,4700);await hit(330,191,3600);}
+          if(id==="spider-solitaire-fuw"){await hit(340,278,3000);await wait(2200);await hit(468,306,2000);await hit(630,232,3000);}
+          if(id==="hangman-cfc"){for(let i=0;i<8;i++)await hit(327,302,650);for(let pt of [[124,217],[78,250],[250,217],[222,217],[168,217],[110,250],[280,217],[207,250],[255,281]])await hit(...pt,750);}
+          if(id==="spades"){await hit(334,250,1900);await hit(330,212,2200);await hit(334,133,1800);}
           await wait(2600);await shot();await cdp.send('Page.stopScreencast');
           if(stamps.length>3){
           let lines=stamps.map((v,i)=>'file '+i+'.jpg\nduration '+Math.max(.01,(stamps[i+1]||v+1)-v)).join('\n');fs.writeFileSync('frames/list.txt',lines+'\nfile '+(stamps.length-1)+'.jpg\n');
-          let bin=require('@ffmpeg-installer/linux-x64').path;
+          let bin=process.cwd()+'/node_modules/@ffmpeg-installer/linux-x64/ffmpeg';
           fs.chmodSync(bin,0o755);
           require('child_process').execFileSync(bin,['-loglevel','error','-f','concat','-safe','0','-i','frames/list.txt','-vf','crop='+[clip.width&~1,clip.height&~1,clip.x,clip.y].join(':')+',fps=30','-an','-vcodec','libx264','-preset','veryfast','-crf','16','-pix_fmt','yuv420p','-movflags','+faststart','out/'+id+'.mp4']);
           }
