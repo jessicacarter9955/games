@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       max-parallel: 10
       matrix:
-        include: [{"id":"word-wipe","archive":"Word games/word-wipe.zip"},{"id":"words-of-wonders","archive":"Word games/wordofwonders.zip"},{"id":"mahjongg-solitaire","archive":"mahjongg.zip"}]
+        include: [{"id":"hearts-classic","archive":"cards/hearts-classic.zip"},{"id":"spades","archive":"cards/spades.zip"}]
     runs-on: ubuntu-latest
     timeout-minutes: 7
     env:
@@ -85,29 +85,8 @@ jobs:
           const hit=async(x,y,ms=950)=>{await tap(...pos(x,y),ms);await shot()};
           const path=async(points,ms=900)=>{await page.mouse.move(...pos(...points[0]));await page.mouse.down();await wait(130);for(let pt of points.slice(1)){await page.mouse.move(...pos(...pt),{steps:14});await wait(180)}await page.mouse.up();await wait(ms);await shot()};
           await wait(1200);await shot();
-          if(id==="word-wipe"){await hit(330,267,4700);await hit(330,191,3600);const ocr=async()=>{
-          let png=await page.screenshot({clip});let reader=await browser.newPage();let rows=await reader.evaluate(async src=>{
-          let img=new Image();img.src=src;await img.decode();
-          let c=document.createElement('canvas');c.width=660;c.height=327;let ctx=c.getContext('2d');ctx.drawImage(img,0,0);
-          function desc(rgb,w,h){let coords=[];for(let i=0;i<w*h;i++)if(rgb[i*4]<105&&rgb[i*4+1]<105&&rgb[i*4+2]<105)coords.push([i%w,Math.floor(i/w)]);
-          if(!coords.length)return null;
-          let xx=coords.map(p=>p[0]),yy=coords.map(p=>p[1]),x0=Math.min(...xx),y0=Math.min(...yy),W=Math.max(...xx)-x0+1,H=Math.max(...yy)-y0+1;
-          let a=new Float32Array(64);for(let [x,y] of coords){let i=Math.floor((y-y0)*8/H)*8+Math.floor((x-x0)*8/W);a[i]+=64/(W*H)}return [W/H,...a]}
-          let t=document.createElement('canvas').getContext('2d'),samples=[];
-          for(let font of ['Arial','Verdana','sans-serif','DejaVu Sans','Trebuchet MS'])for(let weight of ['','bold '])for(let s of [18,20,21,22])for(let char of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){
-          t.fillStyle='white';t.fillRect(0,0,32,32);t.fillStyle='black';t.font=weight+s+'px '+font;t.fillText(char,4,24);samples.push([char,desc(t.getImageData(0,0,32,32).data,32,32)])}
-          let rows=[];
-          for(let y=0;y<10;y++){let row='';for(let x=0;x<10;x++){let q=desc(ctx.getImageData(Math.round(222+x*32.7),Math.round(4+y*32.05),25,25).data,25,25);
-          let best=1e6,ch='?';if(q)for(let [letter,a] of samples){let d=14*(a[0]-q[0])**2;for(let i=1;i<q.length;i++)d+=Math.abs(a[i]-q[i]);if(d<best){best=d;ch=letter}}row+=ch}rows.push(row)}return rows
-          },'data:image/png;base64,'+png.toString('base64'));await reader.close();return rows};
-          const dict=('STONE HOUSE WATER TRAIN MOUSE PLANE LIGHT POINT PLACE TABLE CHAIR GREAT RIVER BEACH PHONE NIGHT WORLD SOUND MONEY HEART EARTH GREEN HORSE APPLE SMILE BRAIN DREAM CLOUD BREAD STAND PLANT WORDS GAMES SWEET TODAY WHITE HAPPY SPACE BLACK RIGHT STORM STARS TEARS YEARS TREES RAIN ROAD RING SONG GAME TOWN LOVE TIME COME SOME NAME TILE ROAD FOOD CARD LAND SAND WIND RISE STAR EYES FEEL LOOK READ PLAY TREE MEET LIFE HAND SIDE BALL BOAT SOFT COLD HOME PAIN GLOW GLAD DUST NEAR ROOM EAST WEST BLUE SHIP BIRD MOON LAKE FIRE DOOR RACE GOLD RED BED AIR AGE TEA EAT ATE TEN ONE TWO SIX SUN MAP ART RAT CAT SAT DOG SIT CAR HAT DAY SAY SEE EYE SEA LET GET RUN HOT BAR TOP YOU MAN MEN NOW NOT OUT AND END OIL ICE SET OLD PEN ASK USE TIN BAT POT ANT BEE PIE EAR ARE BIT HIM FOR TOE WIN WAR WAS LOW ROW RAN WHO HER ACE BIG NEW BOY TOY KEY BOX TOO ITS YES HAD SHE HIM HAS THE FIT FAT ZIP ZOO SAD FUN DRY CUT CUP FLY WAY TRY ANY WHY OWN PAY PEA LEG NET LOG EGG OAK BUS ROW TAP JAR CAP GAP WET LIP KIT CAN BAD MAD POD PUT GOD BAG BIN PAT PAD LIT HIT VAN LAW CAB TAG LAP PIG SUN BUG MAT ROD DIG RUB PET SIT FOX NAP JAM').split(' ');
-          for(let it=0;it<4;it++){
-          let grid=await ocr();console.log('GRID',grid.join(' '));
-          function find(w,arr=[]){if(!w)return arr;let last=arr.at(-1);for(let y=0;y<10;y++)for(let x=0;x<10;x++){if(grid[y][x]!=w[0]||last&&Math.max(Math.abs(last[0]-x),Math.abs(last[1]-y))>1||arr.some(p=>p[0]==x&&p[1]==y))continue;let ok=find(w.slice(1),[...arr,[x,y]]);if(ok)return ok}}
-          let found=false;for(let w of dict){let p=find(w);if(p){console.log('WORD',w);dict.splice(dict.indexOf(w),1);await path(p.map(([x,y])=>[234+x*32.7,16+y*31.8]),1300);found=true;break}}if(!found)break}
-          }
-          if(id==="words-of-wonders"){await hit(330,262,4400);await wait(1500);await path([[476,106],[429,192],[524,192]],1400);await path([[429,192],[476,106],[524,192]],1800);await wait(2400);}
-          if(id==="mahjongg-solitaire"){await hit(330,288,3500);await wait(2500);await hit(133,172,600);await hit(521,172,1300);await hit(303,155,600);await hit(462,304,1200);await hit(630,312,1300);}
+          if(id==="hearts-classic"){await hit(335,250,2500);await hit(330,206,2400);for(let x of [193,215,236])await hit(x,261,570);await hit(330,158,3300);await hit(330,212,1900);for(let x of [195,238,281,325,367,410,451])await hit(x,259,450);}
+          if(id==="spades"){await hit(334,250,1900);await hit(330,212,2200);await hit(334,133,1800);await hit(330,143,3600);for(let x of [193,217,238,260,281,303,325,346,367,389,411,432,455])await hit(x,259,390);await wait(1900);}
           await wait(2600);await shot();await cdp.send('Page.stopScreencast');
           if(stamps.length>3){
           let lines=stamps.map((v,i)=>'file '+i+'.jpg\nduration '+Math.max(.01,(stamps[i+1]||v+1)-v)).join('\n');fs.writeFileSync('frames/list.txt',lines+'\nfile '+(stamps.length-1)+'.jpg\n');
