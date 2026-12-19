@@ -46,15 +46,28 @@ Gli audit [dei primi 24](https://github.com/jessicacarter9955/games/blob/main/RE
 
 | Gioco e link ufficiale | ZIP nel catalogo | Evidenza |
 |---|---|---|
-| [Wordmeister](https://www.crazygames.com/game/wordmeister) | `Word games/wordmeister.zip` | Partita con punteggio da ZIP |
-| [Mahjongg Solitaire](https://www.crazygames.com/game/mahjongg-solitaire) | `mahjongg.zip` | Menu Play |
-| [Word Search](https://www.crazygames.com/game/word-search-lyg) | `Word games/wordsearchlyg.zip` | Griglia con timer |
-| [Blocks And That’s It](https://www.crazygames.com/game/block-tour-kfz) | `blocks-and-that'it.zip` | Griglia con pezzi |
-| [Words of Wonders](https://www.crazygames.com/game/words-of-wonders) | `Word games/wordofwonders.zip` | Selezione lingua |
-| [Hearts Classic](https://www.crazygames.com/game/hearts-classic) | `cards/hearts-classic.zip` | Menu Play online. Errore locale data is not defined |
-| [Word Wipe](https://www.crazygames.com/game/word-wipe) | `Word games/word-wipe.zip` | Menu Play |
-| [Spider Solitaire](https://www.crazygames.com/game/spider-solitaire-fuw) | `cards/spider solitaire.zip` | Istruzioni |
-| [Hangman](https://www.crazygames.com/game/hangman-cfc) | `Word games/hangman.zip` | Tutorial |
-| [Spades](https://www.crazygames.com/game/spades) | `cards/spades.zip` | Menu Play |
+| [Wordmeister](https://www.crazygames.com/game/wordmeister) | `Word games/wordmeister.zip` | 0:00 · TEARS 10 punti, risposta ALATES 8. Partita da ZIP. |
+| [Mahjongg Solitaire](https://www.crazygames.com/game/mahjongg-solitaire) | `mahjongg.zip` | 0:34 · Due coppie eliminate, da 144 a 140 tessere. Punteggio 1.708. |
+| [Word Search](https://www.crazygames.com/game/word-search-lyg) | `Word games/wordsearchlyg.zip` | 1:01 · FISCAL, INDICATOR, DECENT e THINKING evidenziate nella griglia. |
+| [Blocks And That’s It](https://www.crazygames.com/game/block-tour-kfz) | `blocks-and-that'it.zip` | 1:16 · Pezzi posizionati e riga eliminata. Punteggio 21. |
+| [Words of Wonders](https://www.crazygames.com/game/words-of-wonders) | `Word games/wordofwonders.zip` | 1:35 · CAT e ACT, primo livello completato. Compare Level 2. |
+| [Hearts Classic](https://www.crazygames.com/game/hearts-classic) | `cards/hearts-classic.zip` | 1:59 · Scambio di tre carte e prima presa. |
+| [Word Wipe](https://www.crazygames.com/game/word-wipe) | `Word games/word-wipe.zip` | 2:22 · Livello 1, parole selezionate e punteggio 292. |
+| [Spider Solitaire](https://www.crazygames.com/game/spider-solitaire-fuw) | `cards/spider solitaire.zip` | 3:03 · Distribuzione delle carte, contatore a 1 mossa, punteggio 499. |
+| [Hangman](https://www.crazygames.com/game/hangman-cfc) | `Word games/hangman.zip` | 3:17 · Scelta di lettere, Game Over e nuova partita. |
+| [Spades](https://www.crazygames.com/game/spades) | `cards/spades.zip` | 3:51 · Dichiarazione e prima presa. |
 
+### Come leggere i risultati
 
+Il criterio per includere un video è una modifica osservabile dello stato di gioco dopo l’input. Menu e caricamento da soli sono esclusi. La verifica riguarda i turni mostrati. Il campione non certifica partite complete, tutte le schermate o la parità con Defold. I filmati sono senza audio, a 30 fps. Le nove registrazioni online mostrano il riquadro di gioco, senza il resto del sito. Per Hearts e Spades è stata accorciata la coda della registrazione dopo la prima presa.
+
+Le esecuzioni GitHub Actions conservano gli artefatti per sette giorni. Usare il commit della singola esecuzione per vedere le istruzioni relative a quella specifica partita. Il workflow cambia fra i test e non sostituisce un controllo visivo. Una conclusione positiva del job attesta soltanto che la procedura tecnica è terminata.
+
+- [Wordmeister locale](https://github.com/jessicacarter9955/games/actions/runs/50549222570)
+- [Word Search, Blocks And That’s It e Spider Solitaire](https://github.com/jessicacarter9955/games/actions/runs/50550287561)
+- [Word Wipe](https://github.com/jessicacarter9955/games/actions/runs/50550526067)
+- [Hearts Classic e Spades](https://github.com/jessicacarter9955/games/actions/runs/50550588987)
+- [Mahjongg Solitaire, job riuscito nella matrice con due errori di esportazione](https://github.com/jessicacarter9955/games/actions/runs/50550750347)
+- [Hangman e Words of Wonders dopo la correzione dell’esportazione](https://github.com/jessicacarter9955/games/actions/runs/50550921057)
+
+I tempi nella tabella sono gli inizi dei capitoli di `Gameplay-Originali.mp4`, arrotondati al secondo. L’archivio `Giochi-2D.zip` contiene i dieci MP4 separati. Entrambi sono stati consegnati nella conversazione.
