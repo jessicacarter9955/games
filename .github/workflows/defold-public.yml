@@ -47,7 +47,7 @@ jobs:
         run: |
           set -eu
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb xauth xdotool libopenal1 libgl1-mesa-dri
+          sudo apt-get install -y -qq xvfb xauth xdotool libopenal1 libgl1-mesa-dri libglu1-mesa libglfw3 libxrandr2 libxi6 libxinerama1 libxcursor1 libxxf86vm1 libvulkan1
           python3 -m venv "$RUNNER_TEMP/venv"
           source "$RUNNER_TEMP/venv/bin/activate"
           pip -q install --only-binary=:all: pillow==11.3.0 numpy==2.2.6 scikit-image==0.25.2
