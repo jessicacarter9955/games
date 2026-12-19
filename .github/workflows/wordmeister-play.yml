@@ -1,0 +1,56 @@
+name: Wordmeister original playback
+on:
+  push:
+    branches: [qa/archive-census-20261219]
+    paths: ['.github/workflows/wordmeister-play.yml']
+permissions:
+  contents: read
+jobs:
+  playback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /Word games/wordmeister.zip
+      - run: |
+          mkdir out site
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          with ZipFile('Word games/wordmeister.zip') as z:
+              for n in z.namelist():
+                  if '/wordmeister/6/' not in n or n.endswith('/'):continue
+                  f=Path('site')/n.split('/wordmeister/6/')[1]
+                  assert f.resolve().is_relative_to(Path('site').resolve())
+                  f.parent.mkdir(parents=True,exist_ok=True)
+                  f.write_bytes(z.read(n))
+          PY
+          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - name: Run archived build
+        run: |
+          python3 -m http.server 8153 -b 127.0.0.1 -d site >/tmp/requests 2>&1 &
+          cat > play.cjs <<'EOF'
+          const {chromium}=require('playwright-core'),fs=require('fs');
+          (async()=>{
+          const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-dev-shm-usage']});
+          const page=await browser.newPage({viewport:{width:960,height:540}});
+          await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8153/')?r.continue():r.abort());
+          page.on('pageerror',e=>console.log('ERR',e.message.slice(0,160)));
+          page.on('response',r=>{if(r.status()>=400)console.log('MISS',r.url())});
+          const wait=ms=>page.waitForTimeout(ms),click=async(x,y,t=1100)=>{await page.mouse.click(x,y,{delay:130});await wait(t)};
+          const snap=async n=>{await page.screenshot({path:'out/'+n+'.jpg',quality:75});console.log('VIEW',n,await page.evaluate(()=>{let g=window.ig?.game;return JSON.stringify([Object.keys(g||{}).slice(0,45),g?.entities?.map(e=>[e.name,Math.round(e.pos.x),Math.round(e.pos.y),e.size.x,e.size.y]).slice(-15)])}))};
+          await page.goto('http://127.0.0.1:8153/',{waitUntil:'domcontentloaded'});
+          
+          await wait(6000);await snap('a');await click(480,382,2200);await snap('b');await click(480,430,2000);await snap('c');
+          await browser.close()})().catch(e=>{console.error(e);process.exit(1)})
+          EOF
+          node play.cjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wordmeister-play
+          path: out/
+          retention-days: 7
