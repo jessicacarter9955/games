@@ -1,0 +1,18 @@
+name: Factory source check
+on:
+  push:
+    branches: [factory/zip69-v1]
+    paths: [.github/workflows/factory-check.yml]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          set -euo pipefail
+          curl -fsSL --retry 2 -o test.zip 'https://raw.githubusercontent.com/jessicacarter9955/games/f7ac7767a44c0ad75e7d120ea5089da53a5cadf4/Word%20games/wordofwonders.zip'
+          echo '826c16c7e6b606461abdc4f0615cd1b50c15840f766077611aa5efc0027e8f98  test.zip' | sha256sum -c -
+          google-chrome --version
+          test -x /usr/bin/unshare
