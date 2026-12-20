@@ -1,0 +1,103 @@
+name: Offline ZIP checks
+on:
+  push:
+    branches: [qa/archive-census-20261219]
+    paths: [.github/workflows/offline-zip-check.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        slug: [word-wipe, words-of-wonders, word-search-lyg, block-tour-kfz, spider-solitaire-fuw, drop-merge-the-numbers, paper-io-2, mahjongg-solitaire]
+    env:
+      GAME: ${{ matrix.slug }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Word games/word-wipe.zip
+            /Word games/wordofwonders.zip
+            /Word games/wordsearchlyg.zip
+            /blocks-and-that'it.zip
+            /cards/spider solitaire.zip
+            /drop-merge-numbers.zip
+            /io games/paperio.zip
+            /mahjongg.zip
+      - run: |
+          python3 - <<'PY'
+          import zipfile,pathlib,os,json,re
+          slug=os.environ['GAME']
+          file=dict(zip('word-wipe words-of-wonders word-search-lyg block-tour-kfz spider-solitaire-fuw drop-merge-the-numbers paper-io-2 mahjongg-solitaire'.split(),["Word games/word-wipe.zip","Word games/wordofwonders.zip","Word games/wordsearchlyg.zip","blocks-and-that'it.zip","cards/spider solitaire.zip","drop-merge-numbers.zip","io games/paperio.zip","mahjongg.zip"]))[slug]
+          z=zipfile.ZipFile(file)
+          assert 'www.crazygames.com/game/'+slug+'.html' in z.namelist()
+          import mimetypes
+          for name in z.namelist():
+            if name.startswith((slug+'.game-files.crazygames.com/','files.crazygames.com/'+slug+'/')) and not name.endswith('/'):
+              dst=pathlib.Path('source')/name
+              assert dst.resolve().is_relative_to(pathlib.Path('source').resolve())
+              dst.parent.mkdir(parents=True,exist_ok=True)
+              dst.write_bytes(z.read(name))
+          refs=set()
+          for f in z.namelist():
+            if not f.endswith(('.html','.js','.json')):continue
+            s=z.read(f).decode('utf8','ignore').replace('\\/','/')
+            refs.update(u for u in re.findall(r'https://[\w.-]+/[\w./%-]+',s) if slug in u and '.crazygames.com/' in u)
+          pathlib.Path('input.json').write_text(json.dumps([sorted(refs),z.namelist()]))
+          PY
+          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          node <<'JS'
+          const {chromium}=require('playwright-core'),fs=require('fs'),crypto=require('crypto');
+          (async()=>{
+           const slug=process.env.GAME,[refs,files]=require('./input.json'),b=await chromium.launch({channel:'chrome',headless:true}),p=await b.newPage();
+           const cache=new Map();let tasks=[],rows=[],status=0;
+           p.on('response',r=>{
+            let u=new URL(r.url()),path=u.hostname+u.pathname;
+            if(!u.hostname.endsWith('.crazygames.com')||!path.includes(slug)||!['files.crazygames.com','games.crazygames.com',slug+'.game-files.crazygames.com'].includes(u.hostname))return;
+            let a={path,status:r.status(),literal:refs.includes('https://'+path),archived:files.includes(path),bytes:0};rows.push(a);
+            if(r.status()===200)tasks.push((async()=>{try{let data=await r.body();if(data.length&&(!data.subarray(0,100).toString().trim().startsWith('<')||path.endsWith('.html'))){cache.set(path,{body:data,contentType:r.headers()['content-type']||'application/octet-stream'});a.bytes=data.length;a.sha=crypto.createHash('sha256').update(data).digest('hex')}}catch{}})())
+           });
+           try{let res=await p.goto('https://www.crazygames.com/game/'+slug,{waitUntil:'domcontentloaded',timeout:30000});status=res.status();
+           if(status===200){await p.waitForTimeout(4500);for(let label of [/^Play now$/i,/^Play$/i]){await p.getByRole('button',{name:label}).first().click({timeout:2200}).catch(()=>{})}await p.waitForTimeout(19000)}}catch{}
+           await Promise.race([Promise.allSettled(tasks),p.waitForTimeout(5000)]);
+           let missing=new Map(rows.filter(r=>r.bytes&&!r.archived).map(r=>[r.path,r]));
+           console.log('AUDIT',JSON.stringify({slug,status,refs:refs.length,requests:rows.length,missing:missing.size,bytes:[...missing.values()].reduce((s,r)=>s+r.bytes,0),example:[...missing.keys()].slice(0,2)}));
+           await p.close();
+           const ctx=await b.newContext({offline:true,serviceWorkers:'block'}),off=await ctx.newPage(),miss=new Set(),errors=[];
+           let served=0,local=0;
+           await ctx.route('**/*',async route=>{
+            const u=new URL(route.request().url()),k=u.hostname+u.pathname,src='source/'+k;
+            if(!k.includes('..')&&fs.existsSync(src)&&fs.statSync(src).isFile()){local++;return route.fulfill({path:src,headers:{'Access-Control-Allow-Origin':'*'}})}
+            if(cache.has(k)){served++;return route.fulfill({...cache.get(k),headers:{'Access-Control-Allow-Origin':'*'}})}
+            miss.add(k);return route.abort()
+           });
+           off.on('pageerror',e=>errors.push(e.name));
+           const start=[...cache.keys()].find(k=>k.startsWith(slug+'.game-files.')&&(k.endsWith('/index.html')||k.endsWith('/'+slug+'.html')));
+           let canvas=[],changed=false;
+           if(start)try{
+            await off.goto('https://'+start,{waitUntil:'domcontentloaded',timeout:15000});
+            await off.waitForTimeout(10000);
+            canvas=await off.locator('canvas').evaluateAll(cs=>cs.map(c=>[c.width,c.height]));
+            const before=await off.screenshot({timeout:4000});
+            await off.mouse.click(640,360);await off.waitForTimeout(2200);
+            changed=!before.equals(await off.screenshot({timeout:4000}))
+           }catch(e){errors.push(e.name)}
+           const report={slug,start,local,served,canvas,changed,missing:[...miss].slice(0,20),errors:errors.slice(0,4)};
+           console.log('OFFLINE',JSON.stringify(report).slice(0,700));
+           fs.writeFileSync('report.json',JSON.stringify(report));await b.close()
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
+      - name: Check dedicated private archive authorization
+        env:
+          ENABLED: ${{ secrets.ARCADE_OFFLINE_WRITE_TOKEN != '' }}
+        run: echo "Private archive token configured = $ENABLED"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audit-${{ matrix.slug }}
+          path: report.json
+          retention-days: 7
