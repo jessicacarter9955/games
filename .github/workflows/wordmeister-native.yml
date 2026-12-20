@@ -44,3 +44,9 @@ jobs:
           grep -E 'OPPONENT[[:space:]]+ALATES[[:space:]]+8' engine.log
           test "$(ls frames/*.png | wc -l)" = 19
           ! grep -q 'ERROR:SCRIPT' engine.log
+
+          SCENARIO=2 xvfb-run -a -s '-screen 0 1200x800x24' python run2.py || { tail -60 engine.log; exit 1; }
+          grep -E 'MOVE[[:space:]]+TEARS[[:space:]]+10' engine.log
+          grep -E 'OPPONENT[[:space:]]+ALAE[[:space:]]+5[[:space:]]+76' engine.log
+          test "$(ls newtake/*.png | wc -l)" = 196
+          ! grep -q 'ERROR:SCRIPT' engine.log
