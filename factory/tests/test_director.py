@@ -19,3 +19,13 @@ class Controls(TestCase):
         self.assertEqual(level(r,ev),'L4')
         r['effective_sha256']='b'
         self.assertEqual(level(r,ev),'L0')
+
+class Economics(TestCase):
+    def test_scoring(self):
+        from decisions import economic
+        item=dict(publisher='team',store_id='org.example.app',source='https://example.org/a',
+            match_url='https://example.org/b',date='2026-01-01',scope='example',type='IAA',period='day',
+            amount=1,currency='USD',confidence='medium',grades=[10,9,7,6,9,9,8,9,9])
+        self.assertEqual(economic(item)['score'],85.6)
+        self.assertIsNone(economic(dict(item,confidence='low')))
+        with self.assertRaises(ValueError):economic(dict(item,grades=[11]*9))

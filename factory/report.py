@@ -130,7 +130,7 @@ def write(rows, summary, output):
         dim = a.get("dimension")
         web = WEB.get(d.get("status"), d.get("status"))
         _line(queue,base+[DIM.get(dim),level,r.get("next"),a.get("priority"),web,a.get("mechanic"),
-              a.get("reason"),a.get("signal"),r.get("error") or "—"],path)
+              a.get("reason"),_dict(r.get("market")).get("score",a.get("signal")),r.get("error") or "—"],path)
         _line(check,base+[CRC.get(c.get("crc")),c.get("safe"),c.get("portable"),r.get("effective_files", r.get("files")),
               c.get("files"),r.get("size"),c.get("static"),c.get("missing"),c.get("external"),
               overlay.get("verified"),overlay.get("missing"),c.get("count_ok"),b.get("reason"),b.get("entry"),
@@ -171,4 +171,14 @@ def write(rows, summary, output):
         _line(home,[f"L{i}",levels[f"L{i}"],desc],height=25)
     if levels[NA]:
         _line(home,["Senza livello",levels[NA],"Assegnazione non disponibile."],height=28)
+    review = _sheet(w,"Riscontri","05   /   Identità web, dipendenze e fonti",
+        "L’identità del titolo web non conferma un pacchetto Android. I campi commerciali richiedono un abbinamento verificato.",
+        [9,34,13,16,15,58,66,14,14,14,34],["ID","ZIP su GitHub","Unity","SDK","Livello","Player Unity","Osservazioni","C /10","F /10","Score /100","Fonte ricavi"])
+    for r in rows:
+        b=_dict(r.get("w2"))
+        m=_dict(r.get("market"))
+        ev=_dict(m.get("evidence"))
+        _line(review,[r["id"],r["path"],b.get("unity"),b.get("sdk"),r["level"],b.get("player"),r.get("note"),m.get("c"),m.get("f"),m.get("score"),ev.get("source")],r["path"],85)
+        if ev.get("source"):review.cell(review.max_row,11).hyperlink=ev["source"]
+    review.auto_filter.ref=f"A3:K{review.max_row}"
     w.save(output)

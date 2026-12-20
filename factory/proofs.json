@@ -1,1 +1,90 @@
-{}
+{
+  "9be3a85265ac90691af376c38027ebd8de8db051664a185440ee9a415a31e56b": {
+    "identity": {
+      "reviewer": "Director",
+      "url": "https://github.com/jessicacarter9955/games/blob/f7ac7767a44c0ad75e7d120ea5089da53a5cadf4/blocks-and-that%27it.zip",
+      "observation": "Identità web per corrispondenza tra nome nel portale, percorso del loader e titolo interno: Blocks and that’s it. Nessuna equivalenza Android attribuita."
+    }
+  },
+  "c52a8e0953b9c1453fff4c9661a88ef7a3beecbc3880381e313e09bf1904f42a": {
+    "identity": {
+      "reviewer": "Director",
+      "url": "https://github.com/jessicacarter9955/games/blob/f7ac7767a44c0ad75e7d120ea5089da53a5cadf4/cards/hearts-classic.zip",
+      "observation": "Identità web per corrispondenza tra nome nel portale, percorso del loader e titolo interno: Hearts: Classic. Nessuna equivalenza Android attribuita."
+    }
+  },
+  "9eb522882c206da25047d31017a56c6ee62c9beef6922be1ddfe1859991df679": {
+    "identity": {
+      "reviewer": "Director",
+      "url": "https://github.com/jessicacarter9955/games/blob/f7ac7767a44c0ad75e7d120ea5089da53a5cadf4/cards/las%20vegas%20poker.zip",
+      "observation": "Identità web per corrispondenza tra nome nel portale, percorso del loader e titolo interno: Las Vegas Poker. Nessuna equivalenza Android attribuita."
+    }
+  },
+  "9f694fd7228d5f04c1e22191ff5f4ca21bedc19df511d5de8274887c7d78a0f5": {
+    "identity": {
+      "reviewer": "Director",
+      "url": "https://github.com/jessicacarter9955/games/blob/f7ac7767a44c0ad75e7d120ea5089da53a5cadf4/cards/social%20solitaire.zip",
+      "observation": "Identità web per corrispondenza tra nome nel portale, percorso del loader e titolo interno: Social Solitaire. Nessuna equivalenza Android attribuita."
+    }
+  },
+  "20e483d0a01bdd19d2eb6a7331acf3a22f18ea20b4309633e06eff7bb719a9a2": {
+    "identity": {
+      "reviewer": "Director",
+      "url": "https://github.com/jessicacarter9955/games/blob/f7ac7767a44c0ad75e7d120ea5089da53a5cadf4/color-water-sort-3d.zip",
+      "observation": "Identità web per corrispondenza tra nome nel portale, percorso del loader e titolo interno: Color Water Sort 3D. Nessuna equivalenza Android attribuita."
+    }
+  },
+  "004b21ab05c792e36db1edc0176154a2ce47091208a365a55fc4437a83622bac": {
+    "identity": {
+      "reviewer": "Director",
+      "url": "https://github.com/jessicacarter9955/games/blob/f7ac7767a44c0ad75e7d120ea5089da53a5cadf4/goodstriplematch.zip",
+      "observation": "Identità web per corrispondenza tra nome nel portale, percorso del loader e titolo interno: Goods Triple Match 3D. Nessuna equivalenza Android attribuita."
+    }
+  },
+  "76ddad2553c01335197df3458f741e447b11cea88adb727312b1b2b0884c06d1": {
+    "identity": {
+      "reviewer": "Director",
+      "url": "https://github.com/jessicacarter9955/games/blob/f7ac7767a44c0ad75e7d120ea5089da53a5cadf4/io%20games/cubes2048royale.zip",
+      "observation": "Identità web per corrispondenza tra nome nel portale, percorso del loader e titolo interno: Cubes 2048 Royale. Nessuna equivalenza Android attribuita."
+    }
+  },
+  "0af5c6412b9e7a67bc01a8ea9a67cce678d57c0250fcd378ba11928cb60d7c4c": {
+    "identity": {
+      "reviewer": "Director",
+      "url": "https://github.com/jessicacarter9955/games/blob/f7ac7767a44c0ad75e7d120ea5089da53a5cadf4/trivia/guesstheiranswers.zip",
+      "observation": "Identità web per corrispondenza tra nome nel portale, percorso del loader e titolo interno: Guess Their Answer. Nessuna equivalenza Android attribuita."
+    }
+  },
+  "13eb50f90013d41e8fc11cbcdd17924cf3852c3aecb54e872a4fb94cb1b0a2d8": {
+    "identity": {
+      "reviewer": "Director",
+      "url": "https://github.com/jessicacarter9955/games/blob/f7ac7767a44c0ad75e7d120ea5089da53a5cadf4/Word%20games/wordmeister.zip",
+      "observation": "Identità web per corrispondenza tra nome nel portale, percorso del loader e titolo interno: Wordmeister. Nessuna equivalenza Android attribuita."
+    },
+    "gameplay_2d": {
+      "reviewer": "QA web / Director",
+      "url": "https://github.com/jessicacarter9955/games/blob/factory/zip69-v1/factory/wordmeister-evidence.json",
+      "observation": "Tessere trascinabili su un tabellone bidimensionale."
+    },
+    "package": {
+      "reviewer": "QA web / Director",
+      "url": "https://github.com/jessicacarter9955/games/blob/factory/zip69-v1/factory/wordmeister-evidence.json",
+      "observation": "ZIP originale e index.html versione 6 verificati."
+    },
+    "launch": {
+      "reviewer": "QA web / Director",
+      "url": "https://github.com/jessicacarter9955/games/blob/factory/zip69-v1/factory/wordmeister-evidence.json",
+      "observation": "Apertura del tabellone in Chromium isolato."
+    },
+    "input": {
+      "reviewer": "QA web / Director",
+      "url": "https://github.com/jessicacarter9955/games/blob/factory/zip69-v1/factory/wordmeister-evidence.json",
+      "observation": "Trascinamento A e N e conferma con Play. 4 punti."
+    },
+    "offline": {
+      "reviewer": "QA web / Director",
+      "url": "https://github.com/jessicacarter9955/games/blob/factory/zip69-v1/factory/wordmeister-evidence.json",
+      "observation": "Browser offline, risorse dello ZIP in memoria. 84 → 82 nel sacchetto dopo AN."
+    }
+  }
+}

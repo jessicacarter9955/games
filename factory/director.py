@@ -2,6 +2,7 @@
 import csv, hashlib, importlib, json, os, re, shutil, subprocess, sys
 import tempfile, time
 from quality import level
+from decisions import decide
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import quote
@@ -194,6 +195,7 @@ def build(source,local,out,overlay_root=None,refresh=()):
             try:
                 path=obtain(row,source,local)
                 if row['slug'] in overlays:
+                    pkg=overlay_root/'packages'/(row['slug']+'.zip')
                     target=folder/(rid+'.zip')
                     result=overlay.rebuild(row,path,overlay_root,target)
                     item['overlay']={k:result[k] for k in ('verified','missing','added')}
@@ -210,6 +212,7 @@ def build(source,local,out,overlay_root=None,refresh=()):
         data,stats=run_lanes(tasks,folder)
     records={};changes=[]
     proofs=read(BASE/'proofs.json',{})
+    annotations=read(BASE/'observations.json',{})
     for item,t,pending in plans:
         i=str(item['id'])
         if t:
@@ -220,6 +223,7 @@ def build(source,local,out,overlay_root=None,refresh=()):
                     item['error']=w+'/'+res.get('fault',res.get('reason','error'))
         _,item['next']=classify(item)
         item['level']=level(item,proofs)
+        decide(item,annotations)
         if item!=known.get(i):changes.append(int(i))
         records[i]=item
     failures=[int(i) for i,r in records.items() if r.get('error')]

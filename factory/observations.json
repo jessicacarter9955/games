@@ -1,0 +1,35 @@
+{
+  "9be3a85265ac90691af376c38027ebd8de8db051664a185440ee9a415a31e56b": {
+    "note": "Identità web per corrispondenza tra nome nel portale, percorso del loader e titolo interno: Blocks and that’s it. Nessuna equivalenza Android attribuita.",
+    "next": "Confermare se i blocchi e la scena sono 2D reali."
+  },
+  "c52a8e0953b9c1453fff4c9661a88ef7a3beecbc3880381e313e09bf1904f42a": {
+    "note": "Hearts: Classic. Il solo riferimento statico assente è favicon.ico. Non è dimostrato che spieghi la schermata uniforme.",
+    "next": "Diagnosticare gli errori JS sul caricamento."
+  },
+  "9eb522882c206da25047d31017a56c6ee62c9beef6922be1ddfe1859991df679": {
+    "note": "Identità web per corrispondenza tra nome nel portale, percorso del loader e titolo interno: Las Vegas Poker. Nessuna equivalenza Android attribuita."
+  },
+  "9f694fd7228d5f04c1e22191ff5f4ca21bedc19df511d5de8274887c7d78a0f5": {
+    "note": "Identità web per corrispondenza tra nome nel portale, percorso del loader e titolo interno: Social Solitaire. Nessuna equivalenza Android attribuita."
+  },
+  "20e483d0a01bdd19d2eb6a7331acf3a22f18ea20b4309633e06eff7bb719a9a2": {
+    "note": "Identità web per corrispondenza tra nome nel portale, percorso del loader e titolo interno: Color Water Sort 3D. Nessuna equivalenza Android attribuita."
+  },
+  "004b21ab05c792e36db1edc0176154a2ce47091208a365a55fc4437a83622bac": {
+    "note": "Identità web per corrispondenza tra nome nel portale, percorso del loader e titolo interno: Goods Triple Match 3D. Nessuna equivalenza Android attribuita."
+  },
+  "76ddad2553c01335197df3458f741e447b11cea88adb727312b1b2b0884c06d1": {
+    "note": "Identità web per corrispondenza tra nome nel portale, percorso del loader e titolo interno: Cubes 2048 Royale. Nessuna equivalenza Android attribuita."
+  },
+  "5e39abbc0d1b1f2202791700f8995b04c80f812a6f62a9512e4777b60cdc36b3": {
+    "note": "Un nome interno è lungo 9.007 caratteri. Archivio escluso da estrazione ed esecuzione. Il CRC rimane valido."
+  },
+  "0af5c6412b9e7a67bc01a8ea9a67cce678d57c0250fcd378ba11928cb60d7c4c": {
+    "note": "Identità web per corrispondenza tra nome nel portale, percorso del loader e titolo interno: Guess Their Answer. Nessuna equivalenza Android attribuita."
+  },
+  "13eb50f90013d41e8fc11cbcdd17924cf3852c3aecb54e872a4fb94cb1b0a2d8": {
+    "note": "Wordmeister v6. AN accettato offline, 4 punti. Il solo riferimento statico assente è favicon.ico. Verifica del salvataggio separata.",
+    "next": "Verificare ripristino del salvataggio dopo chiusura."
+  }
+}
