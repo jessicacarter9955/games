@@ -25,6 +25,8 @@ jobs:
           echo "13eb50f90013d41e8fc11cbcdd17924cf3852c3aecb54e872a4fb94cb1b0a2d8  Word games/wordmeister.zip" | sha256sum -c -
           curl -fsSL --retry 3 https://github.com/defold/defold/releases/download/1.14.2/bob.jar -o "$RUNNER_TEMP/bob.jar"
           echo "360254ced485cd1ed35c56143acefc3954ee3753745e110699643c9fc9cdf7c9  $RUNNER_TEMP/bob.jar" | sha256sum -c -
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fontconfig fonts-liberation
           pip install pillow==11.3.0
           cd defold/wordmeister
           python prepare.py "../../Word games/wordmeister.zip"
@@ -50,3 +52,13 @@ jobs:
           grep -E 'OPPONENT[[:space:]]+ALAE[[:space:]]+5[[:space:]]+76' engine.log
           test "$(ls newtake/*.png | wc -l)" = 196
           ! grep -q 'ERROR:SCRIPT' engine.log
+
+          for s in 3 4; do
+            SCENARIO=$s xvfb-run -a -s '-screen 0 1200x800x24' python menu.py
+            ! grep -q 'ERROR:SCRIPT' engine.log
+          done
+          test "$(ls menu4/*.png | wc -l)" = 32
+          xvfb-run -a -s '-screen 0 1200x800x24' timeout 240s env LIBGL_ALWAYS_SOFTWARE=1 ./out/TileLeague/TileLeague.x86_64 --config=qa.scenario=5 > free.log 2>&1 || { tail -50 free.log; exit 1; }
+          grep -E 'COMPLETE|RESTARTED' free.log
+          grep -q 'RESTARTED' free.log
+          ! grep -q 'ERROR:SCRIPT' free.log

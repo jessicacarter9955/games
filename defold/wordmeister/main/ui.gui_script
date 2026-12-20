@@ -14,9 +14,10 @@ end
 local function text(x,y,s,size,color,left)
  local n=gui.new_text_node(V(x,540-y,0),tostring(s))
  nodes[#nodes+1]=n
- gui.set_font(n,'default')
+ gui.set_font(n,size==14 and left and 'body' or 'default')
  if left then gui.set_pivot(n,gui.PIVOT_W) end
  gui.set_color(n,color or white)
+ if size==14 and left then return end
  gui.set_scale(n,V(size/36,size/36,1))
 end
 local function tile(c,x,y,style)
@@ -27,6 +28,77 @@ local function inside(x,y,u,v,a,b) return math.abs(x-u)<=a and math.abs(y-v)<=b 
 local function grid(x,y)
  return R.cell(math.floor((x-145)/28)+1,math.floor((y-25)/28)+1)
 end
+local help={
+ {298,346,240,114,{"These are your tiles. Drag and drop","them on to the board to make","words. New word should connect to","any played tile."}},
+ {282,111,220,89,{"First word must cover the","center star square! Total value","of first word will be doubled."}},
+ {323,54,180,89,{"Value of any letter placed","on the blue square will be","doubled."}},
+ {379,133,180,89,{"Value of any letter placed","on the green square will","be tripled."}},
+ {313,105,210,89,{"Total value of a word will be","doubled if any of its letters","covers the orange square."}},
+ {278,77,230,114,{"Total value of a word will be","tripled if any of its letters covers","the red square. Use this wisely for","amazing points!"}},
+ {704,343,180,114,{"Can't think of a word?","Exchange some tiles (will","cost you a turn) or simply","skip your turn!"}},
+ {701,260,190,114,{"Information concerning","gameplay will be displayed","on this game panel. That's","it! Good luck!"}},
+}
+local function extra(self,p,s)
+ if p=='help' then
+  local h=help[self.step+1]
+  local x,y,w,b=unpack(h)
+  sprite('help'..self.step,x-2,y-2,w+4,b+4)
+  for i,line in ipairs(h[5]) do text(x+w/2,y+20+(i-1)*25,line,14,vmath.vector4(.11,.53,.12,1)) end
+  if self.step<7 then sprite('nav0',x+w-10,y+b/2-13,26,26) end
+  if self.step>0 then gui.set_rotation(sprite('nav0',x-16,y+b/2-13,26,26),vmath.quat_rotation_z(math.pi)) end
+  sprite('close0',x+w-12,y-13,25,25)
+ elseif p=='pause' then
+  sprite(nil,0,0,960,540,vmath.vector4(0,0,0,.45))
+  sprite('paused',270,120,420,300)
+  text(480,179,'Paused',60)
+  btn(480,251,'continue') btn(480,311,'replay') btn(480,371,'home')
+ elseif p=='over' then
+  sprite('results',156,95,398,284)
+  sprite('grad135',171,170,368,135) sprite('titlebar',171,170,368,43)
+  text(355,131,'Results',42)
+  for i,x in ipairs({221,341,471}) do text(x,191,({'RANK','PLAYER','SCORE'})[i],20) end
+  for i=0,1 do
+   local y=238+i*35 local you=(s.score>=s.other)==(i==0)
+   text(221,y,(i==0 or s.score==s.other) and '1st' or '2nd',20,dark)
+   text(341,y,you and 'You' or 'Tony',20,dark)
+   text(471,y,(you and s.score or s.other)..' points',20,dark)
+  end
+  btn(278,341,'replay') btn(432,341,'home')
+ elseif p=='swap' or p=='blank' or p=='bag' then
+  local y=p=='swap' and 107 or (p=='blank' and 140 or 70)
+  local h=p=='swap' and 250 or (p=='blank' and 260 or 400)
+  sprite(nil,0,0,960,540,vmath.vector4(0,0,0,.6))
+  sprite('dialog',291,y-5,378,h+(p=='swap' and 76 or 10))
+  sprite('grad'..h,296,y,368,h) sprite('titlebar',296,y,368,43) sprite('close0',629,y+7,25,25)
+  text(306,y+21,({bag='Tiles Left',blank='Swap Blank Tile',swap='Swap Tiles'})[p],20,white,true)
+  if p=='bag' then
+   local n,used=0,{}
+   for _,c in pairs(s.bag) do used[c]=(used[c] or 0)+1 end
+   for j=1,27 do
+    local c=j==27 and '?' or string.char(j+64)
+    local count=R.freq[j] or 2
+    for i=1,count do
+     tile(c,326+31*(n%10),124+31*math.floor(n/10),i<=count-(used[c] or 0) and 'gray' or 'rack')
+     n=n+1
+    end
+   end
+   text(316,451,'42 vowels',18,vmath.vector4(.1,.62,0,1),true)
+   text(426,451,'56 consonants',18,vmath.vector4(.1,.09,.57,1),true)
+   text(576,451,'2 blanks',18,vmath.vector4(.87,.09,0,1),true)
+  elseif p=='blank' then
+   text(480,208,'Select the letter you wish to swap with:',18,dark)
+   for i=1,26 do tile(string.char(64+i),325+40*((i-1)%8),230+40*math.floor((i-1)/8)) end
+  else
+   text(306,175,'Swapping tiles will cost you a turn.',18,dark,true)
+   text(306,205,'Click on the tiles you wish to swap:',18,dark,true)
+   text(306,285,self.message or 'Following tiles will be swapped:',18,dark,true)
+   for i,c in pairs(s.rack) do tile(c,324+(i-1)*40,self.swap[i] and 307 or 229) end
+   btn(480,393,'swap')
+  end
+ else return false end
+ return true
+end
+
 local function draw(self)
  for _,node in ipairs(nodes) do gui.delete_node(node) end nodes={}
  local s=self.s
@@ -58,18 +130,18 @@ local function draw(self)
   sprite('log',600,200,330,250)
   text(765,218,'Game Panel',20,gold)
   sprite(nil,600,237,330,2,vmath.vector4(1,1,0,.52))
-  local y=261
+  local y=260
   for i=math.max(1,#s.log-5),#s.log do
-   text(610,y,'- '..s.log[i],14,i%2==0 and gold or white,true) y=y+26
+   text(610,y,'- '..s.log[i],14,i==#s.log and not self.thinking and gold or white,true) y=y+27
   end
-  if self.thinking then text(610,y,'- Tony is thinking . . .',14,gold,true) end
+  if self.thinking then text(610,y,'- Tony is thinking ...',14,gold,true) end
   if self.message then text(610,422,self.message,14,gold,true) end
   sprite('tilesbag',45,295,50,71,vmath.vector4(.05,.12,.23,1))
   text(70,339,#s.bag,22) text(70,380,'Tiles Bag',16)
   btn(71,435,'tutorial')
-  btn(71,505,(self.swap or next(s.placed)) and 'reset' or 'shuffle') btn(645,505,'play') btn(765,505,'swap') btn(885,505,'skip')
+  btn(71,505,(next(s.placed)) and 'reset' or 'shuffle') btn(645,505,'play') btn(765,505,'swap') btn(885,505,'skip')
   for i=1,8 do if s.rack[i] and not self.used[i] then
-   local node=tile(s.rack[i],184+45*(i-1),self.swap and self.swap[i] and 460 or 480)
+   local node=tile(s.rack[i],184+45*(i-1),480)
    if self.refill then
     local k=math.max(0,math.min(1,(self.refill-(i-1)*.05)*10))
     gui.set_scale(node,V(k,k,1))
@@ -79,6 +151,7 @@ local function draw(self)
  end
  local p=self.page
  if p=='play' or p=='title' then return end
+ if extra(self,p,s) then return end
  sprite(nil,0,0,960,540,vmath.vector4(0,0,0,p=='intro' and .5 or .6))
  if p=='intro' or p=='pause' then
   local off=math.floor(self.offset or 0)
@@ -103,15 +176,6 @@ local function draw(self)
   if self.spin then tile(self.spin:sub(1,1),405,288) tile(self.spin:sub(2),527,288) return end
   tile(self.first,405,288) tile(self.second,527,288)
   text(480,347,self.first<self.second and 'You win the first turn!' or 'Tony wins the first turn!',22,dark)
- elseif p=='help' then
-  text(480,233,'Drag tiles to spell a word across or down.',16,dark)
-  text(480,263,'Start on the star. Connect to existing tiles.',16,dark)
-  text(480,293,'Tap Play to confirm. Reset returns tiles.',16,dark)
-  btn(480,343,'continue')
- elseif p=='over' then
-  text(480,254,'You  '..s.score..'     Tony  '..s.other,22,dark) btn(480,343,'replay')
- elseif p=='blank' then
-  for i=1,26 do tile(string.char(64+i),313+((i-1)%10)*34,222+math.floor((i-1)/10)*46) end
  end
 end
 local function reset(self) self.s.placed={} self.used={} self.held=nil self.swap=nil self.message=nil end
@@ -128,9 +192,21 @@ local function release(self,x,y)
  else self.used[i]=nil end
  draw(self)
 end
+local function playSound(self,key)
+ if self.audio==1 and not self.qa then sound.play('#'..key) end
+end
+local function start(self,home)
+ reset(self) self.s=R.new(false) self.thinking=nil self.bot=nil self.refill=nil self.spin=nil
+ self.offset=nil self.leaving=nil
+ self.page=home and 'title' or 'turn'
+ repeat self.first=string.char(math.random(65,90)) self.second=string.char(math.random(65,90)) until self.first~=self.second
+ if not home then self.spin='MT' self.roll=0 end
+end
 local function press(self,x,y)
  local p,s=self.page,self.s
  local function hit(u,v,a,b) return inside(x,y,u,v,a or 51,b or 21) end
+ if hit(924,36,20,20) and (p=='title' or p=='play') then self.audio=1-self.audio draw(self) return end
+ playSound(self,'button')
  if p=='title' and hit(480,385) then self.page='choose'
  elseif p=='choose' then
   if hit(641,184,18,18) then self.page='title'
@@ -138,39 +214,48 @@ local function press(self,x,y)
   elseif hit(580,263) then self.avatar=(self.avatar+1)%8
   elseif hit(480,343) then self.page='intro' self.offset=-370 end
  elseif p=='intro' then
-  if hit(480,305) then self.leaving=true self.offset=0 elseif hit(480,240) then self.back=p self.page='help' end
+  if hit(480,305) then self.leaving=true self.offset=0 elseif hit(480,240) then self.back='turn' self.step=0 self.page='help' self.offset=nil end
  elseif p=='turn' then
   if not self.spin and hit(641,184,18,18) then self.page='play' if self.first>self.second then think(self) end end
  elseif p=='pause' then
-  if hit(480,240) then self.page='play' elseif hit(480,305) then self.page='title' self.s=R.new(false) reset(self) self.thinking=nil end
- elseif p=='help' then if hit(480,343) or hit(641,184) then self.page=self.back end
+  if hit(480,251) then self.page='play' elseif hit(480,311) then start(self,false) elseif hit(480,371) then start(self,true) end
+ elseif p=='help' then
+  local a,b,w,h=unpack(help[self.step+1])
+  if hit(a+w,b,18,18) then self.page=self.back
+  elseif self.step<7 and hit(a+w,b+h/2,24,24) then self.step=self.step+1
+  elseif self.step>0 and hit(a,b+h/2,24,24) then self.step=self.step-1 end
+ elseif p=='bag' then if hit(641,90,20,20) then self.page='play' end
  elseif p=='blank' then
-  local i=math.floor((y-216)/46)*10+math.floor((x-310)/34)+1
-  if hit(641,184,20,20) then reset(self) self.page='play'
-  elseif i>=1 and i<=26 then s.placed[self.blank].c=string.char(64+i) s.placed[self.blank].blank=true self.page='play' end
- elseif p=='over' then self.page='title' self.s=R.new(false) reset(self)
- elseif hit(924,36,20,20) then self.audio=1-self.audio
+  if hit(641,159,20,20) then self.used[s.placed[self.blank].i]=nil s.placed[self.blank]=nil self.page='play'
+  else for i=1,26 do if hit(339+40*((i-1)%8),244+40*math.floor((i-1)/8),16,16) then
+   s.placed[self.blank].c=string.char(64+i) s.placed[self.blank].blank=true self.page='play' break
+  end end end
+ elseif p=='swap' then
+  if hit(641,126,20,20) then reset(self) self.page='play'
+  elseif hit(480,393) then
+   local ok,msg=R.exchange(s,self.swap)
+   if ok then reset(self) self.page='play' think(self) else self.message=msg end
+  else for i in pairs(s.rack) do
+   if hit(338+(i-1)*40,self.swap[i] and 321 or 243,18,18) then self.swap[i]=not self.swap[i] or nil self.message=nil end
+  end end
+ elseif p=='over' then
+  if hit(278,341) then start(self,false) elseif hit(432,341) then start(self,true) end
  elseif p=='play' then
   if hit(36,36,20,20) then self.page='pause'
   elseif not self.thinking then
    local k=grid(x,y)
-   if hit(71,435) then self.back=p self.page='help'
+   if hit(70,335,32,49) then self.page='bag'
+   elseif hit(71,435) then self.step=0 self.back=p self.page='help'
    elseif hit(71,505) and (next(s.placed) or self.swap) then reset(self)
    elseif hit(71,505) then
     reset(self)
     for i=8,2,-1 do local j=math.random(i) s.rack[i],s.rack[j]=s.rack[j],s.rack[i] end
    elseif hit(645,505) then
     local ok,w=R.commit(s,s.placed,false)
-    if ok then reset(self) self.refill=0 think(self) print('MOVE',w,s.score,#s.bag) else self.message=w end
+    if ok then reset(self) self.refill=0 playSound(self,'match') if s.over then self.page='over' else think(self) end print('MOVE',w,s.score,#s.bag) else self.message=w playSound(self,'fail') end
    elseif hit(765,505) then
-    if not self.swap then reset(self) self.swap={} self.message='Choose tiles and tap Swap again'
-    else
-     local exchanged=false
-     for i in pairs(self.swap) do if #s.bag>0 then
-      table.insert(s.bag,1,s.rack[i]) s.rack[i]=table.remove(s.bag) exchanged=true end end
-     reset(self) if exchanged then think(self) end
-    end
-   elseif hit(885,505) then reset(self) s.pass=s.pass+1 think(self)
+    reset(self) self.swap={} self.page='swap'
+   elseif hit(885,505) then reset(self) if R.skip(s,false) then self.page='over' else think(self) end
    else
     local i=math.floor((x-176)/45)+1
     if y>450 and y<516 and i>=1 and i<=8 and s.rack[i] and not self.used[i] then
@@ -194,7 +279,7 @@ function on_input(self,id,a)
 end
 function init(self)
  msg.post('.','acquire_input_focus')
- self.scenario=sys.get_config_int('qa.scenario',0) self.qa=self.scenario>0
+ self.scenario=sys.get_config_int('qa.scenario',0) self.qa=self.scenario>0 and self.scenario<5
  math.randomseed(self.qa and 7 or os.time())
  self.page='title' self.avatar=0 self.audio=1 self.s=R.new(self.qa,self.scenario) reset(self)
  self.first,self.second='Q','T'
@@ -206,10 +291,10 @@ end
 local function finish(self,m)
  local s=self.s
  local ok,w=R.commit(s,m,true)
- if not ok then s.pass=s.pass+1 s.log[#s.log+1]='Tony skipped' end
+ if not ok then R.skip(s,true) end
  self.thinking=nil self.bot=nil
  print('OPPONENT',w,s.other,#s.bag)
- if s.pass>=4 or not next(s.rack) or not next(s.bot) then self.page='over' end
+ if s.over then self.page='over' playSound(self,'result') else playSound(self,'notify') end
  draw(self)
 end
 local function transition(self,dt)
@@ -248,7 +333,7 @@ local tick=update
 local function evt(self,x,y,p,r)
  input(self,hash('press'),{x=x,y=540-y,pressed=p,released=r})
 end
-local keys={{65,480,382},{102,580,263},{154,480,343},{222,480,304},{322,642,184},{672,645,503},{1040,36,36},{1080,480,240},{1120,71,435},{1160,480,343},{1200,765,505},{1210,198,494},{1230,71,505}}
+local keys={{65,480,382},{102,580,263},{154,480,343},{222,480,304},{322,642,184},{672,645,503},{1040,36,36},{1080,480,240},{1120,71,435},{1160,538,346},{1200,765,505},{1210,338,243},{1230,641,126}}
 local picks={{371,6},{431,7},{492,3},{552,2},{612,5}}
 local function process(self,n)
  for _,key in ipairs(keys) do if n==key[1] then evt(self,key[2],key[3],true,false) evt(self,key[2],key[3],false,true) end end
@@ -306,6 +391,32 @@ local function second(self,n)
   assert(self.s.other==5 and #self.s.bag==76)
  end
 end
+local function screens(self,i)
+ local function tap(x,y) evt(self,x,y,true,false) evt(self,x,y,false,true) end
+ if i==1 then tap(480,382)
+ elseif i<9 then tap(580,263)
+ elseif i==9 then
+  if self.scenario==4 then tap(580,263) tap(580,263) end
+  tap(480,343) self.offset=nil draw(self)
+ elseif i==10 then tap(480,304) self.page='turn' self.leaving=nil draw(self)
+ elseif i==11 then tap(641,184)
+ elseif i==12 then tap(36,36)
+ elseif i==13 then tap(480,251)
+ elseif i==14 then tap(70,333)
+ elseif i==15 then tap(642,90)
+ elseif i==16 then tap(765,505)
+ elseif i==17 then tap(338,242)
+ elseif i==18 then tap(641,128)
+ elseif i==19 then tap(71,435)
+ elseif i<=27 then
+  local a,b,w,h=unpack(help[self.step+1])
+  tap(a+w,b+(i==27 and 0 or h/2))
+ elseif i==28 then evt(self,198,494,true,false) evt(self,355,235,false,true)
+ elseif i==29 then tap(339,244)
+ elseif i==30 then tap(70,505)
+ elseif i==31 then self.s.pass=3 tap(885,504) assert(self.s.over) end
+end
+
 local prev=-1
 local age=0
 function update(self,dt)
@@ -319,11 +430,60 @@ function update(self,dt)
  if n>=1300 then sys.exit(0) return end
  if n>prev then
   n=math.min(n,prev+2)
-  for i=prev+1,n do if self.scenario==2 then second(self,i) else process(self,i) end end
+  for i=prev+1,n do if self.scenario==2 then second(self,i) elseif self.scenario>=3 then screens(self,i) else process(self,i) end end
   prev=n age=0
  end
  age=age+1
  if age==3 then
   local o=io.open("seen","w") o:write(n) o:close()
+ end
+end
+
+-- Only active in the automated free-play smoke test. No recorded moves.
+local run=update
+local function pilot(self)
+ local function wait(n) for _=1,n do coroutine.yield() end end
+ local function tap(x,y) evt(self,x,y,true,false) evt(self,x,y,false,true) wait(8) end
+ wait(18) tap(480,385) tap(580,263) tap(480,343)
+ while self.offset do wait(1) end
+ tap(480,305)
+ while self.page~='turn' or self.spin do wait(1) end
+ tap(641,184)
+ local turns=0
+ while self.page~='over' do
+  if self.thinking or self.refill then wait(1)
+  else
+   assert(self.page=='play')
+   local moves=R.ai(self.s,self.s.rack)
+   if not next(moves) then tap(885,505)
+   else
+    for z,t in pairs(moves) do
+     local x,y=159+((z-1)%15)*28,39+math.floor((z-1)/15)*28
+     local ox=198+45*(t.i-1)
+     evt(self,ox,494,true,false) wait(1)
+     for j=1,7 do evt(self,ox+(x-ox)*j/7,494+(y-494)*j/7,false,false) wait(1) end
+     evt(self,x,y,false,true) wait(2)
+     if t.blank then
+      local a=t.c:byte()-65
+      tap(339+(a%8)*40,244+math.floor(a/8)*40)
+     end
+    end
+    tap(645,505)
+    assert(not next(self.s.placed),self.message or 'move rejected')
+   end
+   turns=turns+1 assert(turns<101)
+  end
+ end
+ print('COMPLETE',turns,self.s.score,self.s.other,#self.s.bag,self.s.pass)
+ wait(100)
+ tap(278,341) assert(self.page=='turn' and #self.s.bag==84)
+ print('RESTARTED') wait(12) sys.exit(0) wait(50)
+end
+function update(self,dt)
+ run(self,dt)
+ if self.scenario==5 then
+  self.driver=self.driver or coroutine.create(pilot)
+  local ok,msg=coroutine.resume(self.driver,self)
+  if not ok then print('DRIVER_FAILED',msg) sys.exit(1) end
  end
 end

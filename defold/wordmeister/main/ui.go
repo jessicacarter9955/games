@@ -4,3 +4,8 @@ components {
  position { x: 0.0 y: 0.0 z: 0.0 }
  rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }
 }
+components { id: "button" component: "/main/button.sound" }
+components { id: "fail" component: "/main/fail.sound" }
+components { id: "match" component: "/main/match.sound" }
+components { id: "result" component: "/main/result.sound" }
+components { id: "notify" component: "/main/notify.sound" }
