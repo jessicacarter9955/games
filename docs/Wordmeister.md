@@ -181,3 +181,20 @@ La versione 2 aggiunge il gioco libero fino al risultato e al riavvio, ricerca p
 [Controllo dipendenze](https://github.com/jessicacarter9955/games/actions/runs/50613830887) e [controllo degli ingressi e pacchetti Cocos](https://github.com/jessicacarter9955/games/actions/runs/50614371381). Tutti i 175 tentativi su otto giochi hanno restituito HTTP 403. Nessun recupero di file. Un URL candidato può riferirsi anche a una risorsa inesistente. Sono stati consultati anche altri cataloghi e progetti GitHub, senza identificare ulteriori pacchetti completi corrispondenti. Prossimo input utile, un archivio completo o un percorso di distribuzione accessibile fornito dal titolare.
 
 Consegne della versione 2 — Wordmeister-Libero.mp4, Wordmeister-Confronto-v2.mp4, Wordmeister-Schermate.pdf, Wordmeister-Defold-v2.zip e Wordmeister-Verifica.zip.
+
+## 20 dicembre • Nuova verifica CDN con Chromium
+
+[Otto sessioni di caricamento](https://github.com/jessicacarter9955/games/actions/runs/50618002973) hanno letto e calcolato gli hash di 350 percorsi aggiuntivi rispetto agli ZIP, 55.214.461 byte decodificati. Solo nove URL completi erano presenti letteralmente nei testi controllati. I 175 tentativi diretti con errore 403 non rappresentano il caricamento normale. Conteggi per percorso e gioco, esclusi i trasferimenti parziali. I report contengono metadati, non file di gioco.
+
+| Gioco | Percorsi aggiuntivi |
+|---|---:|
+| Blocks And That's It |108|
+| Words of Wonders |97|
+| Word Wipe |53|
+| Word Search |46|
+| Paper.io 2 |34|
+| Spider Solitaire |8|
+| Mahjongg Solitaire |3|
+| Drop & Merge |1|
+
+Conservazione dei pacchetti e prova offline ancora aperte. I job privati non hanno eseguito alcuno step. Nessun pacchetto pubblicato.
