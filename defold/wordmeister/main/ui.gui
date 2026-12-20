@@ -1,0 +1,5 @@
+script: "/main/ui.gui_script"
+fonts { name: "default" font: "/main/face.font" }
+textures { name: "tiles" texture: "/assets/tiles.atlas" }
+material: "/builtins/materials/gui.material"
+max_nodes: 2048
