@@ -1,0 +1,70 @@
+name: Archive runtime dependency audit
+on:
+  push:
+    branches: [qa/archive-census-20261219]
+    paths: [.github/workflows/archive-runtime-deps.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        slug: [word-wipe, words-of-wonders, word-search-lyg, block-tour-kfz, spider-solitaire-fuw, drop-merge-the-numbers, paper-io-2, mahjongg-solitaire]
+    env:
+      GAME: ${{ matrix.slug }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Word games/word-wipe.zip
+            /Word games/wordofwonders.zip
+            /Word games/wordsearchlyg.zip
+            /blocks-and-that'it.zip
+            /cards/spider solitaire.zip
+            /drop-merge-numbers.zip
+            /io games/paperio.zip
+            /mahjongg.zip
+      - run: |
+          python3 - <<'PY'
+          import zipfile,pathlib,os,json,re
+          slug=os.environ['GAME']
+          file=dict(zip('word-wipe words-of-wonders word-search-lyg block-tour-kfz spider-solitaire-fuw drop-merge-the-numbers paper-io-2 mahjongg-solitaire'.split(),["Word games/word-wipe.zip","Word games/wordofwonders.zip","Word games/wordsearchlyg.zip","blocks-and-that'it.zip","cards/spider solitaire.zip","drop-merge-numbers.zip","io games/paperio.zip","mahjongg.zip"]))[slug]
+          z=zipfile.ZipFile(file)
+          assert 'www.crazygames.com/game/'+slug+'.html' in z.namelist()
+          refs=set()
+          for f in z.namelist():
+            if not f.endswith(('.html','.js','.json')):continue
+            s=z.read(f).decode('utf8','ignore').replace('\\/','/')
+            refs.update(u for u in re.findall(r'https://[\w.-]+/[\w./%-]+',s) if slug in u and '.crazygames.com/' in u)
+          pathlib.Path('input.json').write_text(json.dumps([sorted(refs),z.namelist()]))
+          PY
+          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          node <<'JS'
+          const {chromium}=require('playwright-core'),fs=require('fs'),crypto=require('crypto');
+          (async()=>{
+           const slug=process.env.GAME,[refs,files]=require('./input.json'),b=await chromium.launch({channel:'chrome',headless:true}),p=await b.newPage();
+           let tasks=[],rows=[],status=0;
+           p.on('response',r=>{
+            let u=new URL(r.url()),path=u.hostname+u.pathname;
+            if(!u.hostname.endsWith('.crazygames.com')||!path.includes(slug)||!['files.crazygames.com','games.crazygames.com',slug+'.game-files.crazygames.com'].includes(u.hostname))return;
+            let a={path,status:r.status(),literal:refs.includes('https://'+path),archived:files.includes(path),bytes:0};rows.push(a);
+            if(r.status()===200)tasks.push((async()=>{try{let data=await r.body();if(data.length&&(!data.subarray(0,100).toString().trim().startsWith('<')||path.endsWith('.html'))){a.bytes=data.length;a.sha=crypto.createHash('sha256').update(data).digest('hex')}}catch{}})())
+           });
+           try{let res=await p.goto('https://www.crazygames.com/game/'+slug,{waitUntil:'domcontentloaded',timeout:30000});status=res.status();
+           if(status===200){await p.waitForTimeout(4500);for(let label of [/^Play now$/i,/^Play$/i]){await p.getByRole('button',{name:label}).first().click({timeout:2200}).catch(()=>{})}await p.waitForTimeout(19000)}}catch{}
+           await Promise.race([Promise.allSettled(tasks),p.waitForTimeout(5000)]);
+           let missing=new Map(rows.filter(r=>r.bytes&&!r.archived).map(r=>[r.path,r]));
+           console.log('AUDIT',JSON.stringify({slug,status,refs:refs.length,requests:rows.length,missing:missing.size,bytes:[...missing.values()].reduce((s,r)=>s+r.bytes,0),example:[...missing.keys()].slice(0,2)}));
+           fs.writeFileSync('report.json',JSON.stringify({slug,status,refs,rows},null,2));await b.close()
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audit-${{ matrix.slug }}
+          path: report.json
+          retention-days: 7
