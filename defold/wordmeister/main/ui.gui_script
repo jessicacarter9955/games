@@ -1,0 +1,262 @@
+local nodes={}
+local R=require("main.rules")
+local V=vmath.vector3
+local white=vmath.vector4(1,1,1,1)
+local gold=vmath.vector4(1,1,0,1)
+local dark=vmath.vector4(.05,.12,.19,1)
+local function sprite(id,x,y,w,h,tint)
+ local n=gui.new_box_node(V(x+w/2,540-y-h/2,0),V(w,h,0))
+ nodes[#nodes+1]=n
+ if id then gui.set_texture(n,'tiles') gui.play_flipbook(n,id) end
+ if tint then gui.set_color(n,tint) end
+ return n
+end
+local function text(x,y,s,size,color,left)
+ local n=gui.new_text_node(V(x,540-y,0),tostring(s))
+ nodes[#nodes+1]=n
+ gui.set_font(n,'default')
+ if left then gui.set_pivot(n,gui.PIVOT_W) end
+ gui.set_color(n,color or white)
+ gui.set_scale(n,V(size/36,size/36,1))
+end
+local function tile(c,x,y,style)
+ return sprite((style or 'rack')..(c=='?' and 0 or c:byte()-64),x,y,28,28)
+end
+local function btn(x,y,id) sprite('bt_'..id,x-51,y-21,103,42) end
+local function inside(x,y,u,v,a,b) return math.abs(x-u)<=a and math.abs(y-v)<=b end
+local function grid(x,y)
+ return R.cell(math.floor((x-145)/28)+1,math.floor((y-25)/28)+1)
+end
+local function draw(self)
+ for _,node in ipairs(nodes) do gui.delete_node(node) end nodes={}
+ local s=self.s
+ sprite('bg',0,0,960,540)
+ sprite('audio'..self.audio,906,18,36,36)
+ local title=self.page=='title' or self.page=='choose'
+ if title then
+  sprite('main_title',0,0,960,330)
+  btn(480,385,'play')
+ else
+  sprite('bt_pause',18,18,36,36)
+  sprite(nil,140,20,430,430,vmath.vector4(0,0,0,.49))
+  for y=1,15 do for x=1,15 do
+   local k=R.cell(x,y)
+   local xx,yy=145+(x-1)*28,25+(y-1)*28
+   sprite(R.premium(x,y),xx,yy,29,29)
+   local p=s.board[k] or s.placed[k]
+   if p then tile(p.c,xx,yy,p.owner) end
+  end end
+  for i=0,1 do
+   local y=30+70*i
+   local act=(i==1)==(self.thinking~=nil)
+   if act then sprite('arrow',624,y+16,16,27) sprite('active',644,y-1,222,62)
+   else sprite('user',645,y,220,60) end
+   sprite('small'..(i==0 and self.avatar or 3),653,y+8,44,44)
+   text(705,y+29,i==0 and 'You' or 'Tony',18,white,true)
+   text(830,y+18,'Score',18) text(830,y+43,i==0 and s.score or s.other,18)
+  end
+  sprite('log',600,200,330,250)
+  text(765,218,'Game Panel',20,gold)
+  sprite(nil,600,237,330,2,vmath.vector4(1,1,0,.52))
+  local y=261
+  for i=math.max(1,#s.log-5),#s.log do
+   text(610,y,'- '..s.log[i],14,i%2==0 and gold or white,true) y=y+26
+  end
+  if self.thinking then text(610,y,'- Tony is thinking . . .',14,gold,true) end
+  if self.message then text(610,422,self.message,14,gold,true) end
+  sprite('tilesbag',45,295,50,71,vmath.vector4(.05,.12,.23,1))
+  text(70,339,#s.bag,22) text(70,380,'Tiles Bag',16)
+  btn(71,435,(self.swap or next(s.placed)) and 'reset' or 'tutorial')
+  btn(71,505,'shuffle') btn(645,505,'play') btn(765,505,'swap') btn(885,505,'skip')
+  for i=1,8 do if s.rack[i] and not self.used[i] then
+   tile(s.rack[i],184+45*(i-1),self.swap and self.swap[i] and 460 or 480)
+  end end
+  if self.held then self.drag=tile(s.rack[self.held],self.x-14,self.y-14) end
+ end
+ local p=self.page
+ if p=='play' or p=='title' then return end
+ sprite(nil,0,0,960,540,vmath.vector4(0,0,0,p=='intro' and .5 or .6))
+ if p=='intro' or p=='pause' then
+  sprite('prompt',328,168,304,204)
+  btn(480,240,p=='intro' and 'tutorial' or 'continue')
+  btn(480,305,p=='intro' and 'play' or 'home')
+  return
+ end
+ sprite('frame',291,158,378,224)
+ sprite('fill',296,206,368,171)
+ sprite('titlebar',296,163,368,43)
+ sprite('close0',629,172,25,25)
+ local headings={choose='Select Your Character',turn='Selecting First Turn',help='Tutorial',over='Game Over',blank='Swap Blank Tile'}
+ text(306,184,headings[p] or '',20,white,true)
+ if p=='choose' then
+  sprite('large'..self.avatar,443,227,75,75)
+  local arrow=sprite('step0',324,247,32,32) gui.set_rotation(arrow,vmath.quat_rotation_z(math.pi))
+  sprite('step0',564,247,32,32) btn(480,343,'select')
+ elseif p=='turn' then
+  text(480,231,'Randomly draw a tile for each player:',17,dark)
+  text(419,262,'Yours',20,dark) text(541,262,"Tony's",20,dark)
+  tile(self.first,405,288) tile(self.second,527,288)
+  text(480,347,self.first<self.second and 'You win the first turn!' or 'Tony wins the first turn!',22,dark)
+ elseif p=='help' then
+  text(480,233,'Drag tiles to spell a word across or down.',16,dark)
+  text(480,263,'Start on the star. Connect to existing tiles.',16,dark)
+  text(480,293,'Tap Play to confirm. Reset returns tiles.',16,dark)
+  btn(480,343,'continue')
+ elseif p=='over' then
+  text(480,254,'You  '..s.score..'     Tony  '..s.other,22,dark) btn(480,343,'replay')
+ elseif p=='blank' then
+  for i=1,26 do tile(string.char(64+i),313+((i-1)%10)*34,222+math.floor((i-1)/10)*46) end
+ end
+end
+local function reset(self) self.s.placed={} self.used={} self.held=nil self.swap=nil self.message=nil end
+local function think(self)
+ self.thinking=0
+ self.bot=coroutine.create(function() return R.ai(self.s) end)
+end
+local function release(self,x,y)
+ local s=self.s local i=self.held self.held=nil
+ local k=grid(x,y)
+ if k>0 and not s.placed[k] and not s.board[k] then
+  s.placed[k]={c=s.rack[i],i=i}
+  if s.rack[i]=='?' then self.page='blank' self.blank=k end
+ else self.used[i]=nil end
+ draw(self)
+end
+local function press(self,x,y)
+ local p,s=self.page,self.s
+ local function hit(u,v,a,b) return inside(x,y,u,v,a or 51,b or 21) end
+ if p=='title' and hit(480,385) then self.page='choose'
+ elseif p=='choose' then
+  if hit(641,184,18,18) then self.page='title'
+  elseif hit(340,263) then self.avatar=(self.avatar+7)%8
+  elseif hit(580,263) then self.avatar=(self.avatar+1)%8
+  elseif hit(480,343) then self.page='intro' end
+ elseif p=='intro' then
+  if hit(480,305) then self.page='turn' elseif hit(480,240) then self.back=p self.page='help' end
+ elseif p=='turn' then
+  if hit(641,184,18,18) then self.page='play' if self.first>self.second then think(self) end end
+ elseif p=='pause' then
+  if hit(480,240) then self.page='play' elseif hit(480,305) then self.page='title' self.s=R.new(false) reset(self) self.thinking=nil end
+ elseif p=='help' then if hit(480,343) or hit(641,184) then self.page=self.back end
+ elseif p=='blank' then
+  local i=math.floor((y-216)/46)*10+math.floor((x-310)/34)+1
+  if hit(641,184,20,20) then reset(self) self.page='play'
+  elseif i>=1 and i<=26 then s.placed[self.blank].c=string.char(64+i) s.placed[self.blank].blank=true self.page='play' end
+ elseif p=='over' then self.page='title' self.s=R.new(false) reset(self)
+ elseif hit(924,36,20,20) then self.audio=1-self.audio
+ elseif p=='play' then
+  if hit(36,36,20,20) then self.page='pause'
+  elseif not self.thinking then
+   local k=grid(x,y)
+   if hit(71,435) then if next(s.placed) or self.swap then reset(self) else self.back=p self.page='help' end
+   elseif hit(71,505) then
+    reset(self)
+    for i=8,2,-1 do local j=math.random(i) s.rack[i],s.rack[j]=s.rack[j],s.rack[i] end
+   elseif hit(645,505) then
+    local ok,w=R.commit(s,s.placed,false)
+    if ok then reset(self) think(self) print('MOVE',w,s.score,#s.bag) else self.message=w end
+   elseif hit(765,505) then
+    if not self.swap then reset(self) self.swap={} self.message='Choose tiles and tap Swap again'
+    else
+     local exchanged=false
+     for i in pairs(self.swap) do if #s.bag>0 then
+      table.insert(s.bag,1,s.rack[i]) s.rack[i]=table.remove(s.bag) exchanged=true end end
+     reset(self) if exchanged then think(self) end
+    end
+   elseif hit(885,505) then reset(self) s.pass=s.pass+1 think(self)
+   else
+    local i=math.floor((x-176)/45)+1
+    if y>450 and y<516 and i>=1 and i<=8 and s.rack[i] and not self.used[i] then
+     if self.swap then self.swap[i]=not self.swap[i] or nil else self.held=i self.used[i]=true end
+    elseif s.placed[k] then self.held=s.placed[k].i s.placed[k]=nil end
+    self.x=x self.y=y
+   end
+  end
+ end
+ draw(self)
+end
+function on_input(self,id,a)
+ if not a.x then return end
+ local x,y=a.x,540-a.y
+ if a.pressed then press(self,x,y)
+ elseif self.held then
+  if a.released then release(self,x,y)
+  else gui.set_position(self.drag,V(x,540-y,0)) end
+ end
+ return true
+end
+function init(self)
+ msg.post('.','acquire_input_focus')
+ self.qa=sys.get_config_int('qa.scenario',0)==1
+ math.randomseed(self.qa and 7 or os.time())
+ self.page='title' self.avatar=0 self.audio=1 self.s=R.new(self.qa) reset(self)
+ self.first,self.second='Q','T'
+ if not self.qa then
+  repeat self.first=string.char(math.random(65,90)) self.second=string.char(math.random(65,90)) until self.first~=self.second
+ end
+ draw(self)
+end
+local function finish(self,m)
+ local s=self.s
+ local ok,w=R.commit(s,m,true)
+ if not ok then s.pass=s.pass+1 s.log[#s.log+1]='Tony skipped' end
+ self.thinking=nil self.bot=nil
+ print('OPPONENT',w,s.other,#s.bag)
+ if s.pass>=4 or not next(s.rack) or not next(s.bot) then self.page='over' end
+ draw(self)
+end
+function update(self,dt)
+ if self.thinking and not self.qa and self.page=='play' then
+  self.thinking=self.thinking+dt
+  if self.thinking>1 then
+   local ok,m=coroutine.resume(self.bot)
+   if not ok then print(m) finish(self,{}) elseif coroutine.status(self.bot)=='dead' then finish(self,m) end
+  end
+ end
+end
+local input=on_input
+local tick=update
+local function evt(self,x,y,p,r)
+ input(self,hash('press'),{x=x,y=540-y,pressed=p,released=r})
+end
+local keys={{65,480,382},{102,580,263},{154,480,343},{228,480,304},{322,642,184},{672,645,503},{1040,36,36},{1080,480,240},{1120,71,435},{1160,480,343},{1200,765,505},{1210,198,494},{1230,71,435}}
+local picks={{371,6},{431,7},{492,3},{552,2},{612,5}}
+local function process(self,n)
+ for _,key in ipairs(keys) do if n==key[1] then evt(self,key[2],key[3],true,false) evt(self,key[2],key[3],false,true) end end
+ for i,j in ipairs(picks) do
+  local t=n-j[1]
+  local x=198+45*(j[2]-1)
+  local endx=299+(i-1)*28
+  if t==0 then evt(self,x,494,true,false)
+  elseif t>=1 and t<28 then local k=(1-math.cos(math.pi*math.min(1,math.max(0,(t-3)/22))))/2
+   evt(self,x+(endx-x)*k,494-259*k,false,false)
+  elseif t==28 then evt(self,endx,235,false,true) end
+ end
+ if n==764 then
+  assert(self.thinking and self.s.score==10)
+  local m={}
+  for y,i in pairs({[5]=1,[6]=2,[7]=3,[9]=4,[10]=5}) do m[R.cell(6,y)]={c=self.s.bot[i],i=i} end
+  finish(self,m)
+  assert(self.s.other==8)
+ end
+end
+local prev=-1
+local age=0
+function update(self,dt)
+ tick(self,dt)
+ if not self.qa then return end
+ if prev<0 then local f=io.open("armed","w") f:write("ok") f:close() prev=0 end
+ local f=io.open("frame","r")
+ if not f then return end
+ local n=tonumber(f:read("*l")) f:close()
+ if not n then return end
+ if n>=1300 then sys.exit(0) return end
+ if n>prev then
+  for i=prev+1,n do process(self,i) end
+  prev=n age=0
+ end
+ age=age+1
+ if age==3 then
+  local o=io.open("seen","w") o:write(n) o:close()
+ end
+end
