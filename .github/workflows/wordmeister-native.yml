@@ -1,0 +1,46 @@
+name: Wordmeister native verification
+on:
+  push:
+    branches: ['qa/archive-census-20261219']
+    paths: ['defold/wordmeister/**', '.github/workflows/wordmeister-native.yml', 'Word games/wordmeister.zip']
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [x86_64-linux, wasm-web]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /defold/wordmeister/
+            /Word games/wordmeister.zip
+      - run: |
+          echo "13eb50f90013d41e8fc11cbcdd17924cf3852c3aecb54e872a4fb94cb1b0a2d8  Word games/wordmeister.zip" | sha256sum -c -
+          curl -fsSL --retry 3 https://github.com/defold/defold/releases/download/1.14.2/bob.jar -o "$RUNNER_TEMP/bob.jar"
+          echo "360254ced485cd1ed35c56143acefc3954ee3753745e110699643c9fc9cdf7c9  $RUNNER_TEMP/bob.jar" | sha256sum -c -
+          pip install pillow==11.3.0
+          cd defold/wordmeister
+          python prepare.py "../../Word games/wordmeister.zip"
+          "$JAVA_HOME_25_X64/bin/java" -jar "$RUNNER_TEMP/bob.jar" --platform ${{ matrix.target }} --variant debug --archive --bundle-output ./out build bundle
+          find out -type f -printf '%f %s\n'
+      - if: matrix.target == 'wasm-web'
+        working-directory: defold/wordmeister
+        run: |
+          python -c "import pathlib; p=pathlib.Path('out'); assert list(p.rglob('*.html')) and any(x.read_bytes()[:4]==b'\0asm' for x in p.rglob('*.wasm'))"
+      - if: matrix.target == 'x86_64-linux'
+        working-directory: defold/wordmeister
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth libopenal1 libgl1-mesa-dri libglu1-mesa libglfw3 libxrandr2 libxi6 libxinerama1 libxcursor1 libxxf86vm1 libvulkan1
+          xvfb-run -a -s '-screen 0 1200x800x24' python test.py || { tail -60 engine.log; exit 1; }
+          grep -E 'MOVE[[:space:]]+TEARS[[:space:]]+10' engine.log
+          grep -E 'OPPONENT[[:space:]]+ALATES[[:space:]]+8' engine.log
+          test "$(ls frames/*.png | wc -l)" = 19
+          ! grep -q 'ERROR:SCRIPT' engine.log
