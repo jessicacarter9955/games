@@ -1,0 +1,79 @@
+name: Sudoku saved session
+on:
+  push:
+    branches: [research/top100-offline-20261220]
+    paths: [.github/workflows/sudoku-resume.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: research/offline-50
+          persist-credentials: false
+      - run: |
+          cd "$RUNNER_TEMP"
+          npm install --no-audit --ignore-scripts playwright-core@1.56.1
+          cp "$GITHUB_WORKSPACE/research/offline-50/urls.json" .
+          cat > run.cjs <<'JS'
+          const {chromium}=require('playwright-core'), urls=require('./urls.json'),fs=require('fs');
+          (async()=>{
+            const b=await chromium.launch({channel:'chrome',chromiumSandbox:true}),q=[28],out=process.env.GITHUB_WORKSPACE+'/proof/';
+            fs.mkdirSync(out);
+            async function run(){
+              while(q.length){
+                const i=q.shift(),u=urls[i],c=await b.newContext({viewport:{width:1050,height:750},acceptDownloads:false}),p=await c.newPage();
+                p.setDefaultTimeout(2000);
+                const r={i},wait=n=>p.waitForTimeout(n),snap=async k=>p.screenshot({path:out+i+'-'+k+'.jpg',quality:75,timeout:4000}).catch(()=>{});
+                async function consent(){
+                  for(const f of p.frames().slice(0,6)){
+                    for(const re of [/^(reject all|reject|deny all|rifiuta tutti|rifiuta|decline all)$/i,/^(cookie preferences|manage options)$/i,/^(reject all|reject|deny all|rifiuta tutti|rifiuta|decline all|save preferences|save settings|confirm choices)$/i]){
+                      const el=f.getByText(re).first();if(await el.isVisible().catch(()=>false)){await el.click({timeout:800}).catch(()=>{});await wait(300)}
+                    }
+                  }
+                }
+                async function play(k){
+                  await consent();await snap(k+'0');
+                  if(i===28){
+                    const rect=await p.locator('canvas').evaluateAll(cs=>cs.map(c=>c.getBoundingClientRect()).filter(r=>r.width>350&&Math.abs(r.width-r.height)<20).sort((a,b)=>b.width-a.width)[0]);
+                    r[k+'grid']=!!rect;
+                    for(const [x,y] of (k==='web'?[[2,0],[1,1]]:[[1,0],[4,0],[6,0],[7,0]])){
+                      const X=rect?.x??20,Y=rect?.y??125,W=rect?.width??500;
+                      await p.mouse.click(X+W*(x+.5)/9,Y+W*(y+.5)/9);
+                      await p.keyboard.press(k==='web'?'1':'2');await wait(500);await snap(k+'input'+x)
+                    }
+                  }else if(i===99){
+                    await p.mouse.click(340,294);await wait(700);await p.mouse.click(340,211)
+                  }else if(i===27){
+                    const play=p.getByText('Play',{exact:true}).first();if(await play.isVisible())await play.click({timeout:1200}).catch(()=>{});
+                    await p.keyboard.press('Escape');await p.keyboard.type('CRANE')
+                  }else{
+                    const start=p.getByRole('button',{name:/^(play|play now|start game|gioca|jugar|play as guest|gioca ora|play game|play free)$/i}).first();
+                    if(await start.isVisible())await start.click({timeout:1200}).catch(()=>{});
+                  }
+                  await wait(1200);await snap(k+'1');
+                }
+                try{
+                  r.http=(await p.goto(u,{waitUntil:'commit',timeout:16000}))?.status();await wait(9500);
+                  if([28,99,27,19,43,81].includes(i))await play('web').catch(()=>{});
+                  await p.goto('about:blank',{waitUntil:'commit',timeout:9000}).catch(()=>{});
+                  await c.setOffline(true);
+                  r.off=false;
+                  const res=await p.goto(u,{waitUntil:'domcontentloaded',timeout:9000});r.off=!!res?.ok();
+                  await wait(7000);await play('off')
+                }catch(e){r.err=e.message.split('\n')[0].split(' at https')[0].slice(0,80)}
+                console.log('FOLLOW '+JSON.stringify(r));await c.close()
+              }
+            }
+            await Promise.all(Array.from({length:5},run));await b.close()
+          })()
+          JS
+          node run.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gameplay-evidence
+          path: proof/
+          retention-days: 3
