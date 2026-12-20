@@ -28,18 +28,29 @@ jobs:
                 const c=await b.newContext({acceptDownloads:false}),p=await c.newPage();
                 p.setDefaultTimeout(3500);
                 try{
-                  r.http=(await p.goto(u,{waitUntil:'commit',timeout:18000}))?.status;
-                  await p.waitForTimeout(5000);
+                  r.http=(await p.goto(u,{waitUntil:'commit',timeout:18000}))?.status();
+                  await p.waitForTimeout(6500);
                   if(r.http===200){
                     const btn=p.getByRole('button',{name:/^(play|play now|start game|gioca|jugar|play as guest|gioca ora|play game|play free)$/i}).first();
                     if(await btn.isVisible()){await btn.click({timeout:2600});r.click=true;await p.waitForTimeout(4000)}
+                    r.frames=p.frames().length;
+                    r.board=await p.locator('.game-cell:visible').count();
+                    r.login=await p.getByText(/^(log in|sign in|accedi)$/i).count()>0;
                     const count=async()=> (await Promise.all(p.frames().map(f=>f.locator('canvas:visible').count().catch(()=>0)))).reduce((x,y)=>x+y,0);
                     r.canvas=await count();
                     if(ids.includes('28')){
+                      const pref=p.getByText('Cookie Preferences',{exact:true}).first();
+                      if(await pref.isVisible()){await pref.click();await p.waitForTimeout(600)}
                       const reject=p.getByText(/^(reject all|rifiuta tutti)$/i).first();
                       if(await reject.isVisible())await reject.click();
+                      await p.waitForTimeout(500);
                       const cell=p.locator('.game-cell:not(.game-cell--filled)').filter({hasText:/^$/}).first();
                       if(await cell.isVisible()){await cell.click();await p.keyboard.press('1');r.move=(await cell.innerText()).trim()==='1'}
+                    }
+                    if(ids.includes('99')&&r.canvas){
+                      const reject=p.getByText('Reject',{exact:true}).first();if(await reject.isVisible())await reject.click();
+                      const v=p.locator('canvas:visible').first();const box=await v.boundingBox();
+                      if(box){await v.click({position:{x:box.width*.08,y:box.height*.25}});r.canvasInput=true}
                     }
                     await c.setOffline(true);
                     await p.goto('about:blank');
