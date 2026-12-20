@@ -1,0 +1,64 @@
+name: Restore referenced game dependencies
+on:
+  push:
+    branches: [qa/archive-census-20261219]
+    paths: ['.github/workflows/game-dependencies.yml']
+permissions:
+  contents: read
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [words, blocks, spider, merge]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Word games/wordofwonders.zip
+            /blocks-and-that'it.zip
+            /cards/spider solitaire.zip
+            /drop-merge-numbers.zip
+      - run: |
+          mkdir -p output
+          python3 - <<'PY'
+          import zipfile,pathlib,re,json,urllib.request,urllib.parse,concurrent.futures,hashlib
+          src="${{ matrix.source }}"
+          file,slug={'words':('Word games/wordofwonders.zip','words-of-wonders'),'blocks':("blocks-and-that'it.zip",'block-tour-kfz'),'spider':('cards/spider solitaire.zip','spider-solitaire-fuw'),'merge':('drop-merge-numbers.zip','drop-merge-the-numbers')}[src]
+          z=zipfile.ZipFile(file)
+          host=slug+'.game-files.crazygames.com'
+          urls=set()
+          for f in z.namelist():
+            if not f.endswith(('.html','.js','.json')):continue
+            s=z.read(f).decode('utf8','ignore').replace('\\/','/')
+            if f.endswith('/119/game.js'):
+              for key in re.findall(r'"((?:\./)?[a-zA-Z0-9_/-]+\.(?:png|webp|jpg|json|ogg|mp3|ttf))"',s):
+                key=key.removeprefix('./')
+                if key.startswith('/') or key=='file.json':continue
+                urls.add("https://"+f.rsplit('/',1)[0]+'/'+('' if key.startswith('assets/') else 'assets/')+key)
+            for url in re.findall(r'https://[a-zA-Z0-9.-]+/[a-zA-Z0-9_./%-]+\.(?:wasm|data|bundle|br|json|png|js|gz|bin)\b',s):
+              u=urllib.parse.urlsplit(url)
+              if u.hostname in (host,'files.crazygames.com') and slug in url and u.netloc+u.path not in z.NameToInfo:urls.add(url)
+          class Direct(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self,*a):return None
+          def fetch(url):
+            try:
+              with urllib.request.build_opener(Direct()).open(url,timeout=12) as res:
+                data=res.read(33554433)
+                if len(data)>33554432 or not data or data.lstrip().startswith(b'<') or (url.endswith('.png') and not data.startswith(b'\x89PNG')):return url,'invalid'
+                if url.endswith('.json'):json.loads(data)
+                return url,len(data),hashlib.sha256(data).hexdigest()
+            except Exception as e:return url,str(e)[:90]
+          with concurrent.futures.ThreadPoolExecutor(4) as pool:r=list(pool.map(fetch,sorted(urls)[:350]))
+          print(len(urls),len(r),sum(len(i)==3 for i in r),r[:3])
+          pathlib.Path('output/report.json').write_text(json.dumps(r))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dependency-${{ matrix.source }}
+          path: output/
+          retention-days: 7
