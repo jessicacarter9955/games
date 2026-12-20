@@ -43,6 +43,18 @@ jobs:
           P=pathlib.Path
           game=os.environ['GAME']
           clips=[p for p in P('reference').rglob('*') if p.suffix.lower() in ('.mp4','.webm')]
+          if not clips and game=='wordmeister':
+              root=P('reference')
+              s=json.loads((root/'stamps.json').read_text())
+              assert len(s)>1 and all(a<=b for a,b in zip(s,s[1:]))
+              movie=P('wordmeister.mp4')
+              with subprocess.Popen([os.environ['FF'],'-v','error','-f','image2pipe','-framerate','30','-vcodec','mjpeg','-i','-','-vcodec','libx264','-preset','veryfast','-crf','16','-pix_fmt','yuv420p',movie],stdin=subprocess.PIPE) as p:
+                  i=0
+                  for k in range(round(30*(s[-1]-s[0]+1.2))):
+                      while i+1<len(s) and s[i+1]-s[0]<=k/30:i+=1
+                      p.stdin.write((root/'frames'/f'{i}.jpg').read_bytes())
+              assert p.returncode==0
+              clips=[movie]
           assert clips, 'No original video in selected artifact'
           src=max(clips,key=lambda p:p.stat().st_size)
           def decode(p):
