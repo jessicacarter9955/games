@@ -58,6 +58,7 @@ jobs:
            const cache=new Map();let tasks=[],rows=[],status=0;
            p.on('response',r=>{
             let u=new URL(r.url()),path=u.hostname+u.pathname;
+            if(u.hostname==='sdk.crazygames.com'&&u.pathname.endsWith('.js')&&r.status()===200){tasks.push(r.body().then(body=>cache.set(path,{body,contentType:'application/javascript'})).catch(()=>{}));return}
             if(!u.hostname.endsWith('.crazygames.com')||!path.includes(slug)||!['files.crazygames.com','games.crazygames.com',slug+'.game-files.crazygames.com'].includes(u.hostname))return;
             let a={path,status:r.status(),literal:refs.includes('https://'+path),archived:files.includes(path),bytes:0};rows.push(a);
             if(r.status()===200)tasks.push((async()=>{try{let data=await r.body();if(data.length&&(!data.subarray(0,100).toString().trim().startsWith('<')||path.endsWith('.html'))){cache.set(path,{body:data,contentType:r.headers()['content-type']||'application/octet-stream'});a.bytes=data.length;a.sha=crypto.createHash('sha256').update(data).digest('hex')}}catch{}})())
@@ -72,6 +73,7 @@ jobs:
            let served=0,local=0;
            await ctx.route('**/*',async route=>{
             const u=new URL(route.request().url()),k=u.hostname+u.pathname,src='source/'+k;
+            if(cache.has(k)){served++;return route.fulfill({...cache.get(k),headers:{'Access-Control-Allow-Origin':'*'}})}
             if(!k.includes('..')&&fs.existsSync(src)&&fs.statSync(src).isFile()){local++;return route.fulfill({path:src,headers:{'Access-Control-Allow-Origin':'*'}})}
             if(cache.has(k)){served++;return route.fulfill({...cache.get(k),headers:{'Access-Control-Allow-Origin':'*'}})}
             miss.add(k);return route.abort()
@@ -81,7 +83,7 @@ jobs:
            let canvas=[],changed=false;
            if(start)try{
             await off.goto('https://'+start,{waitUntil:'domcontentloaded',timeout:15000});
-            await off.waitForTimeout(10000);
+            await off.waitForTimeout(16000);
             canvas=await off.locator('canvas').evaluateAll(cs=>cs.map(c=>[c.width,c.height]));
             const before=await off.screenshot({timeout:4000});
             await off.mouse.click(640,360);await off.waitForTimeout(2200);
