@@ -1,0 +1,47 @@
+name: Original ZIP hash census
+on:
+  push:
+    branches: [qa/archive-census-20261219]
+    paths: [.github/workflows/zip-hash-census.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        slug: [word-wipe, words-of-wonders, word-search-lyg, block-tour-kfz, spider-solitaire-fuw, drop-merge-the-numbers, paper-io-2, mahjongg-solitaire]
+    env:
+      GAME: ${{ matrix.slug }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Word games/word-wipe.zip
+            /Word games/wordofwonders.zip
+            /Word games/wordsearchlyg.zip
+            /blocks-and-that'it.zip
+            /cards/spider solitaire.zip
+            /drop-merge-numbers.zip
+            /io games/paperio.zip
+            /mahjongg.zip
+      - run: |
+          python3 - <<'PY'
+          import zipfile,pathlib,os,json,re
+          slug=os.environ['GAME']
+          file=dict(zip('word-wipe words-of-wonders word-search-lyg block-tour-kfz spider-solitaire-fuw drop-merge-the-numbers paper-io-2 mahjongg-solitaire'.split(),["Word games/word-wipe.zip","Word games/wordofwonders.zip","Word games/wordsearchlyg.zip","blocks-and-that'it.zip","cards/spider solitaire.zip","drop-merge-numbers.zip","io games/paperio.zip","mahjongg.zip"]))[slug]
+          z=zipfile.ZipFile(file)
+          assert 'www.crazygames.com/game/'+slug+'.html' in z.namelist()
+          import hashlib
+          hashes=[hashlib.sha256(z.read(p)).hexdigest() for p in z.namelist() if not p.endswith('/')]
+          pathlib.Path('hashes.json').write_text(json.dumps(hashes))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hashes-${{ matrix.slug }}
+          path: hashes.json
+          retention-days: 1
