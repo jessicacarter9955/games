@@ -23,7 +23,7 @@ end
 function M.fill(s,r)
  for i=1,8 do if not r[i] and #s.bag>0 then r[i]=table.remove(s.bag) end end
 end
-function M.new(qa)
+function M.new(qa,scenario)
  if #short==0 then
   for w in assert(sys.load_resource('/dict/en.txt')):gmatch('%u+') do dict[w]=true if #w<=7 then short[#short+1]=w end end
  end
@@ -32,7 +32,7 @@ function M.new(qa)
  for i=#s.bag,2,-1 do local j=math.random(i) s.bag[i],s.bag[j]=s.bag[j],s.bag[i] end
  if qa then
   for i=1,8 do s.rack[i]=take(s.bag,('NRARSTEJ'):sub(i,i)) s.bot[i]=take(s.bag,('ALAESXIQ'):sub(i,i)) end
-  for c in ('U?ZLD'):gmatch('.') do local tmp=take(s.bag,c) s.bag[#s.bag+1]=tmp end
+  for c in (scenario==2 and 'LDUZ?' or 'U?ZLD'):gmatch('.') do local tmp=take(s.bag,c) s.bag[#s.bag+1]=tmp end
  else M.fill(s,s.rack) M.fill(s,s.bot) end
  return s
 end
