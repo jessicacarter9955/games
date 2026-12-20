@@ -1,0 +1,40 @@
+name: Full ZIP inventory
+on:
+  push:
+    branches: [qa/archive-census-20261219]
+    paths: [.github/workflows/full-zip-inventory.yml]
+permissions:
+  contents: read
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - run: |
+          python3 - <<'PY'
+          import zipfile,pathlib,json,hashlib,concurrent.futures,subprocess
+          def scan(p):
+              row=dict(path=str(p),size=p.stat().st_size)
+              try:
+                  with p.open('rb') as f:row['sha256']=hashlib.file_digest(f,'sha256').hexdigest()
+                  with zipfile.ZipFile(p) as z:
+                      files=[n for n in z.namelist() if not n.endswith('/')]
+                      row['count']=len(files)
+                      row['hosts']=sorted(set(n.split('/')[0] for n in files if '.game-files.crazygames.com/' in n))
+                      row['entries']=[n for n in files if n.lower().endswith('.html') and ('.game-files.crazygames.com/' in n or n.lower()=='index.html') and 'gameframe/' not in n][:8]
+              except Exception as e:row['error']=type(e).__name__
+              return row
+          paths=sorted(p for p in pathlib.Path('.').rglob('*') if p.is_file() and not p.is_symlink() and p.suffix.lower()=='.zip')
+          with concurrent.futures.ThreadPoolExecutor(4) as pool:rows=list(pool.map(scan,paths))
+          print('ARCHIVES',len(rows))
+          pathlib.Path('zip-inventory.json').write_text(json.dumps(dict(commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),archives=rows),indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inventory-all
+          path: zip-inventory.json
+          retention-days: 7
