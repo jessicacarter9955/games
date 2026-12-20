@@ -37,7 +37,7 @@ jobs:
               assert s.count(a)==1,(a,s.count(a))
               s=s.replace(a,b)
           sub('d = this.nGame.tilesLeft0[b][d % 10];','''d = this.nGame.tilesLeft0[b][d % 10];
-          const seq = "NRARSTEJALAESXIQDLZ?U";
+          const seq = "?RARSTEJALAESXIQDLZ?U";
           const at = 100-this.nGame.tilesLeft.length;
           if(at>=0 && at<seq.length) d=seq[at]=="?"?0:seq.charCodeAt(at)-64;''')
           sub('for (b = Math.floor(8 * Math.random()); b == ig.game.playerAvatar;', 'for (b = 3; b == ig.game.playerAvatar;')
@@ -63,11 +63,11 @@ jobs:
           await page.goto('http://127.0.0.1:8153/');
           await page.waitForFunction(()=>window.ig?.game?.entities?.some(e=>e.size.x==103&&e.pos.y>350));
           await wait(800);await snap('title');await click(480,382,400);
-          for(let i=0;i<8;i++){await snap('avatar'+i);await click(580,263,210)}
+          
           await click(580,263,400);await click(480,343,750);await snap('intro');await click(480,304,1600);await snap('turn');await click(642,184,650);await snap('play');
           for(let [x,y,n] of [[36,36,'pause'],[480,248,'resume'],[70,333,'bag'],[642,90,'closebag'],[765,505,'swap'],[338,242,'selected'],[641,128,'cancel'],[71,435,'help0']]){await click(x,y,400);await snap(n)}
-          for(let i=1;i<=8;i++){let p=await page.evaluate(i=>{let e=ig.game.entities.find(e=>e.panel&&e.lines);let b=i===8?e?.closeBt:e?.nextBt;return b?[b.pos.x+b.size.x/2,b.pos.y+b.size.y/2]:null},i);if(!p)break;await click(...p,450);await snap('help'+i)}
-          await click(885,504,4500);await snap('skip');
+          for(let i=1;i<=8;i++){let p=await page.evaluate(i=>{let e=ig.game.entities.find(e=>e.panel&&e.lines&&e.closeBt);let b=i===8?e?.closeBt:e?.nextBt;return b?[b.pos.x+b.size.x/2,b.pos.y+b.size.y/2]:null},i);if(!p)break;await click(...p,450);await snap('help'+i)}
+          await page.mouse.move(198,494);await page.mouse.down();await wait(250);await page.mouse.move(355,235,{steps:20});await wait(220);await page.mouse.up();await snap('blank');await click(339,244,300);await snap('assigned');await click(70,505,380);await snap('reset');
           await page.evaluate(()=>{let g=ig.game.entities.find(e=>e.lettersAI);g.skipNo=3});await click(885,504,1800);await snap('end');
           break;}
           await browser.close()})().catch(e=>{console.error(e);process.exit(1)})
