@@ -66,10 +66,14 @@ local function draw(self)
   if self.message then text(610,422,self.message,14,gold,true) end
   sprite('tilesbag',45,295,50,71,vmath.vector4(.05,.12,.23,1))
   text(70,339,#s.bag,22) text(70,380,'Tiles Bag',16)
-  btn(71,435,(self.swap or next(s.placed)) and 'reset' or 'tutorial')
-  btn(71,505,'shuffle') btn(645,505,'play') btn(765,505,'swap') btn(885,505,'skip')
+  btn(71,435,'tutorial')
+  btn(71,505,(self.swap or next(s.placed)) and 'reset' or 'shuffle') btn(645,505,'play') btn(765,505,'swap') btn(885,505,'skip')
   for i=1,8 do if s.rack[i] and not self.used[i] then
-   tile(s.rack[i],184+45*(i-1),self.swap and self.swap[i] and 460 or 480)
+   local node=tile(s.rack[i],184+45*(i-1),self.swap and self.swap[i] and 460 or 480)
+   if self.refill then
+    local k=math.max(0,math.min(1,(self.refill-(i-1)*.05)*10))
+    gui.set_scale(node,V(k,k,1))
+   end
   end end
   if self.held then self.drag=tile(s.rack[self.held],self.x-14,self.y-14) end
  end
@@ -150,13 +154,14 @@ local function press(self,x,y)
   if hit(36,36,20,20) then self.page='pause'
   elseif not self.thinking then
    local k=grid(x,y)
-   if hit(71,435) then if next(s.placed) or self.swap then reset(self) else self.back=p self.page='help' end
+   if hit(71,435) then self.back=p self.page='help'
+   elseif hit(71,505) and (next(s.placed) or self.swap) then reset(self)
    elseif hit(71,505) then
     reset(self)
     for i=8,2,-1 do local j=math.random(i) s.rack[i],s.rack[j]=s.rack[j],s.rack[i] end
    elseif hit(645,505) then
     local ok,w=R.commit(s,s.placed,false)
-    if ok then reset(self) think(self) print('MOVE',w,s.score,#s.bag) else self.message=w end
+    if ok then reset(self) self.refill=0 think(self) print('MOVE',w,s.score,#s.bag) else self.message=w end
    elseif hit(765,505) then
     if not self.swap then reset(self) self.swap={} self.message='Choose tiles and tap Swap again'
     else
@@ -189,9 +194,9 @@ function on_input(self,id,a)
 end
 function init(self)
  msg.post('.','acquire_input_focus')
- self.qa=sys.get_config_int('qa.scenario',0)==1
+ self.scenario=sys.get_config_int('qa.scenario',0) self.qa=self.scenario>0
  math.randomseed(self.qa and 7 or os.time())
- self.page='title' self.avatar=0 self.audio=1 self.s=R.new(self.qa) reset(self)
+ self.page='title' self.avatar=0 self.audio=1 self.s=R.new(self.qa,self.scenario) reset(self)
  self.first,self.second='Q','T'
  if not self.qa then
   repeat self.first=string.char(math.random(65,90)) self.second=string.char(math.random(65,90)) until self.first~=self.second
@@ -222,7 +227,14 @@ local function transition(self,dt)
  end
 end
 function update(self,dt)
- if not self.qa then transition(self,dt) end
+ if not self.qa then
+  transition(self,dt)
+  if self.refill then
+   self.refill=self.refill+dt
+   if self.refill>.45 then self.refill=nil end
+   draw(self)
+  end
+ end
  if self.thinking and not self.qa and self.page=='play' then
   self.thinking=self.thinking+dt
   if self.thinking>1 then
@@ -236,7 +248,7 @@ local tick=update
 local function evt(self,x,y,p,r)
  input(self,hash('press'),{x=x,y=540-y,pressed=p,released=r})
 end
-local keys={{65,480,382},{102,580,263},{154,480,343},{222,480,304},{322,642,184},{672,645,503},{1040,36,36},{1080,480,240},{1120,71,435},{1160,480,343},{1200,765,505},{1210,198,494},{1230,71,435}}
+local keys={{65,480,382},{102,580,263},{154,480,343},{222,480,304},{322,642,184},{672,645,503},{1040,36,36},{1080,480,240},{1120,71,435},{1160,480,343},{1200,765,505},{1210,198,494},{1230,71,505}}
 local picks={{371,6},{431,7},{492,3},{552,2},{612,5}}
 local function process(self,n)
  for _,key in ipairs(keys) do if n==key[1] then evt(self,key[2],key[3],true,false) evt(self,key[2],key[3],false,true) end end
@@ -259,12 +271,39 @@ local function process(self,n)
    evt(self,x+(endx-x)*k,494-259*k,false,false)
   elseif t==28 then evt(self,endx,235,false,true) end
  end
+ if n>672 and n<=687 then self.refill=(n-672)/30 draw(self) end
  if n==764 then
   assert(self.thinking and self.s.score==10)
   local m={}
   for y,i in pairs({[5]=1,[6]=2,[7]=3,[9]=4,[10]=5}) do m[R.cell(6,y)]={c=self.s.bot[i],i=i} end
   finish(self,m)
   assert(self.s.other==8)
+ end
+end
+-- Second recording: input events indexed by original PNG change number.
+local function second(self,n)
+ if n==5 then process(self,65)
+ elseif n==11 then process(self,102)
+ elseif n>=18 and n<=24 then process(self,154+n-18)
+ elseif n>=30 and n<=35 then process(self,222+n-30)
+ elseif n>=36 and n<66 then process(self,228+n-36)
+ elseif n==66 then process(self,260)
+ elseif n==69 then process(self,322)
+ elseif n>=70 and n<=170 then
+  local j=math.max(1,math.floor((n-71)/20)+1)
+  local t=n-70-(j-1)*20
+  local a=picks[j][1]
+  if t==1 then process(self,a) elseif t==0 then return
+  elseif t==20 then process(self,a+28)
+  else process(self,a+3+math.floor((t-1)*22/18)) end
+ elseif n==176 then process(self,672)
+ elseif n>=177 and n<=187 then self.refill=(n-176)*.041 draw(self)
+ elseif n==195 then
+  assert(self.thinking and self.s.score==10)
+  local m={}
+  for i=1,3 do m[R.cell(7,i+4)]={c=self.s.bot[i],i=i} end
+  finish(self,m)
+  assert(self.s.other==5 and #self.s.bag==76)
  end
 end
 local prev=-1
@@ -280,7 +319,7 @@ function update(self,dt)
  if n>=1300 then sys.exit(0) return end
  if n>prev then
   n=math.min(n,prev+2)
-  for i=prev+1,n do process(self,i) end
+  for i=prev+1,n do if self.scenario==2 then second(self,i) else process(self,i) end end
   prev=n age=0
  end
  age=age+1
