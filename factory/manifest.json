@@ -1,0 +1,554 @@
+[
+ {
+  "id": 1,
+  "path": "PieceOfCakeMerge.zip",
+  "slug": "piece-of-cake-merge-and-bake",
+  "files": 461,
+  "size": 26432514,
+  "sha256": "0391a5f4e8166c2a96c4fc5204e12bca4a057630895e1f4c3f0a9c30f12fe85d"
+ },
+ {
+  "id": 2,
+  "path": "Word games/crocwords.zip",
+  "slug": "crocword",
+  "files": 300,
+  "size": 5147775,
+  "sha256": "798335bc962b957950d639eff0820bce8e21f69544b7584a0f2fba299b362ac6"
+ },
+ {
+  "id": 3,
+  "path": "Word games/deathnotetype.zip",
+  "slug": "death-note-type",
+  "files": 283,
+  "size": 5863849,
+  "sha256": "ba1a131e4123a3471942aa99605a72be3d90101562dbdcdc284cbbb6743a584a"
+ },
+ {
+  "id": 4,
+  "path": "Word games/hangman.zip",
+  "slug": "hangman-cfc",
+  "files": 301,
+  "size": 5171107,
+  "sha256": "55267c89f783245021f8199481117a1583943a2e2792d42bfbf8b34de581d25f"
+ },
+ {
+  "id": 5,
+  "path": "Word games/kittyscramble.zip",
+  "slug": "kitty-scramble",
+  "files": 331,
+  "size": 5096794,
+  "sha256": "e01c77d3a16bee16f50550b559d5657d820edeb91f772f377b9433c593dcceb6"
+ },
+ {
+  "id": 6,
+  "path": "Word games/word-wipe.zip",
+  "slug": "word-wipe",
+  "files": 377,
+  "size": 6968178,
+  "sha256": "0cefa6cdb54ec00db3b756ee0ac0dc6a8556304116c91f277ca2e4a0e98dedd1"
+ },
+ {
+  "id": 7,
+  "path": "Word games/wordguesser.zip",
+  "slug": "worldguessr",
+  "files": 408,
+  "size": 5740565,
+  "sha256": "95d9c642433a6f5e1af2358b37dc4f0ce418869c0f157bfcad4b0a21bf314a52"
+ },
+ {
+  "id": 8,
+  "path": "Word games/wording.zip",
+  "slug": "wording",
+  "files": 333,
+  "size": 5300873,
+  "sha256": "bb3eaf00a2e8ed2e772f2dbb7d3fda693365ae76f64518b4e6d2d4f315da2082"
+ },
+ {
+  "id": 9,
+  "path": "Word games/wordmeister.zip",
+  "slug": "wordmeister",
+  "files": 395,
+  "size": 7409199,
+  "sha256": "13eb50f90013d41e8fc11cbcdd17924cf3852c3aecb54e872a4fb94cb1b0a2d8"
+ },
+ {
+  "id": 10,
+  "path": "Word games/wordofwonders.zip",
+  "slug": "words-of-wonders",
+  "files": 938,
+  "size": 18007182,
+  "sha256": "826c16c7e6b606461abdc4f0615cd1b50c15840f766077611aa5efc0027e8f98"
+ },
+ {
+  "id": 11,
+  "path": "Word games/wordsearchlyg.zip",
+  "slug": "word-search-lyg",
+  "files": 347,
+  "size": 11002647,
+  "sha256": "52a39d39fff604c27cb71f2fb9fa5e5c51d00306ee4afa3c1c111580f69b40ff"
+ },
+ {
+  "id": 12,
+  "path": "block-puzzle-master.zip",
+  "slug": "block-puzzle-master",
+  "files": 783,
+  "size": 7726920,
+  "sha256": "80a4b89d2bcf98bb160f6396fef9d15db6a10933b45ed851d39ef402b4641dcb"
+ },
+ {
+  "id": 13,
+  "path": "blocks-and-that'it.zip",
+  "slug": "block-tour-kfz",
+  "files": 498,
+  "size": 8615818,
+  "sha256": "9be3a85265ac90691af376c38027ebd8de8db051664a185440ee9a415a31e56b"
+ },
+ {
+  "id": 14,
+  "path": "cards/classic card games collection.zip",
+  "slug": "classic-card-games-collection",
+  "files": 261,
+  "size": 4958721,
+  "sha256": "daac7b43700620c5edabafaa44b8f7000468fedc87b9864468da516ec29470dd"
+ },
+ {
+  "id": 15,
+  "path": "cards/dominoduel.zip",
+  "slug": "domino-duel-uit",
+  "files": 308,
+  "size": 10930112,
+  "sha256": "6fc8191dc64695b512c0a262f18e481f3c55c95a6b476ae9ffaa2f59ac530ec6"
+ },
+ {
+  "id": 16,
+  "path": "cards/duowithfriends.zip",
+  "slug": "duo-with-friends",
+  "files": 258,
+  "size": 5024584,
+  "sha256": "b173b648a39453968ebd1adf1236244f02dcc762bfe982929e0f213f7e5c23ed"
+ },
+ {
+  "id": 17,
+  "path": "cards/four-uno.zip",
+  "slug": "foono-online-multiplayer-card-game",
+  "files": 257,
+  "size": 4993061,
+  "sha256": "2ca2728ad15430ef4ad052ed657818387ae9d46b2f0012d5be9c59b7a5449085"
+ },
+ {
+  "id": 18,
+  "path": "cards/ginrummyonline.zip",
+  "slug": "gin-rummy-online",
+  "files": 265,
+  "size": 5141284,
+  "sha256": "4f973c4cbb8cd73a3d1be5631cebaece647b45c7c1c2d150324d049853c20864"
+ },
+ {
+  "id": 19,
+  "path": "cards/hearts-classic.zip",
+  "slug": "hearts-classic",
+  "files": 395,
+  "size": 7520887,
+  "sha256": "c52a8e0953b9c1453fff4c9661a88ef7a3beecbc3880381e313e09bf1904f42a"
+ },
+ {
+  "id": 20,
+  "path": "cards/kingsqueensolitairetripeaks.zip",
+  "slug": "kings-and-queens-solitaire-tripeaks",
+  "files": 288,
+  "size": 5135355,
+  "sha256": "a9723d79bfab33cd58e4353e8db01a3189b8f2df303f7a059d45851337a8df64"
+ },
+ {
+  "id": 21,
+  "path": "cards/las vegas poker.zip",
+  "slug": "las-vegas-poker",
+  "files": 388,
+  "size": 17731790,
+  "sha256": "9eb522882c206da25047d31017a56c6ee62c9beef6922be1ddfe1859991df679"
+ },
+ {
+  "id": 22,
+  "path": "cards/social solitaire.zip",
+  "slug": "social-solitaire",
+  "files": 279,
+  "size": 5351901,
+  "sha256": "9f694fd7228d5f04c1e22191ff5f4ca21bedc19df511d5de8274887c7d78a0f5"
+ },
+ {
+  "id": 23,
+  "path": "cards/spades.zip",
+  "slug": "spades",
+  "files": 257,
+  "size": 4754425,
+  "sha256": "f536c2b80403d703a20071f888af19fc664cbed5653ae6d980a578f276dae650"
+ },
+ {
+  "id": 24,
+  "path": "cards/spider solitaire.zip",
+  "slug": "spider-solitaire-fuw",
+  "files": 253,
+  "size": 4844125,
+  "sha256": "a1fbcab67b9e9bd4e50c91fccb14000258a8d656b6f058f5ae174276514ee668"
+ },
+ {
+  "id": 25,
+  "path": "carout.zip",
+  "slug": "car-out-jam-parking-puzzle",
+  "files": 436,
+  "size": 7295410,
+  "sha256": "314df09d7131627cef28f5808e1eeec92d4d394023223ab2c92ed9adf17711aa"
+ },
+ {
+  "id": 26,
+  "path": "color-water-sort-3d.zip",
+  "slug": "color-water-sort-3d",
+  "files": 831,
+  "size": 9257550,
+  "sha256": "20e483d0a01bdd19d2eb6a7331acf3a22f18ea20b4309633e06eff7bb719a9a2"
+ },
+ {
+  "id": 27,
+  "path": "complex-merge-3-park-town.zip",
+  "slug": "park-town",
+  "files": 476,
+  "size": 11101956,
+  "sha256": "8fd45931e0a7e4ef46f00f4ea77fd35bc1faf2ad045f339ea240b8ffff192d82"
+ },
+ {
+  "id": 28,
+  "path": "cuttherope.zip",
+  "slug": "cut-the-rope-ebx",
+  "files": 542,
+  "size": 8836126,
+  "sha256": "0e9cfc590cd20d1e785a3cc0a0920252b05c3fe59ec9989a81d50664d75ab8a0"
+ },
+ {
+  "id": 29,
+  "path": "drop-merge-numbers.zip",
+  "slug": "drop-merge-the-numbers",
+  "files": 450,
+  "size": 12555623,
+  "sha256": "7a92218c3040b0de1bd7600f94e2fadbf0a1ecf905d7f3e1aa3b6c74d51208ac"
+ },
+ {
+  "id": 30,
+  "path": "find-differences.zip",
+  "slug": "find-it---find-the-differences",
+  "files": 432,
+  "size": 7844448,
+  "sha256": "dcd014661c8613a3d9cb36f2fbdd97f454f906c3bf4adc9fad0c5bcea8176155"
+ },
+ {
+  "id": 31,
+  "path": "find-the-cow(cat).zip",
+  "slug": "nut-sort-build-the-city",
+  "files": 460,
+  "size": 28870736,
+  "sha256": "133ea6b99f0df7ebeee943c065363127384e5b6cf2a121af77128974149c5b57"
+ },
+ {
+  "id": 32,
+  "path": "goodstriplematch.zip",
+  "slug": "goods-triple-match-3d",
+  "files": 848,
+  "size": 14803141,
+  "sha256": "004b21ab05c792e36db1edc0176154a2ce47091208a365a55fc4437a83622bac"
+ },
+ {
+  "id": 33,
+  "path": "hexasort.zip",
+  "slug": "hexa-sort",
+  "files": 432,
+  "size": 6560865,
+  "sha256": "51d96f23490cea7e5754874cacec7c32d83430f1f1dde66c82ca61a4e6028879"
+ },
+ {
+  "id": 34,
+  "path": "hexastack.zip",
+  "slug": "hexa-stack",
+  "files": 671,
+  "size": 12744431,
+  "sha256": "8bfcddde942a06644548bfc4fb6091e846adeea39faec60e60370817511b1592"
+ },
+ {
+  "id": 35,
+  "path": "home-design-decorate.zip",
+  "slug": "home-design---decorate-house",
+  "files": 216,
+  "size": 6645587,
+  "sha256": "69635f9b9d519a3be4f298fadb16f72b8449040a030c280bd6cbd51fbe7f1003"
+ },
+ {
+  "id": 36,
+  "path": "io games/agario.zip",
+  "slug": "agario",
+  "files": 249,
+  "size": 4782752,
+  "sha256": "337922513cde6ba84f33780cbdddbde0dc24aeb878f4d3b93916c2a175235c91"
+ },
+ {
+  "id": 37,
+  "path": "io games/cubes2048.zip",
+  "slug": "cubes-2048-io",
+  "files": 337,
+  "size": 11270001,
+  "sha256": "148eaad839f8e1061c9f00678da6c151b296d156ef3f15226277196492251896"
+ },
+ {
+  "id": 38,
+  "path": "io games/cubes2048royale.zip",
+  "slug": "cubes-2048-royale",
+  "files": 669,
+  "size": 18078398,
+  "sha256": "76ddad2553c01335197df3458f741e447b11cea88adb727312b1b2b0884c06d1"
+ },
+ {
+  "id": 39,
+  "path": "io games/diepio.zip",
+  "slug": "diepio",
+  "files": 422,
+  "size": 12887768,
+  "sha256": "01f8783bc380a06abf73c8c4cf5b460c0d8c9878663ff7f2c3d18fefa320287a"
+ },
+ {
+  "id": 40,
+  "path": "io games/evowarsio.zip",
+  "slug": "evowarsio",
+  "files": 310,
+  "size": 6040127,
+  "sha256": "de8643927d052f8aa23a2660414d42177b66a05d8a13e7a4ad0513971039f60a"
+ },
+ {
+  "id": 41,
+  "path": "io games/gulper.io.zip",
+  "slug": "gulper-io",
+  "files": 289,
+  "size": 6172164,
+  "sha256": "2503d287708c0393d2ce69d87837c32a545c61ad075f1aa542409dc2a6bf02ee"
+ },
+ {
+  "id": 42,
+  "path": "io games/hexanaut.io.zip",
+  "slug": "hexanaut-io",
+  "files": 202,
+  "size": 3833474,
+  "sha256": "5e39abbc0d1b1f2202791700f8995b04c80f812a6f62a9512e4777b60cdc36b3"
+ },
+ {
+  "id": 43,
+  "path": "io games/holey.zip",
+  "slug": "holey-io-battle-royale",
+  "files": 364,
+  "size": 16962135,
+  "sha256": "b2acc02e35224f5b76975a2d89093b9a3f9caf30782b0f6b641fa3c9d50a3869"
+ },
+ {
+  "id": 44,
+  "path": "io games/paperio.zip",
+  "slug": "paper-io-2",
+  "files": 248,
+  "size": 4693315,
+  "sha256": "8f636e7968118c2c7c924006bcdfe1b37aa2037699feb25f21858ea395e4b6a4"
+ },
+ {
+  "id": 45,
+  "path": "io games/snake.io.zip",
+  "slug": "snake-io",
+  "files": 257,
+  "size": 4820485,
+  "sha256": "bdc309545da610b960f61c2e0496379f93c8d58deb8bcb9513e26301b4637091"
+ },
+ {
+  "id": 46,
+  "path": "io games/survev.zip",
+  "slug": "survev",
+  "files": 294,
+  "size": 6233360,
+  "sha256": "2922acc44fd76e39fb284a881c8d72f8545383c95cdbe920a60cc7505ac0d011"
+ },
+ {
+  "id": 47,
+  "path": "io games/tileman.zip",
+  "slug": "tileman-io",
+  "files": 439,
+  "size": 7691203,
+  "sha256": "918721b25e4a076fca8a5e863a92be6f99e1fdacd6053133f0999dc183deec4f"
+ },
+ {
+  "id": 48,
+  "path": "io games/uno-online.zip",
+  "slug": "uno-online",
+  "files": 265,
+  "size": 5043137,
+  "sha256": "b14ef7ae6c6c3c7972e4d388aa53af7dc6729121b4f84098e44528e262330513"
+ },
+ {
+  "id": 49,
+  "path": "jewel academy.zip",
+  "slug": "jewel-academy",
+  "files": 565,
+  "size": 8979336,
+  "sha256": "a20dbf7065daa5de497835ecbfb64a195593edb896cc23eeafedecc821808ea5"
+ },
+ {
+  "id": 50,
+  "path": "jigpic-solitaire.zip",
+  "slug": "jigpic-solitaire",
+  "files": 275,
+  "size": 5590717,
+  "sha256": "ee39184eecf8bd8b5f50cc336520384149ad6eab23c34425a7023b9b19c4c940"
+ },
+ {
+  "id": 51,
+  "path": "lavaoraqua.zip",
+  "slug": "lava-and-aqua",
+  "files": 854,
+  "size": 9706486,
+  "sha256": "9e446f87b502866a78d1f2d31e068c14ed60325378233cb098c3bc83eab6ecd6"
+ },
+ {
+  "id": 52,
+  "path": "mahjongg.zip",
+  "slug": "mahjongg-solitaire",
+  "files": 258,
+  "size": 5254971,
+  "sha256": "8856f8f1028acbafedbd5be2bf18fd921985bb173b28d8372f9dfcf2ab5ba65b"
+ },
+ {
+  "id": 53,
+  "path": "nuts-puzzle-sort-by-color.zip",
+  "slug": "nuts-puzzle-sort-by-color",
+  "files": 395,
+  "size": 6674783,
+  "sha256": "99464379c4d934463758097d504ba4cedfe6fc5a92141750768e4b9d6ec3748a"
+ },
+ {
+  "id": 54,
+  "path": "pixelblast.zip",
+  "slug": "pixel-blast",
+  "files": 778,
+  "size": 8092877,
+  "sha256": "5c6daf60639ce9404bc8e69c801ca81f48a3b2897089c3eaf157becf7af265c8"
+ },
+ {
+  "id": 55,
+  "path": "sandtrix.zip",
+  "slug": "sandtrix",
+  "files": 279,
+  "size": 5485486,
+  "sha256": "f6365adbfb58e220356e7611e4d74996ea6c91f386036c344a2cf131007c62c3"
+ },
+ {
+  "id": 56,
+  "path": "trivia/googlefeud.zip",
+  "slug": "google-feud",
+  "files": 330,
+  "size": 6042093,
+  "sha256": "459df21b4580fb322f133068b5bc37ba7dc672a1bb348fd1d2437343df28dede"
+ },
+ {
+  "id": 57,
+  "path": "trivia/guesstheiranswers.zip",
+  "slug": "guess-their-answer",
+  "files": 468,
+  "size": 11168768,
+  "sha256": "0af5c6412b9e7a67bc01a8ea9a67cce678d57c0250fcd378ba11928cb60d7c4c"
+ },
+ {
+  "id": 58,
+  "path": "trivia/logoquizgamewordtrivia.zip",
+  "slug": "logo-quiz-game-world-trivia",
+  "files": 292,
+  "size": 5087011,
+  "sha256": "762bce5ccf8ee0b1c51b57a1e3d0d45ed6eebfe0a75155a11f979f78bda69c51"
+ },
+ {
+  "id": 59,
+  "path": "trivia/memebattle.zip",
+  "slug": "memebattle-what-s-that-meme",
+  "files": 299,
+  "size": 5150386,
+  "sha256": "44811c8f2c258569638cf73bab249279ec0057ee4a0237490fe9d7e47a20df9f"
+ },
+ {
+  "id": 60,
+  "path": "trivia/millionarequiz.zip",
+  "slug": "millionaire-quiz",
+  "files": 337,
+  "size": 7369871,
+  "sha256": "cbfb5954803fd37c77755365bd8727a60d9739f35fb5f4502ffaf165f1f96ae6"
+ },
+ {
+  "id": 61,
+  "path": "trivia/openguesser.zip",
+  "slug": "openguessr",
+  "files": 431,
+  "size": 8484525,
+  "sha256": "65d0aba692d853cb22846f601a33024a41bb00ada49c19bb19fff18b17303d1e"
+ },
+ {
+  "id": 62,
+  "path": "trivia/paint the flag.zip",
+  "slug": "paint-the-flag",
+  "files": 315,
+  "size": 5240715,
+  "sha256": "449fbe5c36d1f1b4b70f22ab0185494dfead8a58a5cfc6ce78bedd4b875d592f"
+ },
+ {
+  "id": 63,
+  "path": "trivia/soccereuropequiz.zip",
+  "slug": "soccer-europe-quiz",
+  "files": 295,
+  "size": 6112547,
+  "sha256": "798809d8e9cd147af0b7ff4ca90d44a200323e78852e55e7b6c406bc223d53f4"
+ },
+ {
+  "id": 64,
+  "path": "trivia/tot or trivia.zip",
+  "slug": "tot-or-trivia",
+  "files": 257,
+  "size": 4829756,
+  "sha256": "a89e09e55dd84ef37ca802814dfc7e52cfc4467ef632353ca542340e199ce08d"
+ },
+ {
+  "id": 65,
+  "path": "trivia/triviacrack.zip",
+  "slug": "trivia-crack",
+  "files": 271,
+  "size": 6053622,
+  "sha256": "0db42486a879e59e33f1edbd3c5039e98dd67dc0da929f3a9f230f1dbfb41090"
+ },
+ {
+  "id": 66,
+  "path": "trivia/www.crazygaword geo flags and capitals.com.zip",
+  "slug": "world-geography-flags-and-capitals",
+  "files": 321,
+  "size": 5326433,
+  "sha256": "8066bf577dc792ba908ce626e272d35749b9e237a79f629e16d84fbfae916d8f"
+ },
+ {
+  "id": 67,
+  "path": "twistedtangle.zip",
+  "slug": "twisted-tangle-nmt",
+  "files": 398,
+  "size": 6755597,
+  "sha256": "9ed54b7bf4a1476e4a06d3293dfbae38ec3dcb6d491d52d2e04c3fd26b49764a"
+ },
+ {
+  "id": 68,
+  "path": "watersort.zip",
+  "slug": "cups---water-sort-puzzle",
+  "files": 568,
+  "size": 8743894,
+  "sha256": "991f4275341aaeaca54de03266c8ab8fa394e491cc3ff6b80ea41ac0e972fcf3"
+ },
+ {
+  "id": 69,
+  "path": "what-s-the-difference-online.zip",
+  "slug": "what-s-the-difference-online",
+  "files": 819,
+  "size": 13065641,
+  "sha256": "b2bd68ed28e8c14de6f73219d8dbc36f6e0b942edde0df2a8bf2f59b001470ea"
+ }
+]

@@ -1,0 +1,84 @@
+name: Factory 69
+on:
+  push:
+    branches: [factory/zip69-v1]
+    paths: ['factory/**', '.github/workflows/factory.yml']
+  workflow_dispatch:
+concurrency:
+  group: zip-factory-${{ github.ref }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  director:
+    if: github.ref == 'refs/heads/factory/zip69-v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /factory/
+            /factory-results/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Runtime
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          echo "$RUNNER_TEMP/qa/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/qa/bin/python" -m pip install -q openpyxl==3.1.5 playwright==1.56.0 Pillow==11.3.0 tiktoken==0.12.0
+          echo "BROWSER_VERSION=$(google-chrome --version)" >> "$GITHUB_ENV"
+      - name: Unit tests and offline browser fixture
+        run: FACTORY_BROWSER_TEST=1 PYTHONPATH=factory python -m unittest discover -s factory/tests
+      - name: Director and six parallel workers
+        run: |
+          python factory/director.py --archives "$RUNNER_TEMP/sources"
+          python factory/brief.py factory-results
+          python factory/validate.py factory-results
+      - name: Summary
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          m,b,c=[json.load(open('factory-results/'+k+'.json')) for k in ('metrics','brief','costs')]
+          print('## Verifica archivi')
+          print(m['count'],'ZIP ·',m['cache_hits'],'riusi ·',len(m['errors']),'errori')
+          print('\\n| Worker | Controlli | Secondi |\\n|---|---:|---:|')
+          for k,v in m['workers'].items():print('|',k,'|',v.get('jobs'),'|',v.get('seconds'),'|')
+          print('\\nBrowser',b['web'])
+          print('\\nToken misurati sul campione',c['o200k_base'])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: factory-report
+          path: |
+            factory-results/*.json
+            factory-results/Inventario-69.xlsx
+          if-no-files-found: error
+          retention-days: 14
+  publish:
+    needs: director
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /factory-results/
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: factory-report
+          path: factory-results
+      - name: Commit only QA files on the tested branch
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --sparse -f -- factory-results/{metrics,changes,state,brief,costs,packed}.json factory-results/Inventario-69.xlsx
+          if ! git diff --cached --quiet; then
+            git commit -m "Factory report for $GITHUB_SHA"
+            git push origin HEAD:refs/heads/factory/zip69-v1
+          fi
+          python -c "import json; assert not json.load(open('factory-results/metrics.json'))['errors'], 'Isolated failures in report'"
