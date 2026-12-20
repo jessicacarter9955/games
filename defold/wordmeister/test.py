@@ -11,7 +11,7 @@ def cmd(n):
  P('frame.tmp').write_text(str(n));P('frame.tmp').replace('frame')
 def shot():
  return ImageGrab.grab(xdisplay=os.environ['DISPLAY']).crop((0,0,960,540))
-proc=sp.Popen([str(next(P("out").rglob("*.x86_64")).resolve()),'--config=qa.scenario=1'],env=dict(os.environ,LIBGL_ALWAYS_SOFTWARE='1'),stdout=open('engine.log','w'),stderr=sp.STDOUT)
+proc=sp.Popen([str(next(P("out").rglob("*.x86_64")).resolve()),'--config=qa.scenario='+os.environ.get('SCENARIO','1')],env=dict(os.environ,LIBGL_ALWAYS_SOFTWARE='1'),stdout=open('engine.log','w'),stderr=sp.STDOUT)
 try:
  wait("armed")
  P('frames').mkdir(exist_ok=True)
