@@ -279,6 +279,7 @@ function update(self,dt)
  if not n then return end
  if n>=1300 then sys.exit(0) return end
  if n>prev then
+  n=math.min(n,prev+2)
   for i=prev+1,n do process(self,i) end
   prev=n age=0
  end
