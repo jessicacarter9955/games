@@ -142,3 +142,26 @@ Block Blast · Blockudoku · Suika Game · Collect Em All · Flow Free · Ball B
 - `Confronti-Defold-24.pdf` con otto istanti di gameplay e l’appendice storica offline separata.
 - `Word-Search.mp4` e `Spider.mp4` con originale a sinistra e Defold a destra.
 - `Misure-Defold-24.zip` con tracce separate, hash, dati per fotogramma e procedura di verifica.
+
+## 20 dicembre 2026 • Porting Defold nativo e misure PNG
+
+Il bilancio aggiornato è di tre giochi confrontabili su 24. Wordmeister aggiunge una build alle due già confrontate. Restano 21 giochi senza build abbinata. Nessun titolo è verificato su tutti i flussi.
+
+- [Progetto Lua](../defold/wordmeister) e [compilazione parallela Linux e WebAssembly](https://github.com/jessicacarter9955/games/actions/runs/50613159841). Entrambi i job sono passati. Il test Linux verifica i punteggi e il numero di catture. Il job WebAssembly verifica i file di output. La misura SSIM è stata eseguita separatamente nel cloud su Linux con Defold 1.14.2.
+- [Originale PNG con estrazioni controllate](https://github.com/jessicacarter9955/games/actions/runs/50612802493). La procedura modifica in una copia temporanea le estrazioni, il sorteggio e l'avversario. Lo ZIP rimane intatto. Chromium gioca TEARS da 10 punti. L'originale risponde con ALAE da 5. Rimangono 76 tessere.
+- Il secondo scenario Defold ripete gli input, con risposta CPU prefissata e controllo delle parole e del punteggio. Il gioco libero ha una ricerca delle mosse indipendente e non validata per equivalenza. Tutorial parziale e audio non implementato. Pausa, istruzioni e scambio hanno catture aggiuntive solo Defold.
+
+| Sorgente | Fotogrammi | Minimo | Media | Oltre 0,95 |
+|---|---:|---:|---:|---:|
+| Wordmeister PNG, TEARS e ALAE | 998 | 0,9580 | 0,9764 | 998 |
+| Wordmeister video storico, TEARS e ALATES | 1.034 | 0,9129 | 0,9262 | 149 |
+| Word Search, test precedente | 330 | 0,1527 | 0,1722 | 0 |
+| Spider Solitaire, test precedente | 180 | 0,2380 | 0,2697 | 0 |
+
+Il test PNG usa 196 stati indicizzati per evento con i tempi della cattura originale a 30 fps. Ogni stato permane fino al successivo. La media senza pesatura temporale è 0,9758. I due calcoli indipendenti concordano su 196 coppie. SSIM RGB 7 × 7 su 960 × 540 prima del montaggio. Il confronto non dimostra equivalenza della temporizzazione libera o di una partita completa. La prova storica usa un'altra partita e una sorgente compressa.
+
+### Materiale mancante
+
+[Inventario dei nove archivi candidati](https://github.com/jessicacarter9955/games/actions/runs/50557768637). Wordmeister è stato preparato dallo ZIP. Words of Wonders contiene game.js ma mancano risorse come WordWheel.png e LetterCircle.png. Blocks And That’s It contiene solo parte del progetto Cocos. Drop & Merge e Spider sono privi dei componenti Unity completi. Word Wipe, Word Search, Paper.io 2 e Mahjongg non offrono la build originale completa nei percorsi esaminati. Gli altri 15 titoli del campione non hanno uno ZIP sorgente abbinato nell'inventario.
+
+Consegne aggiornate nella conversazione — Wordmeister-PNG-Defold.mp4, Wordmeister-Defold.mp4, Confronti-Defold-aggiornati.pdf, Wordmeister-Defold.zip e Misure-Wordmeister.zip.
