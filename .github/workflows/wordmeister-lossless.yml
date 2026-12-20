@@ -1,0 +1,96 @@
+name: Wordmeister lossless QA draw
+on:
+  push:
+    branches: [qa/archive-census-20261219]
+    paths: ['.github/workflows/wordmeister-lossless.yml']
+permissions:
+  contents: read
+jobs:
+  playback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /Word games/wordmeister.zip
+      - run: |
+          mkdir out site
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          with ZipFile('Word games/wordmeister.zip') as z:
+              for n in z.namelist():
+                  if '/wordmeister/6/' not in n or n.endswith('/'):continue
+                  f=Path('site')/n.split('/wordmeister/6/')[1]
+                  assert f.resolve().is_relative_to(Path('site').resolve())
+                  f.parent.mkdir(parents=True,exist_ok=True)
+                  f.write_bytes(z.read(n))
+          PY
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('site/game.js')
+          s=p.read_text()
+          def sub(a,b):
+              global s
+              assert s.count(a)==1,(a,s.count(a))
+              s=s.replace(a,b)
+          sub('d = this.nGame.tilesLeft0[b][d % 10];','''d = this.nGame.tilesLeft0[b][d % 10];
+          const seq = "NRARSTEJALAESXIQDLZ?U";
+          const at = 100-this.nGame.tilesLeft.length;
+          if(at>=0 && at<seq.length) d=seq[at]=="?"?0:seq.charCodeAt(at)-64;''')
+          sub('for (b = Math.floor(8 * Math.random()); b == ig.game.playerAvatar;', 'for (b = 3; b == ig.game.playerAvatar;')
+          sub('var b = Math.floor(26 * Math.random()) + 65;', 'var b = 81;')
+          sub('do c = Math.floor(26 * Math.random()) + 65;', 'do c = 84;')
+          p.write_text(s)
+          PY
+          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - name: Run archived build
+        run: |
+          python3 -m http.server 8153 -b 127.0.0.1 -d site >/tmp/requests 2>&1 &
+          cat > play.cjs <<'EOF'
+          const {chromium}=require('playwright-core'),fs=require('fs');
+          (async()=>{
+          const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-dev-shm-usage']});
+          for(let attempt=0;attempt<7;attempt++){
+          const page=await browser.newPage({viewport:{width:960,height:540}});
+          await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8153/')?r.continue():r.abort());
+          page.on('pageerror',e=>console.log('ERR',e.message.slice(0,160)));
+          page.on('response',r=>{if(r.status()>=400)console.log('MISS',r.url())});
+          const wait=ms=>page.waitForTimeout(ms),click=async(x,y,t=1100)=>{await page.mouse.click(x,y,{delay:130});await wait(t)};
+          const snap=async n=>{await page.screenshot({path:'out/'+n+'.jpg',quality:75});console.log('VIEW',n,await page.evaluate(()=>{let g=window.ig?.game;return JSON.stringify([Object.keys(g||{}).slice(0,45),g?.entities?.map(e=>[e.name,Math.round(e.pos.x),Math.round(e.pos.y),e.size.x,e.size.y]).slice(-15)])}))};
+          await page.goto('http://127.0.0.1:8153/',{waitUntil:'domcontentloaded'});
+          
+          const move=async(x,y,ms=380)=>{const a=last;let count=Math.round(ms/30);for(let n=1;n<=count;n++){let t=(1-Math.cos(n/count*Math.PI))/2;await page.mouse.move(a[0]+(x-a[0])*t,a[1]+(y-a[1])*t);await wait(25)}last=[x,y]};let last=[0,0];const tap=async(x,y,t=1100)=>{await move(x,y);await click(x,y,t)};const drag=async(x,y,xx,yy)=>{await move(x,y);await wait(120);await page.mouse.down();await wait(175);await move(xx,yy,600);await wait(180);await page.mouse.up();await wait(420)};const words=('STONE HOUSE WATER TRAIN MOUSE PLANE LIGHT POINT PLACE TABLE CHAIR GREAT RIVER BEACH PHONE NIGHT WORLD SOUND MONEY HEART EARTH GREEN HORSE APPLE SMILE BRAIN DREAM CLOUD BREAD STAND PLANT WORDS GAMES SWEET TODAY WHITE HAPPY SPACE BLACK RIGHT STORM STARS TEARS YEARS TREES RAIN ROAD RING SONG GAME TOWN LOVE TIME COME SOME NAME TILE ROAD FOOD CARD LAND SAND WIND RISE STAR EYES FEEL LOOK READ PLAY TREE MEET LIFE HAND SIDE BALL BOAT SOFT COLD HOME PAIN GLOW GLAD DUST NEAR ROOM EAST WEST BLUE SHIP BIRD MOON LAKE FIRE DOOR RACE GOLD RED BED AIR AGE TEA EAT ATE TEN ONE TWO SIX SUN MAP ART RAT CAT SAT DOG SIT CAR HAT DAY SAY SEE EYE SEA LET GET RUN HOT BAR TOP YOU MAN MEN NOW NOT OUT AND END OIL ICE SET OLD PEN ASK USE TIN BAT POT ANT BEE PIE EAR ARE BIT HIM FOR TOE WIN WAR WAS LOW ROW RAN WHO HER ACE BIG NEW BOY TOY KEY BOX INK BOX TOO ITS YES HAD SHE HIM HAS THE FIT FAT ZIP ZOO SAD FUN DRY CUT CUP FLY WAY TRY ANY WHY OWN PAY PEA LEG NET LOG EGG OAK BUS ROW TAP JAR CAP GAP WET LIP KIT CAN BAD MAD POD PUT GOD BAG BIN PAT PAD LIT HIT VAN LAW CAB TAG LAP PIG SUN BUG MAT ROD DIG RUB PET SIT FOX NAP JAM IN IT IS AS AT TO ON OF AN OR SO IF BY HE HI ME MY GO NO UP US DO AM WE BE OH OK OX AX').split(' ');
+          function choose(rack){for(let w of words){let chosen=[],r=rack.slice();for(const c of w){let i=r.indexOf(c);if(i<0)break;chosen.push(i);r[i]='_'}if(chosen.length===w.length)return [w,chosen]}}
+          await page.waitForFunction(()=>window.ig?.game?.entities?.some(e=>e.size.x==103&&e.pos.y>350));const cdp=await page.context().newCDPSession(page);
+          fs.mkdirSync('out/frames',{recursive:true});let frame=0;let previous='';let stamps=[];
+          cdp.on('Page.screencastFrame',async({data,metadata,sessionId})=>{
+          cdp.send('Page.screencastFrameAck',{sessionId}).catch(()=>{});
+          if(frame>=2400||previous===data)return;previous=data;
+          fs.writeFileSync('out/frames/'+(frame++)+'.png',Buffer.from(data,'base64'));stamps.push(metadata.timestamp);
+          });
+          await cdp.send('Page.startScreencast',{format:'png',maxWidth:960,maxHeight:540,everyNthFrame:2});
+          await wait(1500);await tap(480,382);await tap(580,263,720);await tap(480,343,1700);await tap(480,304,1450);await wait(1250);await snap('turn');await tap(642,184,1000);await snap('ready');
+          const read=async()=>await page.evaluate(()=>{let g=ig.game.entities.find(e=>e.lettersAI);return {pause:g.npaused,ai:!!g.AI.withArrow,player:!!g.player.withArrow,rack:g.letters.map(e=>e.letter),tiles:g.tilesOnBoard?.length,group:g.lettersGroup}});
+          let status=await read();console.log('STEP',status);
+          let choice=['TEARS',[5,6,2,1,4]];if(status.rack.join('')!=='NRARSTEJ'||status.ai) throw Error('draw');
+          if(status.ai||!choice){await page.close();continue}
+          if(!status.ai&&choice){
+          let [word,idx]=choice;console.log('STEP',word,idx);
+          for(let [n,i] of idx.entries())await drag(198+45*i,494,355+(n-Math.floor(idx.length/2))*28,235);
+          await snap('move');await tap(645,503,1650);await snap('score');console.log('STEP',await read());
+          await wait(7500);await snap('after');console.log('STEP',await read());
+          }else{await wait(5800);await snap('after');console.log('STEP',await read());}
+          await wait(1800);stamps.push(Date.now()/1000);await cdp.send('Page.stopScreencast');fs.writeFileSync('out/stamps.json',JSON.stringify(stamps));console.log('RESULT',frame,stamps.at(-1)-stamps[0]);
+          break;}
+          await browser.close()})().catch(e=>{console.error(e);process.exit(1)})
+          EOF
+          node play.cjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wordmeister-lossless
+          path: out/
+          retention-days: 7
