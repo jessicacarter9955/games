@@ -118,3 +118,27 @@ Le fonti sono le edizioni web effettivamente aperte, salvo lo ZIP locale di Word
 - [Primo controllo dei link](https://github.com/jessicacarter9955/games/actions/runs/50551844423) e [controllo delle pagine alternative](https://github.com/jessicacarter9955/games/actions/runs/50553331932). Il completamento del job da solo non certifica una partita.
 - H.264 senza audio a 30 fps. Il montaggio a 960 × 540 conserva le proporzioni. Sono stati tagliati tempi morti e ritagliati alcuni banner. I rallentamenti del runner possono restare visibili.
 - Controlli finali di decodifica, integrità dello ZIP e corrispondenza tra capitoli e file.
+
+## Confronti Defold su 24 titoli · 20 dicembre 2026
+
+[GitHub Actions, matrice da 24 job](https://github.com/jessicacarter9955/games/actions/runs/50557368327) ha verificato la decodifica delle 24 registrazioni. Wordmeister viene ricostruito dai JPEG con i tempi di cattura. Il workflow segnala i video Defold assenti nel checkout pubblico. Il risultato verde copre la lettura delle sorgenti. I confronti sotto sono stati eseguiti separatamente nel cloud su build Linux strumentate con Defold 1.14.2. I sorgenti privati rimangono fuori dal repository pubblico.
+
+| Titolo | Secondi | Coppie di frame | SSIM minimo | Medio | Massimo | Sopra 0,95 |
+|---|---:|---:|---:|---:|---:|---:|
+| Word Search | 11 | 330 | 0,1527 | 0,1722 | 0,1877 | 0 |
+| Spider Solitaire | 6 | 180 | 0,2380 | 0,2697 | 0,2918 | 0 |
+
+- Word Search. Quattro conferme di parole sulla griglia media. Fotogrammi originali 61, 139, 209, 281 e Defold 62, 139, 209, 281. Griglie e dizionari diversi. Il timer iniziale della build di test è stato impostato a 24 secondi per la cattura. Le risorse vettoriali sono state rigenerate con librsvg e DejaVu.
+- Spider Solitaire. Prima distribuzione dal mazzo. Il contatore passa da 0 a 1 al fotogramma 235 del video originale e 93 della cattura Defold. Il confronto parte da 142 e 0 rispettivamente. Le carte differiscono e la distribuzione Defold è istantanea.
+- Il confronto segue eventi equivalenti, senza identità di partita o garanzia di sincronizzazione a tempo reale. SSIM RGB con finestra uniforme 7 × 7 e covarianza campionaria, a 30 fps. Il fotogramma Defold è ridimensionato con Lanczos su tutto il riferimento 660 × 326, quindi la differenza di proporzioni incide sulla misura. Il video affiancato preserva le proporzioni. Grafiche e bordi del montaggio sono esclusi.
+- Copertura effettiva 2/24 con confronto, 0/24 sopra soglia. Mancano catture Defold abbinabili per gli altri 22 titoli. I risultati statici delle versioni offline non costituiscono verifiche di gameplay.
+
+### Titoli senza coppia verificata
+
+Block Blast · Blockudoku · Suika Game · Collect Em All · Flow Free · Ball Blast · Mahjongg Solitaire · Blocks And That’s It · Words of Wonders · Snake VS Block · Happy Glass · Wordle · Vampire Survivors · Drop & Merge · Wordmeister · Paper.io 2 · Word Wipe · AdVenture Capitalist · Balatro · Ludo King · Brain Test · Magic Tiles 3
+
+### File consegnati nella conversazione
+
+- `Confronti-Defold-24.pdf` con otto istanti di gameplay e l’appendice storica offline separata.
+- `Word-Search.mp4` e `Spider.mp4` con originale a sinistra e Defold a destra.
+- `Misure-Defold-24.zip` con tracce separate, hash, dati per fotogramma e procedura di verifica.
