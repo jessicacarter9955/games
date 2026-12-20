@@ -1,0 +1,41 @@
+name: Inspect supplied archives
+on:
+  push:
+    branches: [qa/archive-census-20261219]
+    paths: ['.github/workflows/archive-inputs.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"path":"Word games/word-wipe.zip","i":0},{"path":"Word games/wordmeister.zip","i":1},{"path":"Word games/wordofwonders.zip","i":2},{"path":"Word games/wordsearchlyg.zip","i":3},{"path":"blocks-and-that'it.zip","i":4},{"path":"cards/spider solitaire.zip","i":5},{"path":"drop-merge-numbers.zip","i":6},{"path":"io games/paperio.zip","i":7},{"path":"mahjongg.zip","i":8}]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /${{ matrix.path }}
+      - env:
+          ARCHIVE: ${{ matrix.path }}
+        run: |
+          mkdir inspect
+          python3 - <<'PY'
+          import zipfile,pathlib,os,json,hashlib
+          p=pathlib.Path(os.environ['ARCHIVE'])
+          z=zipfile.ZipFile(p)
+          data=[(n.filename,n.file_size) for n in z.infolist() if not n.is_dir()]
+          print(len(data),sum(s for _,s in data),str(data)[:260])
+          pathlib.Path('inspect/files.json').write_text(json.dumps(data))
+          pathlib.Path('inspect/sha256').write_text(hashlib.sha256(p.read_bytes()).hexdigest())
+          if p.name in ('wordmeister.zip','wordofwonders.zip'):
+              import shutil
+              shutil.copyfile(p,'inspect/source.zip')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inventory-${{ matrix.i }}
+          path: inspect
+          retention-days: 1
