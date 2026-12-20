@@ -1,0 +1,81 @@
+name: Wordmeister menu census
+on:
+  push:
+    branches: [qa/archive-census-20261219]
+    paths: ['.github/workflows/wordmeister-menu.yml']
+permissions:
+  contents: read
+jobs:
+  playback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /Word games/wordmeister.zip
+      - run: |
+          mkdir out site
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          with ZipFile('Word games/wordmeister.zip') as z:
+              for n in z.namelist():
+                  if '/wordmeister/6/' not in n or n.endswith('/'):continue
+                  f=Path('site')/n.split('/wordmeister/6/')[1]
+                  assert f.resolve().is_relative_to(Path('site').resolve())
+                  f.parent.mkdir(parents=True,exist_ok=True)
+                  f.write_bytes(z.read(n))
+          PY
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('site/game.js')
+          s=p.read_text()
+          def sub(a,b):
+              global s
+              assert s.count(a)==1,(a,s.count(a))
+              s=s.replace(a,b)
+          sub('d = this.nGame.tilesLeft0[b][d % 10];','''d = this.nGame.tilesLeft0[b][d % 10];
+          const seq = "NRARSTEJALAESXIQDLZ?U";
+          const at = 100-this.nGame.tilesLeft.length;
+          if(at>=0 && at<seq.length) d=seq[at]=="?"?0:seq.charCodeAt(at)-64;''')
+          sub('for (b = Math.floor(8 * Math.random()); b == ig.game.playerAvatar;', 'for (b = 3; b == ig.game.playerAvatar;')
+          sub('var b = Math.floor(26 * Math.random()) + 65;', 'var b = 81;')
+          sub('do c = Math.floor(26 * Math.random()) + 65;', 'do c = 84;')
+          p.write_text(s)
+          PY
+          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - name: Run archived build
+        run: |
+          python3 -m http.server 8153 -b 127.0.0.1 -d site >/tmp/requests 2>&1 &
+          cat > play.cjs <<'EOF'
+          const {chromium}=require('playwright-core'),fs=require('fs');
+          (async()=>{
+          const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-dev-shm-usage']});
+          for(let attempt=0;attempt<7;attempt++){
+          const page=await browser.newPage({viewport:{width:960,height:540}});
+          await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8153/')?r.continue():r.abort());
+          page.on('pageerror',e=>console.log('ERR',e.message.slice(0,160)));
+          page.on('response',r=>{if(r.status()>=400)console.log('MISS',r.url())});
+          const wait=ms=>page.waitForTimeout(ms),click=async(x,y,t=1100)=>{await page.mouse.click(x,y,{delay:130});await wait(t)};
+          const snap=async n=>{await wait(460);await page.screenshot({path:'out/'+n+'.png'});console.log('MENU',n,await page.evaluate(()=>JSON.stringify(ig.game.entities.filter(e=>e.lines||e.dialogue).map(e=>[e.panel,e.lines,e.dialogue])).slice(-600)))};
+          await page.goto('http://127.0.0.1:8153/');
+          await page.waitForFunction(()=>window.ig?.game?.entities?.some(e=>e.size.x==103&&e.pos.y>350));
+          await wait(800);await snap('title');await click(480,382,400);
+          for(let i=0;i<8;i++){await snap('avatar'+i);await click(580,263,210)}
+          await click(580,263,400);await click(480,343,750);await snap('intro');await click(480,304,1600);await snap('turn');await click(642,184,650);await snap('play');
+          for(let [x,y,n] of [[36,36,'pause'],[480,248,'resume'],[70,333,'bag'],[642,90,'closebag'],[765,505,'swap'],[338,242,'selected'],[641,128,'cancel'],[71,435,'help0']]){await click(x,y,400);await snap(n)}
+          for(let i=1;i<=8;i++){let p=await page.evaluate(i=>{let e=ig.game.entities.find(e=>e.panel&&e.lines);let b=i===8?e?.closeBt:e?.nextBt;return b?[b.pos.x+b.size.x/2,b.pos.y+b.size.y/2]:null},i);if(!p)break;await click(...p,450);await snap('help'+i)}
+          await click(885,504,4500);await snap('skip');
+          await page.evaluate(()=>{let g=ig.game.entities.find(e=>e.lettersAI);g.skipNo=3});await click(885,504,1800);await snap('end');
+          break;}
+          await browser.close()})().catch(e=>{console.error(e);process.exit(1)})
+          EOF
+          node play.cjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wordmeister-menu
+          path: out/
+          retention-days: 7
