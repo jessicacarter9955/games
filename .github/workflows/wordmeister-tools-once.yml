@@ -1,0 +1,35 @@
+name: Wordmeister offline tools
+on:
+  push:
+    branches: [qa/archive-census-20261219]
+    paths: [.github/workflows/wordmeister-tools-once.yml]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: [headroom,rtk,tokenizer]
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          mkdir dist
+          case "${{ matrix.tool }}" in
+            headroom) python -m pip download --only-binary=:all: headroom-ai -d dist ;;
+            rtk) curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/install.sh -o install.sh
+                 RTK_EDITION=oss RTK_INSTALL_DIR="$PWD/dist" sh install.sh ;;
+            tokenizer) python -m pip download --only-binary=:all: tiktoken -d dist
+                       python -m pip install --no-index --find-links dist tiktoken
+                       TIKTOKEN_CACHE_DIR="$PWD/dist/cache" python -c "import tiktoken;tiktoken.get_encoding('o200k_base');tiktoken.get_encoding('cl100k_base')" ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.tool }}
+          path: dist/
+          retention-days: 1
+          compression-level: 1
