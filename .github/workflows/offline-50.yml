@@ -1,0 +1,62 @@
+name: Offline 50 browser check
+on:
+  push:
+    branches: [research/top100-offline-20261220]
+    paths: [.github/workflows/offline-50.yml]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: research/offline-50
+      - run: |
+          cd "$RUNNER_TEMP"
+          npm install --no-audit --ignore-scripts playwright-core@1.56.1
+          cp "$GITHUB_WORKSPACE/research/offline-50/urls.json" .
+          cat > check.cjs <<'JS'
+          const {chromium}=require('playwright-core'), urls=require('./urls.json'),fs=require('fs');
+          (async()=>{
+            const b=await chromium.launch({channel:'chrome',chromiumSandbox:true}),queue=[...new Set(Object.values(urls))],out={};
+            async function run(){
+              while(queue.length){
+                const u=queue.shift(),ids=Object.keys(urls).filter(i=>urls[i]===u),r={ids};
+                const c=await b.newContext({acceptDownloads:false}),p=await c.newPage();
+                p.setDefaultTimeout(3500);
+                try{
+                  r.http=(await p.goto(u,{waitUntil:'commit',timeout:18000}))?.status;
+                  await p.waitForTimeout(5000);
+                  if(r.http===200){
+                    const btn=p.getByRole('button',{name:/^(play|play now|start game|gioca|jugar|play as guest|gioca ora|play game|play free)$/i}).first();
+                    if(await btn.isVisible()){await btn.click({timeout:2600});r.click=true;await p.waitForTimeout(4000)}
+                    const count=async()=> (await Promise.all(p.frames().map(f=>f.locator('canvas:visible').count().catch(()=>0)))).reduce((x,y)=>x+y,0);
+                    r.canvas=await count();
+                    if(ids.includes('28')){
+                      const reject=p.getByText(/^(reject all|rifiuta tutti)$/i).first();
+                      if(await reject.isVisible())await reject.click();
+                      const cell=p.locator('.game-cell:not(.game-cell--filled)').filter({hasText:/^$/}).first();
+                      if(await cell.isVisible()){await cell.click();await p.keyboard.press('1');r.move=(await cell.innerText()).trim()==='1'}
+                    }
+                    await c.setOffline(true);
+                    await p.goto('about:blank');
+                    r.offline=false;
+                    const a=await p.goto(u,{waitUntil:'domcontentloaded',timeout:8000});
+                    r.offline=!!a?.ok();await p.waitForTimeout(2000);r.offCanvas=await count();
+                  }
+                }catch(e){r.err=e.message.split('\n')[0].split(' at https')[0].slice(0,70)}
+                await c.close();out[ids[0]]=r;console.log('RESULT50 '+JSON.stringify(r))
+              }
+            }
+            await Promise.all(Array.from({length:5},run));await b.close();fs.writeFileSync(process.env.GITHUB_WORKSPACE+'/results.json',JSON.stringify(out,null,2))
+          })()
+          JS
+          node check.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-checks
+          path: results.json
+          retention-days: 7
