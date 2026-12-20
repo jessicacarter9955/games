@@ -165,3 +165,19 @@ Il test PNG usa 196 stati indicizzati per evento con i tempi della cattura origi
 [Inventario dei nove archivi candidati](https://github.com/jessicacarter9955/games/actions/runs/50557768637). Wordmeister è stato preparato dallo ZIP. Words of Wonders contiene game.js ma mancano risorse come WordWheel.png e LetterCircle.png. Blocks And That’s It contiene solo parte del progetto Cocos. Drop & Merge e Spider sono privi dei componenti Unity completi. Word Wipe, Word Search, Paper.io 2 e Mahjongg non offrono la build originale completa nei percorsi esaminati. Gli altri 15 titoli del campione non hanno uno ZIP sorgente abbinato nell'inventario.
 
 Consegne aggiornate nella conversazione — Wordmeister-PNG-Defold.mp4, Wordmeister-Defold.mp4, Confronti-Defold-aggiornati.pdf, Wordmeister-Defold.zip e Misure-Wordmeister.zip.
+
+## 20 dicembre 2026 • Gioco libero, otto passi di tutorial e 44 confronti
+
+[Commit del porting](https://github.com/jessicacarter9955/games/commit/2fc1e15f805acee4a9c7c0b12f3cfa97c7b453e5) · [Due job su GitHub Actions](https://github.com/jessicacarter9955/games/actions/runs/50614311908)
+
+La versione 2 aggiunge il gioco libero fino al risultato e al riavvio, ricerca per prefissi, uso dei jolly, bonus di 50 punti per otto tessere, scambio, fine per quattro passaggi consecutivi e conteggio dei residui. La ricerca del computer è limitata e differisce dall'algoritmo originale. Cinque effetti sonori integrati. Audio non verificato sul display virtuale. WebAssembly compilato e verificato strutturalmente. Esecuzione della partita su Linux.
+
+- Avvio normale senza argomenti per il controllo manuale. Con `--config=qa.scenario=5` un giocatore automatico sceglie in base alla mano e invia trascinamenti. Nessuna sequenza di mosse prefissata in questo scenario. In locale due giochi completi con riavvio, 411–470 e 491–414. Il runner GitHub ha registrato 353–370. Altre otto simulazioni del solo regolamento con verifica delle 100 tessere.
+- [Prima acquisizione dei menu](https://github.com/jessicacarter9955/games/actions/runs/50613790316) e [seconda con jolly e fine partita controllata](https://github.com/jessicacarter9955/games/actions/runs/50613918353). 44 coppie PNG verificate su 44, media 0,972662 e minimo 0,950968. Il campione comprende gli otto personaggi, gli otto passi delle istruzioni, il sorteggio, il sacchetto, la pausa, lo scambio, la scelta del jolly, i risultati e ritorni a viste precedenti. Il test di fine partita parte da tre passaggi già contabilizzati su entrambi i lati.
+- Replay a eventi con TEARS e ALAE. 196 stati e 998 fotogrammi sopra soglia. Minimo 0,958049 e media temporale 0,976993. Il calcolo separato nel cloud confronta PNG RGB a 960 × 540 prima della codifica, su finestre 7 × 7. Le partite libere non dispongono di una traccia originale abbinata e non hanno SSIM. Restano da verificare varianti di errore, esiti, tempi di animazione, aperture e tutte le possibili partite.
+
+### Recupero altri giochi
+
+[Controllo dipendenze](https://github.com/jessicacarter9955/games/actions/runs/50613830887) e [controllo degli ingressi e pacchetti Cocos](https://github.com/jessicacarter9955/games/actions/runs/50614371381). Tutti i 175 tentativi su otto giochi hanno restituito HTTP 403. Nessun recupero di file. Un URL candidato può riferirsi anche a una risorsa inesistente. Sono stati consultati anche altri cataloghi e progetti GitHub, senza identificare ulteriori pacchetti completi corrispondenti. Prossimo input utile, un archivio completo o un percorso di distribuzione accessibile fornito dal titolare.
+
+Consegne della versione 2 — Wordmeister-Libero.mp4, Wordmeister-Confronto-v2.mp4, Wordmeister-Schermate.pdf, Wordmeister-Defold-v2.zip e Wordmeister-Verifica.zip.
