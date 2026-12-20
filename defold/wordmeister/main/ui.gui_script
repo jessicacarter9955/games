@@ -77,9 +77,10 @@ local function draw(self)
  if p=='play' or p=='title' then return end
  sprite(nil,0,0,960,540,vmath.vector4(0,0,0,p=='intro' and .5 or .6))
  if p=='intro' or p=='pause' then
-  sprite('prompt',328,168,304,204)
-  btn(480,240,p=='intro' and 'tutorial' or 'continue')
-  btn(480,305,p=='intro' and 'play' or 'home')
+  local off=math.floor(self.offset or 0)
+  sprite('prompt',328,168+off,304,204)
+  btn(480,240+off,p=='intro' and 'tutorial' or 'continue')
+  btn(480,305+off,p=='intro' and 'play' or 'home')
   return
  end
  sprite('frame',291,158,378,224)
@@ -95,6 +96,7 @@ local function draw(self)
  elseif p=='turn' then
   text(480,231,'Randomly draw a tile for each player:',17,dark)
   text(419,262,'Yours',20,dark) text(541,262,"Tony's",20,dark)
+  if self.spin then tile(self.spin:sub(1,1),405,288) tile(self.spin:sub(2),527,288) return end
   tile(self.first,405,288) tile(self.second,527,288)
   text(480,347,self.first<self.second and 'You win the first turn!' or 'Tony wins the first turn!',22,dark)
  elseif p=='help' then
@@ -130,11 +132,11 @@ local function press(self,x,y)
   if hit(641,184,18,18) then self.page='title'
   elseif hit(340,263) then self.avatar=(self.avatar+7)%8
   elseif hit(580,263) then self.avatar=(self.avatar+1)%8
-  elseif hit(480,343) then self.page='intro' end
+  elseif hit(480,343) then self.page='intro' self.offset=-370 end
  elseif p=='intro' then
-  if hit(480,305) then self.page='turn' elseif hit(480,240) then self.back=p self.page='help' end
+  if hit(480,305) then self.leaving=true self.offset=0 elseif hit(480,240) then self.back=p self.page='help' end
  elseif p=='turn' then
-  if hit(641,184,18,18) then self.page='play' if self.first>self.second then think(self) end end
+  if not self.spin and hit(641,184,18,18) then self.page='play' if self.first>self.second then think(self) end end
  elseif p=='pause' then
   if hit(480,240) then self.page='play' elseif hit(480,305) then self.page='title' self.s=R.new(false) reset(self) self.thinking=nil end
  elseif p=='help' then if hit(480,343) or hit(641,184) then self.page=self.back end
@@ -205,7 +207,22 @@ local function finish(self,m)
  if s.pass>=4 or not next(s.rack) or not next(s.bot) then self.page='over' end
  draw(self)
 end
+local function transition(self,dt)
+ if self.page=='intro' and self.offset then
+  self.offset=self.offset+(self.leaving and -1 or 1)*1850*dt
+  if self.offset<=-370 and self.leaving then
+   self.offset=nil self.leaving=nil self.page='turn' self.roll=0 self.spin='MT'
+  elseif self.offset>=0 then self.offset=nil end
+  draw(self)
+ elseif self.page=='turn' and self.spin then
+  self.roll=self.roll+dt
+  if self.roll>=1 then self.spin=nil
+  else self.spin=string.char(math.random(65,90),math.random(65,90)) end
+  draw(self)
+ end
+end
 function update(self,dt)
+ if not self.qa then transition(self,dt) end
  if self.thinking and not self.qa and self.page=='play' then
   self.thinking=self.thinking+dt
   if self.thinking>1 then
@@ -219,10 +236,20 @@ local tick=update
 local function evt(self,x,y,p,r)
  input(self,hash('press'),{x=x,y=540-y,pressed=p,released=r})
 end
-local keys={{65,480,382},{102,580,263},{154,480,343},{228,480,304},{322,642,184},{672,645,503},{1040,36,36},{1080,480,240},{1120,71,435},{1160,480,343},{1200,765,505},{1210,198,494},{1230,71,435}}
+local keys={{65,480,382},{102,580,263},{154,480,343},{222,480,304},{322,642,184},{672,645,503},{1040,36,36},{1080,480,240},{1120,71,435},{1160,480,343},{1200,765,505},{1210,198,494},{1230,71,435}}
 local picks={{371,6},{431,7},{492,3},{552,2},{612,5}}
 local function process(self,n)
  for _,key in ipairs(keys) do if n==key[1] then evt(self,key[2],key[3],true,false) evt(self,key[2],key[3],false,true) end end
+ if n>=154 and n<=160 or n>=222 and n<=228 then
+  local t=n<200 and n-154 or 227-n
+  self.offset=math.min(0,-340+t*62)
+  if n==228 then self.page='turn' self.offset=nil self.leaving=nil end
+  draw(self)
+ end
+ if n>=228 and n<=259 then
+  self.spin=({'MT','VV','BG','VG','US','OF','JA','DD'})[math.floor((n-228)/4)+1]
+  draw(self)
+ elseif n==260 then self.spin=nil draw(self) end
  for i,j in ipairs(picks) do
   local t=n-j[1]
   local x=198+45*(j[2]-1)
