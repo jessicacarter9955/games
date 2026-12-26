@@ -1,0 +1,26 @@
+name: Replica end-to-end verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/multigame-reskinner]
+    paths:
+      - 'scripts/replica_runtime_review.py'
+      - 'scripts/replica_portal_e2e.py'
+      - '.github/workflows/replica-e2e.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow==11.3.0
+      - run: python scripts/replica_runtime_review.py --self-test
+      - run: python scripts/replica_portal_e2e.py

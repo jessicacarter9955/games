@@ -1,0 +1,51 @@
+name: Replica adaptive autofix qualification
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/multigame-reskinner]
+    paths:
+      - 'scripts/replica_autofix.py'
+      - '.github/workflows/replica-autofix.yml'
+permissions:
+  contents: read
+jobs:
+  deterministic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - run: python scripts/replica_autofix.py
+      - run: python scripts/replica_recovery.py --self-test
+  model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OLLAMA_HOST: 127.0.0.1:11434
+      OLLAMA_NO_CLOUD: '1'
+      OLLAMA_NUM_PARALLEL: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - run: pip install pillow==11.3.0
+      - run: |
+          curl -fsSL https://ollama.com/install.sh -o "$RUNNER_TEMP/ollama-install.sh"
+          sh "$RUNNER_TEMP/ollama-install.sh"
+          ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:11434/api/tags; then break; fi; sleep 1; done
+          ollama pull qwen3.5:9b
+      - run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from replica_autofix import choose,model_infer
+          cases=[("SDK_DEPENDENCY",["local_clip","sdk_diagnostic"],"sdk_diagnostic"),("CAPTURE_FAILURE",["local_clip","local_cdp"],"local_cdp"),("NO_VERIFIED_INPUT",["atlas","historical"],"historical")]
+          results=[]
+          for category,options,expected in cases:
+              actual,mode=choose(category,options,infer=model_infer)
+              results.append(actual==expected and mode=="MODEL_SELECTED")
+              print("AUTOFIX",category,actual,mode,expected,flush=True)
+          assert all(results)
+          PY
